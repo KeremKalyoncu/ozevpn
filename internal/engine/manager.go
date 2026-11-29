@@ -406,7 +406,11 @@ func (m *Manager) enableKillSwitchIfNeeded(cfg config.Config, admin bool, sbBin,
 		return errors.New(msg)
 	}
 	m.killSwitchActive = true
-	addLog(fmt.Sprintf("Fail-Closed Kill Switch aktif (%s — tünel düşerse sıfır sızıntı).", killswitch.EngineMode()))
+	if killswitch.EngineMode() == "wfp-native" {
+		addLog("Dinamik WFP Kill Switch aktif (mevcut Allow kuralları dahil tüm çıkış yalıtıldı; ana süreç çökmesinde Windows BFE kilitlenmeyi önlemek için oturumu kapatır).")
+	} else {
+		addLog(fmt.Sprintf("Fail-Closed Kill Switch aktif (%s).", killswitch.EngineMode()))
+	}
 	return nil
 }
 

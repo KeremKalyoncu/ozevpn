@@ -1,0 +1,4 @@
+v6.2.1 — Güvenlik ve Stabilizasyon Sürümü
+- WireGuard özel anahtarları için donanım destekli AndroidKeyStore AES-256-GCM şifreleme
+- Root'suz Android'de Roblox zaman aşımını çözen WireGuard içi UDP DNS (1.1.1.1)
+- IzzyOnDroid/F-Droid uyumu için Play dependenciesInfo bloğu kaldırıldı

@@ -2,6 +2,16 @@
 
 Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic Versioning](https://semver.org/) ilkelerini izler.
 
+## [6.2.1] - 2026-11-29
+
+### Security
+- **Native WFP (`fwpuclnt.dll`) Fail-Closed Kill Switch (`internal/killswitch/wfp_windows.go`):** Yüksek ağırlıklı (`0xFFFF`) ayrı `OzeVPN Kill Switch SubLayer` ile önceden var olan Windows Firewall `Allow` kurallarını bile ezer; Kill Switch etkinleşemezse bağlantı fail-closed iptal edilir (`internal/engine/manager.go`); yedek `netsh` modunda profil yedekleme hatası fail-closed işlenir.
+- **Yönetici Çalışma Zamanı İzolasyonu & Her Açılışta SHA-256 Doğrulama (`internal/embedded/`):** `%ProgramFiles%\OzeVPN` altından çalışırken gömülü ikililer admin-yazma-korumalı `%ProgramFiles%\OzeVPN\runtime\<hash>\` dizinine çıkarılır ve her açılışta bayt-bayt SHA-256 doğrulaması yapılır (1-bayt bozulma tespit birim testi eklendi).
+- **AndroidKeyStore AES-256-GCM (`PreferencesStore.kt`):** Android WireGuard özel anahtarı donanım destekli `AndroidKeyStore` ile şifrelenerek saklanır.
+- **Sıkı Kurulum Kriptografik Doğrulaması (`scripts/install.ps1`):** SLSA/Cosign kanıtının bulunmaması ile kriptografik doğrulama hatası kesin ayrılır; bozuk/sahte imzada kurulum sertçe durdurulur.
+- **Android WireGuard UDP DNS Düzeltmesi (`SingBoxConfigBuilder.kt`, `EndpointRacer.kt`):** `auto_detect_interface: false` altında çift-TLS MTU taşmasından kaynaklanan Roblox zaman aşımları giderildi.
+- **Şeffaflık & Dokümantasyon (`SECURITY.md`):** Desteklenen sürümler `6.2.x` olarak güncellendi; dinamik WFP oturumunun çökme sınırı açıkça belgelendi.
+
 ## [6.2.0] - 2026-11-28
 
 ### Added

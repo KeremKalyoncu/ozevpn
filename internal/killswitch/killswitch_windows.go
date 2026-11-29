@@ -203,28 +203,31 @@ func BuildRestoreArgs(policies []ProfilePolicy) [][]string {
 	return cmds
 }
 
-func captureAndSaveBackupLocked() {
+func captureAndSaveBackupLocked() error {
 	bp := backupPath()
 	// Never overwrite an existing backup created before Kill Switch engaged (protects across crashes/re-enables).
 	if _, err := os.Stat(bp); err == nil {
-		return
+		return nil
 	}
 	cmd := exec.Command(procutil.PowerShell(), "-NoProfile", "-NonInteractive", "-Command",
 		`Get-NetFirewallProfile | Select-Object Name, DefaultInboundAction, DefaultOutboundAction | ConvertTo-Json -Compress`)
 	procutil.HideWindow(cmd)
 	out, err := cmd.Output()
 	if err != nil {
-		return
+		return fmt.Errorf("mevcut Windows güvenlik duvarı profili okunamadı: %w", err)
 	}
 	policies, err := ParseProfilePolicies(out)
 	if err != nil {
-		return
+		return fmt.Errorf("güvenlik duvarı profili ayrıştırılamadı: %w", err)
 	}
 	data, err := json.MarshalIndent(policies, "", "  ")
 	if err != nil {
-		return
+		return fmt.Errorf("güvenlik duvarı yedeği serileştirilemedi: %w", err)
 	}
-	_ = secfs.WritePrivateFile(bp, data)
+	if err := secfs.WritePrivateFile(bp, data); err != nil {
+		return fmt.Errorf("güvenlik duvarı yedeği diske yazılamadı: %w", err)
+	}
+	return nil
 }
 
 func loadSavedBackupLocked() []ProfilePolicy {
@@ -258,7 +261,9 @@ func Enable(opts Options) error {
 		return nil
 	}
 
-	captureAndSaveBackupLocked()
+	if err := captureAndSaveBackupLocked(); err != nil {
+		return fmt.Errorf("mevcut güvenlik duvarı ayarları yedeklenemediği için netsh Kill Switch başlatılmadı: %w", err)
+	}
 	// Clean any stale OzeVPN-KS-* rules before recreating atomically
 	cleanupRulesLocked()
 

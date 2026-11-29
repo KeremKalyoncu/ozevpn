@@ -1,0 +1,4 @@
+v6.2.1 — Security & Stabilization Release
+- Hardware-backed AndroidKeyStore AES-256-GCM encryption for WireGuard private keys
+- WireGuard-tunneled UDP DNS (1.1.1.1) fixing Roblox timeouts on non-root Android
+- Disabled Play dependenciesInfo block for IzzyOnDroid/F-Droid compliance
