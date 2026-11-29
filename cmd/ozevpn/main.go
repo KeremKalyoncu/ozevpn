@@ -41,25 +41,14 @@ func resolveAppPaths() (baseDir, cfgPath string) {
 		exeDir = filepath.Dir(exeDir)
 	}
 	baseDir = exeDir
-	cfgPath = filepath.Join(exeDir, "ozevpn.json")
 	if _, err := os.Stat("go.mod"); err == nil {
 		baseDir, _ = os.Getwd()
-		cfgPath = "ozevpn.json"
-		return baseDir, cfgPath
+		return baseDir, "ozevpn.json"
 	}
-	if installer.IsUnderProgramFiles(exeDir) {
-		// Always store per-user config & session token in %LOCALAPPDATA%\OzeVPN when installed under Program Files
-		cfgPath = filepath.Join(filepath.Dir(installer.DefaultInstallPath()), "ozevpn.json")
-		return baseDir, cfgPath
-	}
-	probeFile := filepath.Join(exeDir, ".ozevpn_write_test")
-	if f, err := os.OpenFile(probeFile, os.O_CREATE|os.O_WRONLY, 0644); err != nil {
-		// Read-only install folder (e.g. C:\Program Files) -> safely fall back to %LOCALAPPDATA%\OzeVPN
-		cfgPath = filepath.Join(filepath.Dir(installer.DefaultInstallPath()), "ozevpn.json")
-	} else {
-		_ = f.Close()
-		_ = os.Remove(probeFile)
-	}
+	// Always keep per-user config & session token in %LOCALAPPDATA%\OzeVPN so dropping
+	// OzeVPN.exe on Desktop/Downloads never clutters the folder and cross-folder launches
+	// share the same session token without 401 mismatches.
+	cfgPath = filepath.Join(filepath.Dir(installer.DefaultInstallPath()), "ozevpn.json")
 	return baseDir, cfgPath
 }
 

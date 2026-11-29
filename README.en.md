@@ -198,7 +198,7 @@ gofmt -l . ; go vet ./... ; go test -race -cover ./...
 ```powershell
 # 1. Verify SHA-256 checksum of downloaded OzeVPN.exe (v6.2.1)
 (Get-FileHash .\OzeVPN.exe -Algorithm SHA256).Hash
-# Expected: 5E5464CFB1DE542F855327879E5FDC362BCBBB1660735AACFE3787C9F8C5B6D4
+# Expected: 1C06D1C33E86C40B5D947CF006C3BD21B56DB0331CF61FA9F323237B0A401CF0
 
 # 2. Verify Android APK SHA-256 checksum (v6.2.1)
 (Get-FileHash .\OzeVPN-Android-arm64.apk -Algorithm SHA256).Hash
