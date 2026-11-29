@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://keremkalyoncu.github.io/ozevpn/sitemap.xml
+Sitemap: https://ozevpn.tech/sitemap.xml
