@@ -1,23 +1,28 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070B12" />
   <title>OzeVPN (Oze VPN) — Anadolu Vaşağı | Ücretsiz Windows & Android VPN İndir</title>
-  <meta name="description" content="OzeVPN (Oze VPN) — Anadolu Vaşağı. Windows ve Android için tek dokunuşla Discord sesli sohbet, Roblox ve sınırsız internet. Ücretsiz, açık kaynak, sıfır telemetri WireGuard VPN." />
-  <meta name="keywords" content="OzeVPN, Oze VPN, oze vpn indir, ozevpn android, ozevpn windows, discord vpn, roblox vpn, ücretsiz açık kaynak vpn, wireguard warp vpn, kerem kalyoncu ozevpn" />
+  <meta name="description"
+    content="OzeVPN (Oze VPN) — Anadolu Vaşağı. Windows ve Android için tek dokunuşla Discord sesli sohbet, Roblox ve sınırsız internet. Ücretsiz, açık kaynak, sıfır telemetri WireGuard VPN." />
+  <meta name="keywords"
+    content="OzeVPN, Oze VPN, oze vpn indir, ozevpn android, ozevpn windows, discord vpn, roblox vpn, ücretsiz açık kaynak vpn, wireguard warp vpn, kerem kalyoncu ozevpn" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://ozevpn.tech/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ozevpn.tech/" />
   <meta property="og:site_name" content="OzeVPN" />
   <meta property="og:title" content="OzeVPN (Oze VPN) — Anadolu Vaşağı | Windows & Android İndir" />
-  <meta property="og:description" content="Tek dokunuşla Discord (UDP), Roblox ve tüm internete sınırsız erişim. Hesap yok, reklam yok, sıfır telemetri." />
+  <meta property="og:description"
+    content="Tek dokunuşla Discord (UDP), Roblox ve tüm internete sınırsız erişim. Hesap yok, reklam yok, sıfır telemetri." />
   <meta property="og:image" content="https://ozevpn.tech/screenshots/desktop-v62-lynx.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="OzeVPN (Oze VPN) — Windows & Android İndir" />
-  <meta name="twitter:description" content="Ücretsiz, açık kaynak, sıfır telemetrili Windows & Android VPN. Discord, Roblox ve tüm internet." />
+  <meta name="twitter:description"
+    content="Ücretsiz, açık kaynak, sıfır telemetrili Windows & Android VPN. Discord, Roblox ve tüm internet." />
   <meta name="twitter:image" content="https://ozevpn.tech/screenshots/desktop-v62-lynx.png" />
   <link rel="icon" type="image/png" href="lynx.png" />
   <script type="application/ld+json">
@@ -101,9 +106,16 @@
       --radius: 20px;
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    html, body {
+    html,
+    body {
       width: 100%;
       max-width: 100%;
       overflow-x: clip;
@@ -549,7 +561,9 @@
       gap: 10px;
     }
 
-    details.verify summary::-webkit-details-marker { display: none; }
+    details.verify summary::-webkit-details-marker {
+      display: none;
+    }
 
     .hash-list {
       margin-top: 12px;
@@ -599,7 +613,9 @@
       cursor: pointer;
     }
 
-    .copy-btn:hover { border-color: var(--emerald); }
+    .copy-btn:hover {
+      border-color: var(--emerald);
+    }
 
     footer {
       text-align: center;
@@ -618,29 +634,57 @@
       text-decoration: none;
     }
 
-    footer a:hover { color: var(--emerald-bright); }
+    footer a:hover {
+      color: var(--emerald-bright);
+    }
 
     /* Mobile-First Responsive Refinements */
     @media (max-width: 760px) {
-      .wrap { padding: 14px 14px 44px; }
-      header { margin-bottom: 20px; }
-      .lynx-halo { width: 88px; height: 88px; margin-bottom: 14px; }
-      .subtitle { margin-bottom: 18px; }
-      .dl-grid, .preview-grid, .steps-grid {
+      .wrap {
+        padding: 14px 14px 44px;
+      }
+
+      header {
+        margin-bottom: 20px;
+      }
+
+      .lynx-halo {
+        width: 88px;
+        height: 88px;
+        margin-bottom: 14px;
+      }
+
+      .subtitle {
+        margin-bottom: 18px;
+      }
+
+      .dl-grid,
+      .preview-grid,
+      .steps-grid {
         grid-template-columns: 1fr;
       }
+
       /* On mobile, float the visitor's own OS card (Android) right to the top */
-      .dl-card.recommended { order: -1; }
-      .dl-card { padding: 16px; border-radius: 18px; }
+      .dl-card.recommended {
+        order: -1;
+      }
+
+      .dl-card {
+        padding: 16px;
+        border-radius: 18px;
+      }
+
       .shot-card.mobile-shot img {
         max-width: 260px;
         margin: 0 auto;
       }
+
       .hash-row {
         flex-direction: column;
         align-items: stretch;
         gap: 8px;
       }
+
       .copy-btn {
         width: 100%;
         text-align: center;
@@ -648,13 +692,87 @@
     }
 
     @media (max-width: 400px) {
-      .brand-name { font-size: 16px; }
-      .brand-icon { width: 32px; height: 32px; }
-      .nav-btn { padding: 6px 9px; font-size: 12px; }
-      .trust-chip { font-size: 11.5px; padding: 5px 10px; }
+      .brand-name {
+        font-size: 16px;
+      }
+
+      .brand-icon {
+        width: 32px;
+        height: 32px;
+      }
+
+      .nav-btn {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+
+      .trust-chip {
+        font-size: 11.5px;
+        padding: 5px 10px;
+      }
+    }
+
+    /* FAQ Accordion */
+    .faq-section {
+      margin-bottom: 28px;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      transition: border-color 0.18s ease;
+    }
+
+    details.faq-item[open] {
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    details.faq-item summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-item summary::after {
+      content: "+";
+      flex-shrink: 0;
+      color: var(--emerald-bright);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    details.faq-item[open] summary::after {
+      content: "−";
+    }
+
+    details.faq-item p {
+      margin-top: 9px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
     }
   </style>
 </head>
+
 <body>
   <div class="wrap">
     <header>
@@ -680,30 +798,40 @@
         </p>
 
         <div class="dl-grid">
-          <a class="dl-card" id="winCard" href="https://github.com/KeremKalyoncu/ozevpn/releases/download/v6.2.1/OzeVPN.exe">
+          <a class="dl-card" id="winCard"
+            href="https://github.com/KeremKalyoncu/ozevpn/releases/download/v6.2.1/OzeVPN.exe">
             <div class="dl-top">
               <span class="os-badge">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.55 10.35 4.5v7.05H3V5.55Zm8.35-1.2L21 3v8.55h-9.65V4.35ZM3 12.55h7.35v7.05L3 18.55v-6Zm8.35 0H21V21l-9.65-1.35v-7.1Z"/></svg>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M3 5.55 10.35 4.5v7.05H3V5.55Zm8.35-1.2L21 3v8.55h-9.65V4.35ZM3 12.55h7.35v7.05L3 18.55v-6Zm8.35 0H21V21l-9.65-1.35v-7.1Z" />
+                </svg>
                 Windows
               </span>
               <span class="rec-tag" id="winRecTag">Senin Cihazın</span>
             </div>
-            <p class="dl-desc" id="winDesc">Windows 10 / 11 (64-bit) · Tek dosya, kurulum gerektirmez · Oyun TUN + Kill Switch</p>
+            <p class="dl-desc" id="winDesc">Windows 10 / 11 (64-bit) · Tek dosya, kurulum gerektirmez · Oyun TUN + Kill
+              Switch</p>
             <div class="dl-cta">
               <span id="winBtnText">Windows İndir (.exe)</span>
               <span class="dl-meta" id="winSize">57.8 MB</span>
             </div>
           </a>
 
-          <a class="dl-card" id="andCard" href="https://github.com/KeremKalyoncu/ozevpn/releases/download/v6.2.1/OzeVPN-Android-arm64.apk">
+          <a class="dl-card" id="andCard"
+            href="https://github.com/KeremKalyoncu/ozevpn/releases/download/v6.2.1/OzeVPN-Android-arm64.apk">
             <div class="dl-top">
               <span class="os-badge">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48 19.44 6.3a.5.5 0 0 0-.86-.5l-1.88 3.24a11.4 11.4 0 0 0-9.4 0L5.42 5.8a.5.5 0 0 0-.86.5l1.84 3.18A10.1 10.1 0 0 0 2 18h20a10.1 10.1 0 0 0-4.4-8.52ZM8.5 14.75a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M17.6 9.48 19.44 6.3a.5.5 0 0 0-.86-.5l-1.88 3.24a11.4 11.4 0 0 0-9.4 0L5.42 5.8a.5.5 0 0 0-.86.5l1.84 3.18A10.1 10.1 0 0 0 2 18h20a10.1 10.1 0 0 0-4.4-8.52ZM8.5 14.75a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z" />
+                </svg>
                 Android
               </span>
               <span class="rec-tag" id="andRecTag">Senin Cihazın</span>
             </div>
-            <p class="dl-desc" id="andDesc">Android 10+ · Root gerektirmez · Dual-Stack IPv6 + Wi-Fi/5G otomatik geçiş</p>
+            <p class="dl-desc" id="andDesc">Android 10+ · Root gerektirmez · Dual-Stack IPv6 + Wi-Fi/5G otomatik geçiş
+            </p>
             <div class="dl-cta">
               <span id="andBtnText">Android İndir (.apk)</span>
               <span class="dl-meta" id="andSize">26.5 MB</span>
@@ -712,15 +840,19 @@
         </div>
 
         <div class="sub-links">
-          <a id="uniLink" href="https://github.com/KeremKalyoncu/ozevpn/releases/download/v6.2.1/OzeVPN-Android-universal.apk">Universal APK (eski cihazlar)</a>
-          <a id="relLink" href="https://github.com/KeremKalyoncu/ozevpn/releases/latest" target="_blank" rel="noopener">Tüm Sürüm Dosyaları & İmza</a>
+          <a id="uniLink"
+            href="https://github.com/KeremKalyoncu/ozevpn/releases/download/v6.2.1/OzeVPN-Android-universal.apk">Universal
+            APK (eski cihazlar)</a>
+          <a id="relLink" href="https://github.com/KeremKalyoncu/ozevpn/releases/latest" target="_blank"
+            rel="noopener">Tüm Sürüm Dosyaları & İmza</a>
           <a href="#verify" id="verifyJump">SHA-256 Doğrulama</a>
         </div>
       </section>
 
       <div class="trust-strip">
         <span class="trust-chip"><span class="dot"></span><span id="t1">Sıfır Hesap & Telemetri</span></span>
-        <span class="trust-chip"><span class="dot"></span><span id="t2">Avrupa WARP POP (Roblox + Discord UDP)</span></span>
+        <span class="trust-chip"><span class="dot"></span><span id="t2">Avrupa WARP POP (Roblox + Discord
+            UDP)</span></span>
         <span class="trust-chip"><span class="dot"></span><span id="t3">OpenSSF Passing · Scorecard A</span></span>
         <span class="trust-chip"><span class="dot"></span><span id="t4">Açık Kaynak GPL-3.0</span></span>
       </div>
@@ -755,10 +887,35 @@
         <div class="card">
           <h3 id="andStepsTitle">Android'de 30 Saniyede Başla</h3>
           <ol class="step-list" id="andSteps">
-            <li><span class="num">1</span><span><strong>OzeVPN-Android-arm64.apk</strong> dosyasını indir ve üzerine dokunup yükle.</span></li>
-            <li><span class="num">2</span><span>Uygulamayı aç, ortadaki <strong>Anadolu Vaşağı</strong>'na dokun ve tek seferlik Android VPN iznini onayla.</span></li>
-            <li><span class="num">3</span><span>Hazır! Roblox, Discord ve tüm internet koruma altında — Wi-Fi'dan 5G'ye geçerken kopmaz.</span></li>
+            <li><span class="num">1</span><span><strong>OzeVPN-Android-arm64.apk</strong> dosyasını indir ve üzerine
+                dokunup yükle.</span></li>
+            <li><span class="num">2</span><span>Uygulamayı aç, ortadaki <strong>Anadolu Vaşağı</strong>'na dokun ve tek
+                seferlik Android VPN iznini onayla.</span></li>
+            <li><span class="num">3</span><span>Hazır! Roblox, Discord ve tüm internet koruma altında — Wi-Fi'dan 5G'ye
+                geçerken kopmaz.</span></li>
           </ol>
+        </div>
+      </section>
+
+      <section class="faq-section" id="faq">
+        <h2 class="section-title" id="faqTitle">Sıkça Sorulan Sorular</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary id="faqQ1">OzeVPN ücretsiz mi ve hesap gerektiriyor mu?</summary>
+            <p id="faqA1">Evet, OzeVPN tamamen ücretsiz ve GNU GPL-3.0 açık kaynaklıdır. Hesap, e-posta, abonelik veya reklam içermez; cihazınız kendi anonim WireGuard anahtarını yerel olarak üretir.</p>
+          </details>
+          <details class="faq-item">
+            <summary id="faqQ2">OzeVPN Discord sesli sohbet ve Roblox açıyor mu?</summary>
+            <p id="faqA2">Evet. Avrupa WARP POP öncelikli tam Layer-3 TCP+UDP WireGuard tüneli sayesinde hem Windows'ta (Oyun TUN) hem Android'de Discord sesli odalar ve Roblox sorunsuz çalışır.</p>
+          </details>
+          <details class="faq-item">
+            <summary id="faqQ3">Android'de root gerekiyor mu?</summary>
+            <p id="faqA3">Hayır. OzeVPN Android 10+ cihazlarda resmi Android VpnService API'sini kullanır, root gerektirmez ve dual-stack IPv4+IPv6 koruması ile Wi-Fi/5G otomatik geçişi sunar.</p>
+          </details>
+          <details class="faq-item">
+            <summary id="faqQ4">Windows'ta ilk açılışta SmartScreen uyarısı neden çıkıyor?</summary>
+            <p id="faqA4">OzeVPN ücretsiz açık kaynak bir proje olduğu için henüz ücretli Microsoft Authenticode sertifikasına sahip değildir. Ek bilgi → Yine de çalıştır diyerek açabilir, kaynak kodu ve SHA-256 özetini GitHub'dan doğrulayabilirsiniz.</p>
+          </details>
         </div>
       </section>
 
@@ -769,19 +926,24 @@
         </summary>
         <div class="hash-list">
           <div class="hash-row">
-            <div class="hash-val"><strong>PowerShell:</strong> <span id="psCmd">irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.ps1 | iex</span></div>
+            <div class="hash-val"><strong>PowerShell:</strong> <span id="psCmd">irm
+                https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.ps1 | iex</span></div>
             <button class="copy-btn" type="button" data-copy="psCmd">Kopyala</button>
           </div>
           <div class="hash-row">
-            <div class="hash-val"><strong>OzeVPN.exe SHA-256:</strong> <span id="winHash">1C06D1C33E86C40B5D947CF006C3BD21B56DB0331CF61FA9F323237B0A401CF0</span></div>
+            <div class="hash-val"><strong>OzeVPN.exe SHA-256:</strong> <span
+                id="winHash">1C06D1C33E86C40B5D947CF006C3BD21B56DB0331CF61FA9F323237B0A401CF0</span></div>
             <button class="copy-btn" type="button" data-copy="winHash">Kopyala</button>
           </div>
           <div class="hash-row">
-            <div class="hash-val"><strong>Android arm64 APK SHA-256:</strong> <span id="andHash">6B8004E81EF0139E2BC7391130C500FCE85828AFF7FDE5435D1BF89C882B25C9</span></div>
+            <div class="hash-val"><strong>Android arm64 APK SHA-256:</strong> <span
+                id="andHash">6B8004E81EF0139E2BC7391130C500FCE85828AFF7FDE5435D1BF89C882B25C9</span></div>
             <button class="copy-btn" type="button" data-copy="andHash">Kopyala</button>
           </div>
           <div class="hash-row">
-            <div class="hash-val"><strong>Android İmza Sertifikası (SHA-256):</strong> <span id="certHash">05:F7:B3:D9:28:4F:B0:2B:7D:FD:E8:4A:34:5B:78:46:67:5E:93:81:6E:DD:0C:3B:17:98:44:B1:90:D7:4C:45</span></div>
+            <div class="hash-val"><strong>Android İmza Sertifikası (SHA-256):</strong> <span
+                id="certHash">05:F7:B3:D9:28:4F:B0:2B:7D:FD:E8:4A:34:5B:78:46:67:5E:93:81:6E:DD:0C:3B:17:98:44:B1:90:D7:4C:45</span>
+            </div>
             <button class="copy-btn" type="button" data-copy="certHash">Kopyala</button>
           </div>
         </div>
@@ -792,7 +954,8 @@
       <span>OzeVPN (Oze VPN) · GNU GPL-3.0</span>
       <a href="https://github.com/KeremKalyoncu/ozevpn" target="_blank" rel="noopener">Kaynak Kod</a>
       <a href="https://github.com/KeremKalyoncu/ozevpn/blob/main/PRIVACY.md" target="_blank" rel="noopener">Gizlilik</a>
-      <a href="https://github.com/KeremKalyoncu/ozevpn/blob/main/SECURITY.md" target="_blank" rel="noopener">Güvenlik</a>
+      <a href="https://github.com/KeremKalyoncu/ozevpn/blob/main/SECURITY.md" target="_blank"
+        rel="noopener">Güvenlik</a>
     </footer>
   </div>
 
@@ -842,7 +1005,7 @@
             }
           });
         })
-        .catch(function () { /* keep v6.2.1 fallback links */ });
+        .catch(function () { /* keep v6.2.0 fallback links */ });
 
       var currentLang = "tr";
       var strings = {
@@ -868,6 +1031,15 @@
           shotAndLabel: "Android — 4/4 Yeşil",
           winStepsTitle: "Windows'ta 30 Saniyede Başla",
           andStepsTitle: "Android'de 30 Saniyede Başla",
+          faqTitle: "Sıkça Sorulan Sorular",
+          faqQ1: "OzeVPN ücretsiz mi ve hesap gerektiriyor mu?",
+          faqA1: "Evet, OzeVPN tamamen ücretsiz ve GNU GPL-3.0 açık kaynaklıdır. Hesap, e-posta, abonelik veya reklam içermez; cihazınız kendi anonim WireGuard anahtarını yerel olarak üretir.",
+          faqQ2: "OzeVPN Discord sesli sohbet ve Roblox açıyor mu?",
+          faqA2: "Evet. Avrupa WARP POP öncelikli tam Layer-3 TCP+UDP WireGuard tüneli sayesinde hem Windows'ta (Oyun TUN) hem Android'de Discord sesli odalar ve Roblox sorunsuz çalışır.",
+          faqQ3: "Android'de root gerekiyor mu?",
+          faqA3: "Hayır. OzeVPN Android 10+ cihazlarda resmi Android VpnService API'sini kullanır, root gerektirmez ve dual-stack IPv4+IPv6 koruması ile Wi-Fi/5G otomatik geçişi sunar.",
+          faqQ4: "Windows'ta ilk açılışta SmartScreen uyarısı neden çıkıyor?",
+          faqA4: "OzeVPN ücretsiz açık kaynak bir proje olduğu için henüz ücretli Microsoft Authenticode sertifikasına sahip değildir. Ek bilgi → Yine de çalıştır diyerek açabilir, kaynak kodu ve SHA-256 özetini GitHub'dan doğrulayabilirsiniz.",
           verifyTitle: "SHA-256 Dosya Özetleri, PowerShell Tek Satır Kurulum & İmza Doğrulama",
           copy: "Kopyala"
         },
@@ -893,6 +1065,15 @@
           shotAndLabel: "Android — 4/4 Green",
           winStepsTitle: "Start on Windows in 30 Seconds",
           andStepsTitle: "Start on Android in 30 Seconds",
+          faqTitle: "Frequently Asked Questions",
+          faqQ1: "Is OzeVPN free and does it require an account?",
+          faqA1: "Yes, OzeVPN is 100% free and open source under GNU GPL-3.0. No accounts, emails, subscriptions, or ads — your device generates its own anonymous WireGuard key locally.",
+          faqQ2: "Does OzeVPN work with Discord voice and Roblox?",
+          faqA2: "Yes. Full Layer-3 TCP+UDP WireGuard tunneling with EU WARP POP prioritization supports Discord voice channels and Roblox on both Windows (Gaming TUN) and Android.",
+          faqQ3: "Does the Android app require root?",
+          faqA3: "No. OzeVPN uses the official Android VpnService API on Android 10+, requires zero root, and includes dual-stack IPv4+IPv6 protection with automatic Wi-Fi/5G handover.",
+          faqQ4: "Why does Windows SmartScreen appear on first launch?",
+          faqA4: "As a free open-source project without a paid commercial Authenticode certificate yet, Windows SmartScreen may warn on first run. Click More info → Run anyway, and verify the source & SHA-256 on GitHub.",
           verifyTitle: "SHA-256 Checksums, PowerShell One-Liner & Signing Certificate",
           copy: "Copy"
         }
@@ -928,10 +1109,20 @@
         document.getElementById("shotAndLabel").textContent = s.shotAndLabel;
         document.getElementById("winStepsTitle").textContent = s.winStepsTitle;
         document.getElementById("andStepsTitle").textContent = s.andStepsTitle;
+        document.getElementById("faqTitle").textContent = s.faqTitle;
+        document.getElementById("faqQ1").textContent = s.faqQ1;
+        document.getElementById("faqA1").textContent = s.faqA1;
+        document.getElementById("faqQ2").textContent = s.faqQ2;
+        document.getElementById("faqA2").textContent = s.faqA2;
+        document.getElementById("faqQ3").textContent = s.faqQ3;
+        document.getElementById("faqA3").textContent = s.faqA3;
+        document.getElementById("faqQ4").textContent = s.faqQ4;
+        document.getElementById("faqA4").textContent = s.faqA4;
         document.getElementById("verifyTitle").textContent = s.verifyTitle;
         document.querySelectorAll(".copy-btn").forEach(function (b) { b.textContent = s.copy; });
       });
     })();
   </script>
 </body>
+
 </html>
