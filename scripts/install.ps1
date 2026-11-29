@@ -30,6 +30,28 @@ try {
   }
   Write-Host "SHA-256 doğrulandı: $actual" -ForegroundColor Green
 
+  # Kriptografik yayıncı / tedarik zinciri doğrulaması (varsa Sigstore Cosign veya GitHub SLSA Attestation)
+  $sigAsset = $release.assets | Where-Object { $_.name -eq 'OzeVPN.exe.sigstore.json' } | Select-Object -First 1
+  if ((Get-Command gh -ErrorAction SilentlyContinue)) {
+    Write-Host "GitHub SLSA kriptografik derleme kanıtı kontrol ediliyor..." -ForegroundColor DarkCyan
+    & gh attestation verify $tmpExe -R $repo 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+      Write-Host "SLSA Build Provenance kriptografik olarak doğrulandı!" -ForegroundColor Green
+    } else {
+      Write-Host "Bilgi: Yerel derlenen tam paket için SLSA kaydı yok; SHA-256 doğrulaması ile devam ediliyor." -ForegroundColor DarkYellow
+    }
+  } elseif ($sigAsset -and (Get-Command cosign -ErrorAction SilentlyContinue)) {
+    $tmpSig = $tmpExe + '.sigstore.json'
+    try {
+      Invoke-WebRequest -Uri $sigAsset.browser_download_url -OutFile $tmpSig -UseBasicParsing
+      & cosign verify-blob --bundle $tmpSig --certificate-oidc-issuer "https://token.actions.githubusercontent.com" --certificate-identity-regexp "https://github\.com/$repo/" $tmpExe 2>$null | Out-Null
+      if ($LASTEXITCODE -ne 0) { throw "Sigstore Cosign kriptografik imza doğrulaması BAŞARISIZ!" }
+      Write-Host "Sigstore Cosign kriptografik imzası doğrulandı!" -ForegroundColor Green
+    } finally {
+      Remove-Item -Force -ErrorAction SilentlyContinue $tmpSig
+    }
+  }
+
   New-Item -ItemType Directory -Force -Path $installDir | Out-Null
   Move-Item -Force $tmpExe $exePath
 

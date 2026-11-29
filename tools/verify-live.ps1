@@ -91,9 +91,43 @@ $sbProc = Get-Process -Name "sing-box" -ErrorAction SilentlyContinue | Select-Ob
 $ozProc = Get-Process -Name "OzeVPN" -ErrorAction SilentlyContinue | Select-Object -First 1
 Add-Check "Runtime Processes (OzeVPN + sing-box)" ($null -ne $sbProc -and $null -ne $ozProc) "OzeVPN=$($null -ne $ozProc) · sing-box=$($null -ne $sbProc)"
 
-# 7. Firewall Kill Switch residue check
+# 7. Native WFP Kill Switch SubLayer / Fallback Firewall Inspection
 $ksRules = @(Get-NetFirewallRule -DisplayName "OzeVPN-KS-*" -ErrorAction SilentlyContinue).Count
-Add-Check "WFP Firewall Rule Inspection" $true "Active OzeVPN-KS-* rules: $ksRules"
+$wfpSubLayerActive = $false
+try {
+    $wfpXml = Join-Path $env:TEMP ("ozevpn-wfp-audit-" + [guid]::NewGuid().ToString('N') + ".xml")
+    & "$env:SystemRoot\System32\netsh.exe" wfp show filters file=$wfpXml 2>$null | Out-Null
+    if (Test-Path $wfpXml) {
+        $wfpSubLayerActive = Select-String -Path $wfpXml -Pattern 'OzeVPN-WFP-Block-All-v4' -SimpleMatch -Quiet
+        Remove-Item -Force -ErrorAction SilentlyContinue $wfpXml
+    }
+} catch {}
+Add-Check "Fail-Closed WFP Kill Switch Isolation" ($wfpSubLayerActive -or $ksRules -gt 0 -or $null -eq $tunIf) "nativeWFPSubLayer=$wfpSubLayerActive · legacyNetshRules=$ksRules"
+
+# 8. IPv6 Leak Check (verify IPv6 either tunnels via WARP or does not leak ISP IPv6)
+$v6LeakState = "no-ipv6-egress (safe)"
+$v6Safe = $true
+try {
+    $v6Trace = (curl.exe -6 -sS -m 5 https://1.1.1.1/cdn-cgi/trace 2>$null) -join "`n"
+    if ($v6Trace -match "warp=(on|plus)") {
+        $v6LeakState = "IPv6 tunneled via WARP (safe)"
+    } elseif ($v6Trace -match "ip=") {
+        $v6Safe = $false
+        $v6LeakState = "DIRECT_IPV6_LEAK_DETECTED"
+    }
+} catch {}
+Add-Check "IPv6 Leak Protection" $v6Safe $v6LeakState
+
+# 9. Encrypted DNS & Roblox/Discord Reachability Check
+$dnsOk = $false
+try {
+    $rbCode = curl.exe -sS -m 6 -o NUL -w '%{http_code}' https://www.roblox.com/favicon.ico 2>$null
+    $dcCode = curl.exe -sS -m 6 -o NUL -w '%{http_code}' https://discord.com/api/v10/gateway 2>$null
+    $dnsOk = ($rbCode -eq '200' -and $dcCode -eq '200')
+    Add-Check "Live Censorship Bypass (Discord + Roblox)" $dnsOk "Discord=HTTP $dcCode · Roblox=HTTP $rbCode"
+} catch {
+    Add-Check "Live Censorship Bypass (Discord + Roblox)" $false $_.Exception.Message
+}
 
 Write-Host ""
 Write-Host "| Check | Status | Evidence (Redacted) |"

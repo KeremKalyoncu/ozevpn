@@ -42,8 +42,9 @@ type ProfilePolicy struct {
 }
 
 var (
-	mu     sync.Mutex
-	active bool
+	mu         sync.Mutex
+	active     bool
+	engineMode = "inactive"
 )
 
 func backupPath() string {
@@ -238,8 +239,9 @@ func loadSavedBackupLocked() []ProfilePolicy {
 	return policies
 }
 
-// Enable snapshots existing per-profile firewall policies, installs the allowlist FIRST,
-// and then flips Windows Firewall outbound policy to blockoutbound (fail-closed WFP backing).
+// Enable engages the native WFP SubLayer fail-closed Kill Switch (which overrides pre-existing
+// Windows Firewall Allow rules and auto-cleans via FWPM_SESSION_FLAG_DYNAMIC on crash). If native
+// WFP cannot be opened in a restricted environment, it falls back to netsh advfirewall.
 func Enable(opts Options) error {
 	mu.Lock()
 	defer mu.Unlock()
@@ -247,6 +249,15 @@ func Enable(opts Options) error {
 	if len(opts.AllowedPrograms) == 0 {
 		return errors.New("kill switch için en az bir izinli tünel ikilisi gerekli")
 	}
+
+	// Prefer native WFP SubLayer (overrides all pre-existing Windows Firewall Allow rules).
+	if err := enableNativeWFPLocked(opts); err == nil {
+		cleanupRulesLocked()
+		active = true
+		engineMode = "wfp-native"
+		return nil
+	}
+
 	captureAndSaveBackupLocked()
 	// Clean any stale OzeVPN-KS-* rules before recreating atomically
 	cleanupRulesLocked()
@@ -281,16 +292,20 @@ func Enable(opts Options) error {
 		return fmt.Errorf("kill switch fail-closed politikası etkinleştirilemedi: %w", err)
 	}
 	active = true
+	engineMode = "netsh-fallback"
 	return nil
 }
 
-// Disable restores each Windows Firewall profile's previously saved policy (or Windows default
-// blockinbound,allowoutbound if no backup exists) and deletes all OzeVPN-KS-* rules.
+// Disable closes the native WFP dynamic session (atomically removing the fail-closed sublayer),
+// restores any legacy netsh backup if present, and cleans up stale OzeVPN-KS-* rules.
 func Disable() error {
 	mu.Lock()
 	defer mu.Unlock()
 	var firstErr error
-	if active || hasStaleRulesLocked() {
+	wasNative := isNativeWFPActiveLocked()
+	disableNativeWFPLocked()
+
+	if (!wasNative && active) || hasStaleRulesLocked() {
 		saved := loadSavedBackupLocked()
 		for _, args := range BuildRestoreArgs(saved) {
 			if err := runNetsh(args...); err != nil && firstErr == nil {
@@ -303,6 +318,7 @@ func Disable() error {
 	}
 	cleanupRulesLocked()
 	active = false
+	engineMode = "inactive"
 	return firstErr
 }
 
@@ -311,6 +327,13 @@ func IsActive() bool {
 	mu.Lock()
 	defer mu.Unlock()
 	return active
+}
+
+// EngineMode reports the active enforcement backend ("wfp-native", "netsh-fallback", or "inactive").
+func EngineMode() string {
+	mu.Lock()
+	defer mu.Unlock()
+	return engineMode
 }
 
 func hasStaleRulesLocked() bool {
