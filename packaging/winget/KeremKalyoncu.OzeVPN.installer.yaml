@@ -11,7 +11,7 @@ Commands:
 Installers:
 - Architecture: x64
   InstallerUrl: https://github.com/KeremKalyoncu/ozevpn/releases/download/v6.2.0/OzeVPN.exe
-  InstallerSha256: 4547954D4C6BD24D7F6C8D2B8F13AF1D3C49B46016187C3838EA3200866F1DE8
+  InstallerSha256: 6A2C31FA40B3BAD1123EBA2C8187B984032C5C644031A3FDB11E4DD4B67628B2
 ManifestType: installer
 ManifestVersion: 1.10.0
 ReleaseDate: 2026-11-28

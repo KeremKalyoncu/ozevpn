@@ -281,11 +281,11 @@ go run ./tools/bench -samples 10 -bytes 3000000
 ```powershell
 # 1. İndirilen OzeVPN.exe için SHA-256 doğrulaması (v6.2.0 beklenen özet)
 (Get-FileHash .\OzeVPN.exe -Algorithm SHA256).Hash
-# Beklenen: 4547954D4C6BD24D7F6C8D2B8F13AF1D3C49B46016187C3838EA3200866F1DE8
+# Beklenen: 6A2C31FA40B3BAD1123EBA2C8187B984032C5C644031A3FDB11E4DD4B67628B2
 
 # 2. Android APK SHA-256 doğrulaması (v6.2.0)
 (Get-FileHash .\OzeVPN-Android-arm64.apk -Algorithm SHA256).Hash
-# Beklenen: A20EE4DCE1FC0E5A3D0AD2CE1A049599E9C0AEF7219B41B629370E476BC6D034
+# Beklenen: 41EDBBE371A246F2239A828A67FD614170D8614523E5FD4701A67E8E8A43F6E6
 
 # 3. Sigstore SLSA Build Provenance kriptografik doğrulama (GitHub CLI ile)
 gh attestation verify OzeVPN-core.exe -R KeremKalyoncu/ozevpn

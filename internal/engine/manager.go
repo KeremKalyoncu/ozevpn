@@ -278,7 +278,9 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 	}
 
 	admin := IsAdmin()
-	m.enableKillSwitchIfNeeded(cfg, admin, sbBin, torBin, addLog)
+	if err := m.enableKillSwitchIfNeeded(cfg, admin, sbBin, torBin, addLog); err != nil {
+		return logs, m.failStartLocked(err.Error())
+	}
 	prep := m.prepareExitsLocked(cfg, sbBin, torBin, addLog, appendLogs)
 
 	telemetryAddr := pickLoopbackTelemetryAddr()
@@ -373,13 +375,13 @@ func describeCaptureLayer(admin, hasNativeWG bool, mixedPort int) string {
 	return fmt.Sprintf("Tam Sistem TUN (IPv4+IPv6+UDP) + Proxy (127.0.0.1:%d)", mixedPort)
 }
 
-func (m *Manager) enableKillSwitchIfNeeded(cfg config.Config, admin bool, sbBin, torBin string, addLog func(string)) {
+func (m *Manager) enableKillSwitchIfNeeded(cfg config.Config, admin bool, sbBin, torBin string, addLog func(string)) error {
 	if !cfg.KillSwitch {
-		return
+		return nil
 	}
 	if !admin {
-		addLog("Bilgi: Kill Switch (Windows Firewall kilidi) yalnız Yönetici (Oyun TUN) modunda aktiftir.")
-		return
+		addLog("Bilgi: Kill Switch (WFP kilidi) yalnız Yönetici (Oyun TUN) modunda aktiftir.")
+		return nil
 	}
 	allowedBins := []string{sbBin}
 	if torBin != "" {
@@ -398,11 +400,14 @@ func (m *Manager) enableKillSwitchIfNeeded(cfg config.Config, admin bool, sbBin,
 		AllowedPrograms: allowedBins,
 		BlockLAN:        cfg.BlockLAN,
 	}); ksErr != nil {
-		addLog("Kill Switch uyarısı: " + ksErr.Error())
-		return
+		// Fail-closed: never connect unprotected when the user explicitly requested Kill Switch.
+		msg := "Kill Switch etkinleştirilemedi (güvenlik gereği bağlantı durduruldu): " + ksErr.Error()
+		addLog(msg)
+		return errors.New(msg)
 	}
 	m.killSwitchActive = true
-	addLog("Windows Firewall Fail-Closed Kill Switch aktif (tünel düşerse sıfır sızıntı).")
+	addLog(fmt.Sprintf("Fail-Closed Kill Switch aktif (%s — tünel düşerse sıfır sızıntı).", killswitch.EngineMode()))
+	return nil
 }
 
 func (m *Manager) prepareExitsLocked(cfg config.Config, sbBin, torBin string, addLog func(string), appendLogs func([]string)) exitPrepResult {
