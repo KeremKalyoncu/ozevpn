@@ -315,10 +315,11 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 
 	if !admin {
 		if err := EnableSystemProxy(m.mixedPort); err != nil {
-			addLog("Uyarı: Windows Sistem Proxy ayarlanamadı: " + err.Error())
-		} else {
-			addLog(fmt.Sprintf("Windows Sistem Proxy etkinleştirildi (127.0.0.1:%d).", m.mixedPort))
+			msg := "Windows Sistem Proxy ayarlanamadı (korumasız bağlantı engellendi): " + err.Error()
+			addLog(msg)
+			return logs, m.failStartLocked(msg)
 		}
+		addLog(fmt.Sprintf("Windows Sistem Proxy etkinleştirildi (127.0.0.1:%d).", m.mixedPort))
 	}
 	FlushDNSCache()
 

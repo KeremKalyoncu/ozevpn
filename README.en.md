@@ -67,7 +67,7 @@ OzeVPN is continuously audited on every commit against **Linux Foundation OpenSS
 | **Sigstore SLSA Build Provenance** | [![SLSA](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml/badge.svg)](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml) | Cryptographic build attestation (`gh attestation verify`) + CycloneDX 1.5 SBOM | [Release Workflow](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml) |
 | **FSFE REUSE 3.3 License Compliance** | [![REUSE](https://api.reuse.software/badge/github.com/KeremKalyoncu/ozevpn)](https://api.reuse.software/info/github.com/KeremKalyoncu/ozevpn) | Machine-readable `SPDX: GPL-3.0-or-later` coverage across all files | [REUSE Status](https://api.reuse.software/info/github.com/KeremKalyoncu/ozevpn) |
 | **OzeVPN CI (Windows + Android)** | [![CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/ci.yml/badge.svg)](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/ci.yml) [![Android CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/android.yml/badge.svg)](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/android.yml) | `go test -race`, fuzzing, `staticcheck`, `govulncheck`, Android Kotlin unit tests & release APK | [Windows CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/ci.yml) · [Android CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/android.yml) |
-| **Releases, Stores & Distribution** | [![Release](https://img.shields.io/github/v/release/KeremKalyoncu/ozevpn?color=0EA5E9)](https://github.com/KeremKalyoncu/ozevpn/releases/tag/v6.2.0) | Windows `.exe` + signed Android `.apk` · Winget PR · IzzyOnDroid submission | [v6.2.0 Release](https://github.com/KeremKalyoncu/ozevpn/releases/tag/v6.2.0) · [Winget PR](https://github.com/microsoft/winget-pkgs/pull/491333) · [IzzyOnDroid](https://codeberg.org/IzzyOnDroid/repodata/issues/982) |
+| **Releases, Stores & Distribution** | [![Release](https://img.shields.io/github/v/release/KeremKalyoncu/ozevpn?color=0EA5E9)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) | Windows `.exe` + signed Android `.apk` · Winget PR · IzzyOnDroid submission | [v6.2.1 Release](https://github.com/KeremKalyoncu/ozevpn/releases/latest) · [Winget PR](https://github.com/microsoft/winget-pkgs/pull/491333) · [IzzyOnDroid](https://codeberg.org/IzzyOnDroid/repodata/issues/982) |
 
 > [!IMPORTANT]
 > **Audit Scope Transparency:** **OpenSSF Best Practices** is a voluntary self-certification program; **CodeQL**, **SonarCloud**, **OpenSSF Scorecard**, and **Sigstore SLSA** provide automated static and supply-chain verification—they do not replace an independent third-party penetration test *(independent audit applications have been submitted to OTF Security Lab and OSTIF)*. Windows releases are verified via `SHA-256`, **Sigstore Cosign**, and **SLSA Build Level 3 (`*.intoto.jsonl`)**; we plan to reapply for free Windows Authenticode signing via [SignPath Foundation](CODE_SIGNING_POLICY.md) as community visibility grows.
@@ -100,14 +100,14 @@ OzeVPN is continuously audited on every commit against **Linux Foundation OpenSS
 
 ## 🖥️ Live Preview — Windows & Android
 
-### 🪟 Windows Desktop (`v6.2.0` — Anatolian Lynx Cockpit)
+### 🪟 Windows Desktop (`v6.2.1` — Anatolian Lynx Cockpit)
 Handcrafted **pure HTML/CSS/Vanilla JS (`< 120 KB` total embedded budget)** with **zero Electron overhead**, streamlined 4-tab layout, 3-state live system tray icon, and one-time elevated background task:
 
 <div align="center">
-  <img src="docs/screenshots/desktop-v62-lynx.png" alt="OzeVPN v6.2.0 Windows Anatolian Lynx UI" width="88%" />
+  <img src="docs/screenshots/desktop-v62-lynx.png" alt="OzeVPN v6.2.1 Windows Anatolian Lynx UI" width="88%" />
 </div>
 
-### 📱 Android (`v6.2.0` — Root-Free 1-Tap Lynx VPN)
+### 📱 Android (`v6.2.1` — Root-Free 1-Tap Lynx VPN)
 Zero-bloat **Kotlin + Jetpack Compose** native Android `VpnService` app powered by SHA-256 verified `sing-box` + `hev-socks5-tunnel`: tap the Anatolian Lynx for **Discord (voice/UDP) + Roblox + unrestricted internet** with dual-stack IPv4/IPv6 TUN, seamless Wi-Fi ↔ 4.5G/5G handover, and auto-recovering Watchdog.
 
 | 🐾 Ready Screen | ✅ Connected & 4/4 Live Probe Verification |
@@ -120,7 +120,7 @@ Zero-bloat **Kotlin + Jetpack Compose** native Android `VpnService` app powered 
 
 Named after Turkish **"Öz"** *(core, pure, unadorned)* and **Oze** *(an unobstructed natural pass)*, OzeVPN is a local, telemetry-free desktop tunnel controller built strictly on Go's standard library — no Electron, no accounts, no cloud backend.
 
-| Capability | Typical Free / Electron VPNs | OzeVPN v6.2.0 |
+| Capability | Typical Free / Electron VPNs | OzeVPN v6.2.1 |
 | :--- | :--- | :--- |
 | **Platforms** | Single-platform Electron or ad-heavy mobile | **Windows (`.exe`) + Root-Free Native Android (`.apk`)** with shared WARP WireGuard core |
 | **External Dependencies** | Hundreds of npm / Electron / SDK packages | **`0` external Go/npm modules** (pure Go stdlib + `<120 KB` Vanilla UI) |
@@ -172,14 +172,14 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 
 ### Option 2 — Portable Single-EXE Download or Winget
 
-1. Download `OzeVPN.exe` from [GitHub Releases (`v6.2.0`)](https://github.com/KeremKalyoncu/ozevpn/releases/tag/v6.2.0) and double-click.
+1. Download `OzeVPN.exe` from [GitHub Releases (`v6.2.1`)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) and double-click.
 2. Click **Oyun TUN** in the top bar for full-system `IPv4+IPv6+UDP` tunneling and WFP Kill Switch.
 3. Clean uninstall anytime: `.\OzeVPN.exe -uninstall`.
 4. **Winget:** Manifest submitted in [microsoft/winget-pkgs#491333](https://github.com/microsoft/winget-pkgs/pull/491333) (`winget install KeremKalyoncu.OzeVPN`).
 
 ### Option 3 — Native Android App (`.apk`, Android 10+ / No Root)
 
-1. Download **`OzeVPN-Android-arm64.apk`** (`26.5 MB`, modern Android devices) or `OzeVPN-Android-universal.apk` from [GitHub Releases (`v6.2.0`)](https://github.com/KeremKalyoncu/ozevpn/releases/tag/v6.2.0).
+1. Download **`OzeVPN-Android-arm64.apk`** (`26.5 MB`, modern Android devices) or `OzeVPN-Android-universal.apk` from [GitHub Releases (`v6.2.1`)](https://github.com/KeremKalyoncu/ozevpn/releases/latest).
 2. Open OzeVPN, tap the **Anatolian Lynx** emblem, and grant the one-time Android VPN permission.
 3. Includes EU-POP prioritized Cloudflare WARP WireGuard, dual-stack **IPv4 + IPv6 TUN**, automatic **Wi-Fi ↔ 4.5G/5G handover**, `sing-box` Watchdog, Quick Settings Tile, and 1-tap live reachability probes.
 
@@ -196,13 +196,13 @@ gofmt -l . ; go vet ./... ; go test -race -cover ./...
 ## 🔐 Verification & Supply Chain
 
 ```powershell
-# 1. Verify SHA-256 checksum of downloaded OzeVPN.exe (v6.2.0)
+# 1. Verify SHA-256 checksum of downloaded OzeVPN.exe (v6.2.1)
 (Get-FileHash .\OzeVPN.exe -Algorithm SHA256).Hash
-# Expected: 6A2C31FA40B3BAD1123EBA2C8187B984032C5C644031A3FDB11E4DD4B67628B2
+# Expected: 5E5464CFB1DE542F855327879E5FDC362BCBBB1660735AACFE3787C9F8C5B6D4
 
-# 2. Verify Android APK SHA-256 checksum (v6.2.0)
+# 2. Verify Android APK SHA-256 checksum (v6.2.1)
 (Get-FileHash .\OzeVPN-Android-arm64.apk -Algorithm SHA256).Hash
-# Expected: 41EDBBE371A246F2239A828A67FD614170D8614523E5FD4701A67E8E8A43F6E6
+# Expected: 6B8004E81EF0139E2BC7391130C500FCE85828AFF7FDE5435D1BF89C882B25C9
 
 # 3. Verify Sigstore SLSA Build Provenance via GitHub CLI
 gh attestation verify OzeVPN-core.exe -R KeremKalyoncu/ozevpn

@@ -67,7 +67,7 @@ OzeVPN, yalnızca kod yazıp bırakılmış bir araç değil; **Linux Foundation
 | **Sigstore SLSA Build Provenance** | [![SLSA](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml/badge.svg)](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml) | Kriptografik derleme kanıtı (`gh attestation verify`) + CycloneDX 1.5 SBOM | [Release Akışı](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml) |
 | **FSFE REUSE 3.3 Lisans Uyumu** | [![REUSE](https://api.reuse.software/badge/github.com/KeremKalyoncu/ozevpn)](https://api.reuse.software/info/github.com/KeremKalyoncu/ozevpn) | Tüm kaynak ve varlıklarda makine-okunur `SPDX: GPL-3.0-or-later` uyumu | [REUSE Raporu](https://api.reuse.software/info/github.com/KeremKalyoncu/ozevpn) |
 | **OzeVPN CI (Windows + Android)** | [![CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/ci.yml/badge.svg)](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/ci.yml) [![Android CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/android.yml/badge.svg)](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/android.yml) | `go test -race`, fuzzing, `staticcheck`, `govulncheck`, Android Kotlin birim testleri & release APK | [Windows CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/ci.yml) · [Android CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/android.yml) |
-| **Sürüm, Mağaza & Dağıtım** | [![Release](https://img.shields.io/github/v/release/KeremKalyoncu/ozevpn?color=0EA5E9)](https://github.com/KeremKalyoncu/ozevpn/releases/tag/v6.2.0) | Windows `.exe` + imzalı Android `.apk` · Winget PR · IzzyOnDroid başvurusu | [v6.2.0 Release](https://github.com/KeremKalyoncu/ozevpn/releases/tag/v6.2.0) · [Winget PR](https://github.com/microsoft/winget-pkgs/pull/491333) · [IzzyOnDroid](https://codeberg.org/IzzyOnDroid/repodata/issues/982) |
+| **Sürüm, Mağaza & Dağıtım** | [![Release](https://img.shields.io/github/v/release/KeremKalyoncu/ozevpn?color=0EA5E9)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) | Windows `.exe` + imzalı Android `.apk` · Winget PR · IzzyOnDroid başvurusu | [v6.2.1 Release](https://github.com/KeremKalyoncu/ozevpn/releases/latest) · [Winget PR](https://github.com/microsoft/winget-pkgs/pull/491333) · [IzzyOnDroid](https://codeberg.org/IzzyOnDroid/repodata/issues/982) |
 
 > [!IMPORTANT]
 > **Denetim Kapsamı Şeffaflığı:** **OpenSSF Best Practices** gönüllü proje öz-değerlendirme programıdır; **CodeQL**, **SonarCloud**, **OpenSSF Scorecard** ve **Sigstore SLSA** otomatik statik/tedarik zinciri doğrulaması sağlar. Bu araçlar bağımsız üçüncü parti sızma testi (pentest) yerine geçmez *(bağımsız denetim için OTF Security Lab & OSTIF başvuruları yapılmıştır)*. Windows sürümleri şu anda `SHA-256`, **Sigstore Cosign** ve **SLSA Build Level 3 (`*.intoto.jsonl`)** ile doğrulanır; [SignPath Foundation](CODE_SIGNING_POLICY.md) ücretsiz Authenticode programı için topluluk görünürlüğü arttıkça yeniden başvurulacaktır.
@@ -100,14 +100,14 @@ OzeVPN, yalnızca kod yazıp bırakılmış bir araç değil; **Linux Foundation
 
 ## 🖥️ Canlı Arayüz — Windows & Android
 
-### 🪟 Windows Masaüstü (`v6.2.0` — Anadolu Vaşağı Kokpiti)
+### 🪟 Windows Masaüstü (`v6.2.1` — Anadolu Vaşağı Kokpiti)
 Electron şişkinliği olmadan **saf HTML/CSS/Vanilla JS (`< 120 KB` toplam gömülü paket)** ile yazılmış, 4 sekmeli sade tasarım, 3 durumlu canlı tepsi ikonu ve tek seferlik yönetici kurulumu:
 
 <div align="center">
-  <img src="docs/screenshots/desktop-v62-lynx.png" alt="OzeVPN v6.2.0 Windows Anadolu Vaşağı Arayüzü" width="88%" />
+  <img src="docs/screenshots/desktop-v62-lynx.png" alt="OzeVPN v6.2.1 Windows Anadolu Vaşağı Arayüzü" width="88%" />
 </div>
 
-### 📱 Android (`v6.2.0` — Root'suz Tek Dokunuş Vaşak)
+### 📱 Android (`v6.2.1` — Root'suz Tek Dokunuş Vaşak)
 Şişkinlik olmadan **Kotlin + Jetpack Compose** ve resmi SHA-256 pinli `sing-box` + `hev-socks5-tunnel` çekirdeğiyle çalışan yerel Android `VpnService` uygulaması: vaşağa dokun, **Discord (sesli/UDP) + Roblox + tüm internete** dual-stack IPv4/IPv6 koruması ve otomatik Wi-Fi ↔ 4.5G/5G geçişiyle bağlan.
 
 | 🐾 Hazır Ekranı | ✅ Bağlı & 4/4 Canlı Erişim Doğrulaması |
@@ -170,7 +170,7 @@ Electron şişkinliği olmadan **saf HTML/CSS/Vanilla JS (`< 120 KB` toplam göm
 
 Türkçe **"Öz"** *(çekirdek, saf, aracısız)* ve el değmemiş doğal geçit **Oze** kavramlarından adını alan **OzeVPN**, abonelik satmayan, telemetri toplamayan ve tek yürütülebilir dosyada tam şeffaflık sunan saf bir yerel tünel denetleyicisidir.
 
-| Özellik | Klasik Ücretsiz / Electron VPN'ler | OzeVPN v6.2.0 |
+| Özellik | Klasik Ücretsiz / Electron VPN'ler | OzeVPN v6.2.1 |
 | :--- | :--- | :--- |
 | **Platform Desteği** | Tek platform veya şişkin Electron + reklamlı mobil | **Windows (`.exe`) + Root'suz Yerel Android (`.apk`)**, aynı Anadolu Vaşağı motoru |
 | **Harici Kod Bağımlılığı** | Yüzlerce npm / Electron / üçüncü parti SDK | **`0` harici Go/npm bağımlılığı** (saf Go stdlib + `<120 KB` Vanilla UI) |
@@ -230,7 +230,7 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 
 ### Seçenek 2 — Windows Tek Dosya (`.exe`) veya Winget
 
-1. [GitHub Releases (`v6.2.0`)](https://github.com/KeremKalyoncu/ozevpn/releases/tag/v6.2.0) sayfasından `OzeVPN.exe` dosyasını indirip çift tıklayın.
+1. [GitHub Releases (`v6.2.1`)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) sayfasından `OzeVPN.exe` dosyasını indirip çift tıklayın.
 2. Tam sistem / oyun UDP / Kill Switch koruması için üst çubuktan **Oyun TUN** butonuna tıklayın (tek seferlik arka plan yönetici göreviyle bir daha UAC sormaz).
 3. Aynı Wi-Fi'deki TV/cihazlar için **Ev Ağıyla Paylaş** anahtarını açın.
 4. **Tam Temiz Kaldırma:** `.\OzeVPN.exe -uninstall`
@@ -238,7 +238,7 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 
 ### Seçenek 3 — Android Uygulaması (`.apk`, Android 10+ / Root Gerektirmez)
 
-1. Telefonundan [GitHub Releases (`v6.2.0`)](https://github.com/KeremKalyoncu/ozevpn/releases/tag/v6.2.0) sayfasına girip **`OzeVPN-Android-arm64.apk`** (`26.5 MB` — neredeyse tüm modern Android telefonlar için) dosyasını indirip kurun *(veya tüm mimariler için `OzeVPN-Android-universal.apk`)*.
+1. Telefonundan [GitHub Releases (`v6.2.1`)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) sayfasına girip **`OzeVPN-Android-arm64.apk`** (`26.5 MB` — neredeyse tüm modern Android telefonlar için) dosyasını indirip kurun *(veya tüm mimariler için `OzeVPN-Android-universal.apk`)*.
 2. Uygulamayı açıp ortadaki **Anadolu Vaşağı** butonuna dokunun ve tek seferlik Android VPN iznini onaylayın.
 3. **Neler Dahil?** Avrupa POP öncelikli Cloudflare WARP WireGuard (`Discord UDP + Roblox + tüm internet`), dual-stack **IPv4 + IPv6 TUN** (4.5G/5G sızıntı koruması), otomatik **Wi-Fi ↔ 4.5G/5G geçişi**, `sing-box` Watchdog, **Tam Koruma / Hibrit TR** modları, 28 ağlı Reklam Kalkanı, Hızlı Ayarlar kutucuğu ve tek tık canlı erişim testi.
 
@@ -279,13 +279,13 @@ go run ./tools/bench -samples 10 -bytes 3000000
 İndirdiğiniz her sürümü bağımsız olarak doğrulayabilirsiniz:
 
 ```powershell
-# 1. İndirilen OzeVPN.exe için SHA-256 doğrulaması (v6.2.0 beklenen özet)
+# 1. İndirilen OzeVPN.exe için SHA-256 doğrulaması (v6.2.1 beklenen özet)
 (Get-FileHash .\OzeVPN.exe -Algorithm SHA256).Hash
-# Beklenen: 6A2C31FA40B3BAD1123EBA2C8187B984032C5C644031A3FDB11E4DD4B67628B2
+# Beklenen: 5E5464CFB1DE542F855327879E5FDC362BCBBB1660735AACFE3787C9F8C5B6D4
 
-# 2. Android APK SHA-256 doğrulaması (v6.2.0)
+# 2. Android APK SHA-256 doğrulaması (v6.2.1)
 (Get-FileHash .\OzeVPN-Android-arm64.apk -Algorithm SHA256).Hash
-# Beklenen: 41EDBBE371A246F2239A828A67FD614170D8614523E5FD4701A67E8E8A43F6E6
+# Beklenen: 6B8004E81EF0139E2BC7391130C500FCE85828AFF7FDE5435D1BF89C882B25C9
 
 # 3. Sigstore SLSA Build Provenance kriptografik doğrulama (GitHub CLI ile)
 gh attestation verify OzeVPN-core.exe -R KeremKalyoncu/ozevpn

@@ -134,6 +134,9 @@ jobs:
             echo "${ANDROID_KEYSTORE_B64}" | base64 -d > "${RUNNER_TEMP}/ozevpn-release.jks"
             chmod 600 "${RUNNER_TEMP}/ozevpn-release.jks"
             export ANDROID_KEYSTORE_PATH="${RUNNER_TEMP}/ozevpn-release.jks"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "::error::Refusing to publish tag release without permanent Android release keystore secrets"
+            exit 1
           fi
           gradle testDebugUnitTest assembleRelease --no-daemon
           rm -f "${RUNNER_TEMP}/ozevpn-release.jks"
