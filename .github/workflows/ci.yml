@@ -60,6 +60,7 @@ jobs:
         run: |
           node --check web/app.js
           node --check web/theme.js
+          node --check docs/site.js
 
       - name: Unit, security, race & schema tests
         run: go test -race -v -cover ./...
