@@ -70,7 +70,7 @@ OzeVPN, yalnızca kod yazıp bırakılmış bir araç değil; **Linux Foundation
 | **Sürüm, Mağaza & Dağıtım** | [![Release](https://img.shields.io/github/v/release/KeremKalyoncu/ozevpn?color=0EA5E9)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) | Windows `.exe` + imzalı Android `.apk` · Winget PR · IzzyOnDroid başvurusu | [Son Sürüm](https://github.com/KeremKalyoncu/ozevpn/releases/latest) · [Winget PR](https://github.com/microsoft/winget-pkgs/pull/491333) · [IzzyOnDroid](https://codeberg.org/IzzyOnDroid/repodata/issues/982) |
 
 > [!IMPORTANT]
-> **Denetim Kapsamı Şeffaflığı:** **OpenSSF Best Practices** gönüllü proje öz-değerlendirme programıdır; **CodeQL**, **SonarCloud**, **OpenSSF Scorecard** ve **Sigstore SLSA** otomatik statik/tedarik zinciri doğrulaması sağlar. Bu araçlar bağımsız üçüncü parti sızma testi (pentest) yerine geçmez *(bağımsız denetim için OTF Security Lab & OSTIF başvuruları yapılmıştır)*. Windows sürümleri şu anda `SHA-256`, **Sigstore Cosign** ve **GitHub Artifact Attestations** (Sigstore imzalı SLSA provenance; `OzeVPN-core.exe` ve Android APK'lar) ile doğrulanır. Gömülü çalışma zamanlı tam `OzeVPN.exe` şu an yerelde derlenip yayımlandığı için yalnız `SHA-256` + SBOM ile doğrulanabilir; CI'da derlenip imzalanması yol haritasındadır. [SignPath Foundation](CODE_SIGNING_POLICY.md) ücretsiz Authenticode programı için topluluk görünürlüğü arttıkça yeniden başvurulacaktır.
+> **Denetim Kapsamı Şeffaflığı:** **OpenSSF Best Practices** gönüllü proje öz-değerlendirme programıdır; **CodeQL**, **SonarCloud**, **OpenSSF Scorecard** ve **Sigstore SLSA** otomatik statik/tedarik zinciri doğrulaması sağlar. Bu araçlar bağımsız üçüncü parti sızma testi (pentest) yerine geçmez *(bağımsız denetim için OTF Security Lab & OSTIF başvuruları yapılmıştır)*. Windows sürümleri şu anda `SHA-256`, **Sigstore Cosign** ve **GitHub Artifact Attestations** (Sigstore imzalı SLSA provenance) ile doğrulanır. `v6.2.3`'ten itibaren gömülü çalışma zamanlı tam `OzeVPN.exe` de GitHub Actions'ta resmi, SHA-256 sabitli sing-box/Tor arşivlerinden derlenir, cosign ile imzalanır ve attest edilir (`v6.2.2` ve öncesinde tam exe yerelde derlenmişti; onlar yalnız `SHA-256` + SBOM ile doğrulanabilir). [SignPath Foundation](CODE_SIGNING_POLICY.md) ücretsiz Authenticode programı için topluluk görünürlüğü arttıkça yeniden başvurulacaktır.
 
 <details>
 <summary><b>📊 OpenSSF Scorecard Detay Dökümü — 13 Kategoride Tam <code>10/10</code> (<code>8.2 / 10</code> · Grade A)</b></summary>
@@ -261,6 +261,8 @@ go test -race -cover ./...
 # Canlı Baseline vs Tünel performans & p50/p95/p99 benchmark
 go run ./tools/bench -samples 10 -bytes 3000000
 
+# Resmi sing-box + Tor Expert Bundle arşivlerini sabit SHA-256 ile indirip bin\ altına kur
+.\scripts\fetch-runtime.ps1
 # 5/5 SHA-256 doğrulamalı tek-dosya EXE + CycloneDX SBOM derlemesi
 .\scripts\build-single-exe.ps1
 ```
@@ -288,8 +290,8 @@ go run ./tools/bench -samples 10 -bytes 3000000
 # Beklenen: C0FDB0E1680D34A07814E291DF942B96DDFB7471FA5F23A982D14740D43149B6
 
 # 3. Sigstore build provenance doğrulaması (GitHub CLI ile)
-#    Not: Attestation şu an CI'da derlenen OzeVPN-core.exe ve APK'lar içindir;
-#    tam OzeVPN.exe için 1. adımdaki SHA-256 + sbom.cdx.json kullanılır.
+#    Not: Tam OzeVPN.exe için attestation v6.2.3 ve sonrasında vardır.
+gh attestation verify OzeVPN.exe -R KeremKalyoncu/ozevpn
 gh attestation verify OzeVPN-core.exe -R KeremKalyoncu/ozevpn
 gh attestation verify OzeVPN-Android-arm64.apk -R KeremKalyoncu/ozevpn
 ```

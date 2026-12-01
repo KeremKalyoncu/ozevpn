@@ -70,7 +70,7 @@ OzeVPN is continuously audited on every commit against **Linux Foundation OpenSS
 | **Releases, Stores & Distribution** | [![Release](https://img.shields.io/github/v/release/KeremKalyoncu/ozevpn?color=0EA5E9)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) | Windows `.exe` + signed Android `.apk` · Winget PR · IzzyOnDroid submission | [Latest Release](https://github.com/KeremKalyoncu/ozevpn/releases/latest) · [Winget PR](https://github.com/microsoft/winget-pkgs/pull/491333) · [IzzyOnDroid](https://codeberg.org/IzzyOnDroid/repodata/issues/982) |
 
 > [!IMPORTANT]
-> **Audit Scope Transparency:** **OpenSSF Best Practices** is a voluntary self-certification program; **CodeQL**, **SonarCloud**, **OpenSSF Scorecard**, and **Sigstore SLSA** provide automated static and supply-chain verification—they do not replace an independent third-party penetration test *(independent audit applications have been submitted to OTF Security Lab and OSTIF)*. Windows releases are verified via `SHA-256`, **Sigstore Cosign**, and **GitHub Artifact Attestations** (Sigstore-signed SLSA provenance for `OzeVPN-core.exe` and the Android APKs). The full `OzeVPN.exe` with embedded runtimes is currently built locally, so it is verifiable via `SHA-256` + SBOM only; building and signing it in CI is on the roadmap; we plan to reapply for free Windows Authenticode signing via [SignPath Foundation](CODE_SIGNING_POLICY.md) as community visibility grows.
+> **Audit Scope Transparency:** **OpenSSF Best Practices** is a voluntary self-certification program; **CodeQL**, **SonarCloud**, **OpenSSF Scorecard**, and **Sigstore SLSA** provide automated static and supply-chain verification—they do not replace an independent third-party penetration test *(independent audit applications have been submitted to OTF Security Lab and OSTIF)*. Windows releases are verified via `SHA-256`, **Sigstore Cosign**, and **GitHub Artifact Attestations** (Sigstore-signed SLSA provenance). Since `v6.2.3` the full `OzeVPN.exe` with embedded runtimes is also built in GitHub Actions from official, SHA-256-pinned sing-box/Tor archives, cosign-signed and attested (`v6.2.2` and earlier full builds were made locally and are verifiable via `SHA-256` + SBOM only); we plan to reapply for free Windows Authenticode signing via [SignPath Foundation](CODE_SIGNING_POLICY.md) as community visibility grows.
 
 <details>
 <summary><b>📊 OpenSSF Scorecard Breakdown — 13 Perfect <code>10/10</code> Checks (<code>8.2 / 10</code> · Grade A)</b></summary>
@@ -188,6 +188,7 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 ```powershell
 go run ./cmd/ozevpn
 gofmt -l . ; go vet ./... ; go test -race -cover ./...
+.\scripts\fetch-runtime.ps1   # official sing-box + Tor archives, SHA-256 pinned
 .\scripts\build-single-exe.ps1
 ```
 
@@ -205,8 +206,8 @@ gofmt -l . ; go vet ./... ; go test -race -cover ./...
 # Expected: C0FDB0E1680D34A07814E291DF942B96DDFB7471FA5F23A982D14740D43149B6
 
 # 3. Verify Sigstore build provenance via GitHub CLI
-#    Note: attestations currently cover the CI-built OzeVPN-core.exe and APKs;
-#    for the full OzeVPN.exe use the SHA-256 in step 1 + sbom.cdx.json.
+#    Note: attestations for the full OzeVPN.exe exist from v6.2.3 onwards.
+gh attestation verify OzeVPN.exe -R KeremKalyoncu/ozevpn
 gh attestation verify OzeVPN-core.exe -R KeremKalyoncu/ozevpn
 gh attestation verify OzeVPN-Android-arm64.apk -R KeremKalyoncu/ozevpn
 ```
