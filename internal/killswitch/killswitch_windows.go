@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -254,21 +255,29 @@ func Enable(opts Options) error {
 	}
 
 	// Prefer native WFP SubLayer (overrides all pre-existing Windows Firewall Allow rules).
-	if err := enableNativeWFPLocked(opts); err == nil {
+	wfpErr := enableNativeWFPLocked(opts)
+	if wfpErr == nil {
 		cleanupRulesLocked()
 		active = true
 		engineMode = "wfp-native"
 		return nil
 	}
+	// Keep the WFP failure visible: it explains why the weaker netsh fallback is used.
+	slog.Warn("killswitch_wfp_native_failed", "error", wfpErr.Error())
 
 	if err := captureAndSaveBackupLocked(); err != nil {
-		return fmt.Errorf("mevcut güvenlik duvarı ayarları yedeklenemediği için netsh Kill Switch başlatılmadı: %w", err)
+		return fmt.Errorf("mevcut güvenlik duvarı ayarları yedeklenemediği için netsh Kill Switch başlatılmadı: %w (WFP: %v)", err, wfpErr)
 	}
 	// Clean any stale OzeVPN-KS-* rules before recreating atomically
 	cleanupRulesLocked()
 
 	rules := BuildRules(opts)
 	for _, r := range rules {
+		// netsh rejects "::1" in any form ("A specified IP address ... is not valid"), and Windows
+		// Firewall never filters loopback traffic, so the IPv6 loopback allow rule is skipped here.
+		if r.RemoteIP == "::1/128" {
+			continue
+		}
 		args := []string{"advfirewall", "firewall", "add", "rule", "name=" + r.Name, "dir=out", "action=allow", "enable=yes", "profile=any"}
 		if r.Program != "" {
 			args = append(args, "program="+r.Program)
@@ -287,7 +296,7 @@ func Enable(opts Options) error {
 		}
 		if err := runNetsh(args...); err != nil {
 			cleanupRulesLocked()
-			return fmt.Errorf("kill switch kuralı eklenemedi (%s): %w", r.Name, err)
+			return fmt.Errorf("kill switch kuralı eklenemedi (%s): %w (WFP: %v)", r.Name, err, wfpErr)
 		}
 	}
 
@@ -362,10 +371,12 @@ func cleanupRulesLocked() {
 func runNetsh(args ...string) error {
 	cmd := exec.Command(procutil.System32("netsh.exe"), args...)
 	procutil.HideWindow(cmd)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
+	// netsh prints its error text to stdout, so capture both streams.
+	var out bytes.Buffer
+	cmd.Stdout = &out
+	cmd.Stderr = &out
 	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("%w: %s", err, strings.TrimSpace(stderr.String()))
+		return fmt.Errorf("%w: %s", err, strings.TrimSpace(out.String()))
 	}
 	return nil
 }

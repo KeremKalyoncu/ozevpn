@@ -23,19 +23,22 @@ import (
 // preventing permanent network lockouts without modifying user firewall profiles.
 
 const (
-	rpcCAuthnWinNT           = 10
-	fwpmSessionFlagDynamic   = 0x00000001
-	fwpActionBlock           = 0x00001001
-	fwpActionPermit          = 0x00001002
-	fwpUint8                 = 1
-	fwpUint16                = 2
-	fwpUint32                = 3
-	fwpUint64                = 4
-	fwpByteBlobType          = 11
-	fwpV4AddrMask            = 14
-	fwpV6AddrMask            = 15
+	rpcCAuthnWinNT         = 10
+	fwpmSessionFlagDynamic = 0x00000001
+	fwpActionBlock         = 0x00001001
+	fwpActionPermit        = 0x00001002
+	fwpUint8               = 1
+	fwpUint16              = 2
+	fwpUint32              = 3
+	fwpUint64              = 4
+	// FWP_DATA_TYPE (fwptypes.h): 11=BYTE_ARRAY16, 12=BYTE_BLOB, 13=SID, 14=SECURITY_DESCRIPTOR,
+	// FWP_SINGLE_DATA_TYPE_MAX=0xff, then V4_ADDR_MASK=0x100, V6_ADDR_MASK=0x101.
+	fwpByteBlobType = 12
+	fwpV4AddrMask   = 0x100
+	fwpV6AddrMask   = 0x101
+	// FWP_MATCH_TYPE: EQUAL=0 ... RANGE=5, FLAGS_ALL_SET=6, FLAGS_ANY_SET=7.
 	fwpMatchEqual            = 0
-	fwpMatchFlagsAllSet      = 7
+	fwpMatchFlagsAllSet      = 6
 	fwpConditionFlagLoopback = 0x00000001
 	ipProtoUDP               = 17
 )
@@ -126,7 +129,7 @@ type fwpmFilter0 struct {
 	FilterCondition     *fwpmFilterCondition0
 	Action              fwpmAction0
 	_                   [4]byte
-	RawContext          uint64
+	ProviderContextKey  winGUID // union { UINT64 rawContext; GUID providerContextKey } is 16 bytes
 	Reserved            *winGUID
 	FilterId            uint64
 	EffectiveWeight     fwpValue0

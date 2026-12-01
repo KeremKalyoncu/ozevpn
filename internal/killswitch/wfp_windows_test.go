@@ -26,11 +26,52 @@ func TestWFPStructSizesAMD64(t *testing.T) {
 		{"fwpmAction0", unsafe.Sizeof(fwpmAction0{}), 20},
 		{"fwpmSession0", unsafe.Sizeof(fwpmSession0{}), 72},
 		{"fwpmSubLayer0", unsafe.Sizeof(fwpmSubLayer0{}), 72},
-		{"fwpmFilter0", unsafe.Sizeof(fwpmFilter0{}), 192},
+		{"fwpmFilter0", unsafe.Sizeof(fwpmFilter0{}), 200},
 	}
 	for _, c := range checks {
 		if c.got != c.want {
 			t.Errorf("struct %s size = %d, want %d (Windows amd64 WFP ABI)", c.name, c.got, c.want)
+		}
+	}
+	offsets := []struct {
+		name      string
+		got, want uintptr
+	}{
+		{"fwpmFilter0.Action", unsafe.Offsetof(fwpmFilter0{}.Action), 128},
+		{"fwpmFilter0.ProviderContextKey", unsafe.Offsetof(fwpmFilter0{}.ProviderContextKey), 152},
+		{"fwpmFilter0.Reserved", unsafe.Offsetof(fwpmFilter0{}.Reserved), 168},
+		{"fwpmFilter0.FilterId", unsafe.Offsetof(fwpmFilter0{}.FilterId), 176},
+		{"fwpmFilter0.EffectiveWeight", unsafe.Offsetof(fwpmFilter0{}.EffectiveWeight), 184},
+	}
+	for _, o := range offsets {
+		if o.got != o.want {
+			t.Errorf("field %s offset = %d, want %d (Windows amd64 WFP ABI)", o.name, o.got, o.want)
+		}
+	}
+}
+
+// TestWFPEnumValuesMatchSDK pins FWP_DATA_TYPE / FWP_MATCH_TYPE values from fwptypes.h.
+// A wrong data type makes FwpmFilterAdd0 fail with RPC_X_BAD_STUB_DATA (0x6f7) or match the wrong data.
+func TestWFPEnumValuesMatchSDK(t *testing.T) {
+	checks := []struct {
+		name      string
+		got, want uint32
+	}{
+		{"FWP_UINT8", fwpUint8, 1},
+		{"FWP_UINT16", fwpUint16, 2},
+		{"FWP_UINT32", fwpUint32, 3},
+		{"FWP_UINT64", fwpUint64, 4},
+		{"FWP_BYTE_BLOB_TYPE", fwpByteBlobType, 12},
+		{"FWP_V4_ADDR_MASK", fwpV4AddrMask, 0x100},
+		{"FWP_V6_ADDR_MASK", fwpV6AddrMask, 0x101},
+		{"FWP_MATCH_EQUAL", fwpMatchEqual, 0},
+		{"FWP_MATCH_FLAGS_ALL_SET", fwpMatchFlagsAllSet, 6},
+		{"FWP_ACTION_BLOCK", fwpActionBlock, 0x1001},
+		{"FWP_ACTION_PERMIT", fwpActionPermit, 0x1002},
+	}
+	for _, c := range checks {
+		if c.got != c.want {
+			t.Errorf("%s = 0x%x, want 0x%x (fwptypes.h)", c.name, c.got, c.want)
 		}
 	}
 }

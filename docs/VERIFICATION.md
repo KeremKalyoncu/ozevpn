@@ -12,6 +12,20 @@ While OzeVPN is running (ideally in Administrator **Oyun TUN** mode), run the re
 
 The script makes **zero** system mutations and automatically redacts public IPv4/IPv6 addresses.
 
+## Kill Switch Leak Test (Opt-in, Host-Mutating)
+
+`internal/killswitch/killswitch_e2e_windows_test.go` simulates a dropped tunnel (Kill Switch engaged, no `ozevpn0` adapter) and asserts that a non-allowlisted process cannot leak direct IPv4/IPv6 TCP or plain UDP DNS, while loopback and an allowlisted program (`System32\curl.exe`) still work; it then verifies full recovery with no orphaned rules. It is excluded from normal `go test ./...` runs by the `integration` build tag and the `OZEVPN_E2E` gate.
+
+Run only on a test machine, from an **elevated** PowerShell (internet is blocked machine-wide for ~10–20 s):
+
+```powershell
+$env:OZEVPN_E2E = "1"; go test -count=1 -tags integration -run TestE2E -v ./internal/killswitch/
+```
+
+The test only exercises the native WFP backend, whose dynamic session Windows removes automatically if the test process dies; if only the `netsh` fallback is available it disables it and skips. If connectivity is ever stuck, follow the recovery runbook in [SECURITY.md](../SECURITY.md).
+
+**Latest run (`2026-12-01`, Windows 11 `amd64`, elevated, `wfp-native`):** `5 / 5` subtests passed — `loopback_allowed`, `ipv4_tcp_blocked`, `plain_dns_blocked`, `ipv6_blocked` (native IPv6 present), `allowlisted_program_passes`; host fully restored afterwards. This run was the first to exercise the native WFP path end-to-end and uncovered the WFP constant/layout bug fixed in the same change (see CHANGELOG).
+
 ## Latest Live Windows Run (`2026-11-28`, Windows 11 `amd64`, Admin `Oyun TUN`)
 
 | Check | Status | Verified Evidence (Redacted) |

@@ -2,6 +2,17 @@
 
 Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic Versioning](https://semver.org/) ilkelerini izler.
 
+## [Unreleased]
+
+### Security
+- **WFP Kill Switch Düzeltmesi (`internal/killswitch/wfp_windows.go`):** Yanlış `FWP_DATA_TYPE` / `FWP_MATCH_TYPE` sabitleri (`FWP_V4_ADDR_MASK`/`FWP_V6_ADDR_MASK` `0x100`/`0x101`, `FWP_BYTE_BLOB_TYPE` `12`, `FWP_MATCH_FLAGS_ALL_SET` `6`) ve 8 bayt kısa `FWPM_FILTER0` düzeni (`200` bayt) düzeltildi. Önceden `FwpmFilterAdd0` `0x6f7` (`RPC_X_BAD_STUB_DATA`) ile başarısız olup `netsh` yedeğine düşüyor, o da `::1` kuralında hata verdiği için Kill Switch etkinleşemiyor ve bağlantı fail-closed iptal ediliyordu. Sabitler ve alan ofsetleri birim testiyle sabitlendi.
+- **Kill Switch Tanılanabilirliği:** Native WFP hatası artık loglanır ve hata mesajına eklenir; `netsh` hata çıktısı (stdout) korunur; `netsh` yolunda geçersiz `::1` loopback kuralı atlanır.
+- **Opt-in Kill Switch Sızıntı Testi (`internal/killswitch/killswitch_e2e_windows_test.go`):** Tünel düşükken IPv4/IPv6 TCP ve düz DNS sızıntısını, loopback ve izinli program geçişini ve temiz geri dönüşü doğrular (`-tags integration`, `OZEVPN_E2E=1`, Yönetici).
+- **Panic Ayrıntısı İfşası Kapatıldı (`internal/server/middleware.go`):** Kurtarılan panic metni artık HTTP yanıtına eklenmez, yalnızca yerel loga yazılır (regresyon testi eklendi).
+
+### Changed
+- `go.mod` minimum Go sürümü `1.26.11` yapıldı (CI/yayın derlemeleriyle eşit; Go 1.22 desteği sona ermişti).
+
 ## [6.2.1] - 2026-11-29
 
 ### Security
