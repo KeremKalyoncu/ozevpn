@@ -67,10 +67,10 @@ OzeVPN is continuously audited on every commit against **Linux Foundation OpenSS
 | **Sigstore SLSA Build Provenance** | [![SLSA](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml/badge.svg)](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml) | Cryptographic build attestation (`gh attestation verify`) + CycloneDX 1.5 SBOM | [Release Workflow](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml) |
 | **FSFE REUSE 3.3 License Compliance** | [![REUSE](https://api.reuse.software/badge/github.com/KeremKalyoncu/ozevpn)](https://api.reuse.software/info/github.com/KeremKalyoncu/ozevpn) | Machine-readable `SPDX: GPL-3.0-or-later` coverage across all files | [REUSE Status](https://api.reuse.software/info/github.com/KeremKalyoncu/ozevpn) |
 | **OzeVPN CI (Windows + Android)** | [![CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/ci.yml/badge.svg)](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/ci.yml) [![Android CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/android.yml/badge.svg)](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/android.yml) | `go test -race`, fuzzing, `staticcheck`, `govulncheck`, Android Kotlin unit tests & release APK | [Windows CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/ci.yml) · [Android CI](https://github.com/KeremKalyoncu/ozevpn/actions/workflows/android.yml) |
-| **Releases, Stores & Distribution** | [![Release](https://img.shields.io/github/v/release/KeremKalyoncu/ozevpn?color=0EA5E9)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) | Windows `.exe` + signed Android `.apk` · Winget PR · IzzyOnDroid submission | [v6.2.1 Release](https://github.com/KeremKalyoncu/ozevpn/releases/latest) · [Winget PR](https://github.com/microsoft/winget-pkgs/pull/491333) · [IzzyOnDroid](https://codeberg.org/IzzyOnDroid/repodata/issues/982) |
+| **Releases, Stores & Distribution** | [![Release](https://img.shields.io/github/v/release/KeremKalyoncu/ozevpn?color=0EA5E9)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) | Windows `.exe` + signed Android `.apk` · Winget PR · IzzyOnDroid submission | [Latest Release](https://github.com/KeremKalyoncu/ozevpn/releases/latest) · [Winget PR](https://github.com/microsoft/winget-pkgs/pull/491333) · [IzzyOnDroid](https://codeberg.org/IzzyOnDroid/repodata/issues/982) |
 
 > [!IMPORTANT]
-> **Audit Scope Transparency:** **OpenSSF Best Practices** is a voluntary self-certification program; **CodeQL**, **SonarCloud**, **OpenSSF Scorecard**, and **Sigstore SLSA** provide automated static and supply-chain verification—they do not replace an independent third-party penetration test *(independent audit applications have been submitted to OTF Security Lab and OSTIF)*. Windows releases are verified via `SHA-256`, **Sigstore Cosign**, and **SLSA Build Level 3 (`*.intoto.jsonl`)**; we plan to reapply for free Windows Authenticode signing via [SignPath Foundation](CODE_SIGNING_POLICY.md) as community visibility grows.
+> **Audit Scope Transparency:** **OpenSSF Best Practices** is a voluntary self-certification program; **CodeQL**, **SonarCloud**, **OpenSSF Scorecard**, and **Sigstore SLSA** provide automated static and supply-chain verification—they do not replace an independent third-party penetration test *(independent audit applications have been submitted to OTF Security Lab and OSTIF)*. Windows releases are verified via `SHA-256`, **Sigstore Cosign**, and **GitHub Artifact Attestations** (Sigstore-signed SLSA provenance for `OzeVPN-core.exe` and the Android APKs). The full `OzeVPN.exe` with embedded runtimes is currently built locally, so it is verifiable via `SHA-256` + SBOM only; building and signing it in CI is on the roadmap; we plan to reapply for free Windows Authenticode signing via [SignPath Foundation](CODE_SIGNING_POLICY.md) as community visibility grows.
 
 <details>
 <summary><b>📊 OpenSSF Scorecard Breakdown — 13 Perfect <code>10/10</code> Checks (<code>8.2 / 10</code> · Grade A)</b></summary>
@@ -79,7 +79,7 @@ OzeVPN is continuously audited on every commit against **Linux Foundation OpenSS
 
 | Scorecard Check | Score | Evidence |
 | :--- | :---: | :--- |
-| **Signed-Releases** | `10 / 10` | SLSA Build Level 3 `*.intoto.jsonl` + Sigstore Cosign signed releases |
+| **Signed-Releases** | `10 / 10` | GitHub Artifact Attestations (SLSA provenance) + Sigstore Cosign signed `OzeVPN-core.exe` and APKs |
 | **Packaging** | `10 / 10` | Automated GoReleaser v2 build & release publishing pipeline |
 | **License** | `10 / 10` | Verbatim 674-line FSF GNU [LICENSE](LICENSE) (`GPL-3.0`) + [REUSE.toml](REUSE.toml) |
 | **SAST** | `10 / 10` | CodeQL (Go + JS · `0` alerts), `staticcheck@v0.8.2`, `go vet`, and SonarCloud (`A/A/A`) |
@@ -89,7 +89,7 @@ OzeVPN is continuously audited on every commit against **Linux Foundation OpenSS
 | **Pinned-Dependencies** | `10 / 10` | Every GitHub Actions step pinned to full 40-char commit SHA |
 | **Token-Permissions** | `10 / 10` | Least-privilege workflow tokens (`permissions: contents: read` top-level) |
 | **CI-Tests** | `10 / 10` | Race detector (`-race`), 36-combo `sing-box check` matrix, live Windows EXE test |
-| **Binary-Artifacts** | `10 / 10` | Zero binaries checked into Git; embedded runtimes `5/5` SHA-256 pinned |
+| **Binary-Artifacts** | `10 / 10` | No executable binaries in Git (only icons/images and the Windows resource `.syso`); runtimes `5/5` SHA-256 pinned |
 | **Dangerous-Workflow** | `10 / 10` | Zero dangerous workflow patterns or script injections |
 | **Dependency-Update-Tool** | `10 / 10` | Automated weekly `Dependabot` (`.github/dependabot.yml`) |
 | **CII-Best-Practices** | `5 / 10` | OpenSSF Best Practices **Passing (115%)** verified |
@@ -100,14 +100,14 @@ OzeVPN is continuously audited on every commit against **Linux Foundation OpenSS
 
 ## 🖥️ Live Preview — Windows & Android
 
-### 🪟 Windows Desktop (`v6.2.1` — Anatolian Lynx Cockpit)
+### 🪟 Windows Desktop (`v6.2` — Anatolian Lynx Cockpit)
 Handcrafted **pure HTML/CSS/Vanilla JS (`< 120 KB` total embedded budget)** with **zero Electron overhead**, streamlined 4-tab layout, 3-state live system tray icon, and one-time elevated background task:
 
 <div align="center">
-  <img src="docs/screenshots/desktop-v62-lynx.png" alt="OzeVPN v6.2.1 Windows Anatolian Lynx UI" width="88%" />
+  <img src="docs/screenshots/desktop-v62-lynx.png" alt="OzeVPN v6.2 Windows Anatolian Lynx UI" width="88%" />
 </div>
 
-### 📱 Android (`v6.2.1` — Root-Free 1-Tap Lynx VPN)
+### 📱 Android (`v6.2` — Root-Free 1-Tap Lynx VPN)
 Zero-bloat **Kotlin + Jetpack Compose** native Android `VpnService` app powered by SHA-256 verified `sing-box` + `hev-socks5-tunnel`: tap the Anatolian Lynx for **Discord (voice/UDP) + Roblox + unrestricted internet** with dual-stack IPv4/IPv6 TUN, seamless Wi-Fi ↔ 4.5G/5G handover, and auto-recovering Watchdog.
 
 | 🐾 Ready Screen | ✅ Connected & 4/4 Live Probe Verification |
@@ -120,7 +120,7 @@ Zero-bloat **Kotlin + Jetpack Compose** native Android `VpnService` app powered 
 
 Named after Turkish **"Öz"** *(core, pure, unadorned)* and **Oze** *(an unobstructed natural pass)*, OzeVPN is a local, telemetry-free desktop tunnel controller built strictly on Go's standard library — no Electron, no accounts, no cloud backend.
 
-| Capability | Typical Free / Electron VPNs | OzeVPN v6.2.1 |
+| Capability | Typical Free / Electron VPNs | OzeVPN |
 | :--- | :--- | :--- |
 | **Platforms** | Single-platform Electron or ad-heavy mobile | **Windows (`.exe`) + Root-Free Native Android (`.apk`)** with shared WARP WireGuard core |
 | **External Dependencies** | Hundreds of npm / Electron / SDK packages | **`0` external Go/npm modules** (pure Go stdlib + `<120 KB` Vanilla UI) |
@@ -153,7 +153,7 @@ Named after Turkish **"Öz"** *(core, pure, unadorned)* and **Oze** *(an unobstr
 - **Local IPC Hardening:** Per-session 256-bit `crypto/rand` token (`/auth?t=...` → `HttpOnly; SameSite=Strict` cookie + required `X-OzeVPN-Token` header with `subtle.ConstantTimeCompare`), loopback-only `Host` check, `Origin`/`Sec-Fetch-Site` CSRF guard, rate & concurrency limiting.
 - **Secret Isolation:** Custom server credentials and native WARP WireGuard private keys are encrypted via Windows **DPAPI** (`CryptProtectData`) and restricted with owner-only **NTFS DACL**. Active `sing-box-active.json` is deleted on disconnect.
 - **Protocol Hardening:** Rejects plaintext `vless://`, remote plaintext `socks5://`, `allowInsecure=1`, and `tls.insecure: true`; supports WireGuard Post-Quantum `PresharedKey`; masks secrets in error logs (`RedactSecrets`).
-- **Leak Protection & Kill Switch:** Dual-stack `IPv4 + IPv6` TUN (`fdfe:dcba:9876::1/126`), tunnel-detoured DoH DNS (`1.1.1.1`), `ipconfig /flushdns` on state transitions, WebRTC non-proxied UDP restriction, and fail-closed Windows Firewall (`OzeVPN-KS-*` + `blockoutbound`) Kill Switch in Admin `Oyun TUN` mode.
+- **Leak Protection & Kill Switch:** Dual-stack `IPv4 + IPv6` TUN (`fdfe:dcba:9876::1/126`), tunnel-detoured DoH DNS (`1.1.1.1`), `ipconfig /flushdns` on state transitions, WebRTC non-proxied UDP restriction, and a fail-closed native **WFP** (Windows Filtering Platform) sublayer Kill Switch in Admin `Oyun TUN` mode (dynamic session: Windows removes the filters if the process dies; Windows Firewall `OzeVPN-KS-*` fallback), leak behavior verified by an elevated e2e test ([VERIFICATION.md](docs/VERIFICATION.md)).
 - **Anti-SSRF & Strict CSP:** Blocks RFC1918/loopback/link-local/`.local`/`.internal` on `/api/rescue`; strict `default-src 'self'` CSP with zero unsafe inline DOM sinks.
 
 See [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md), [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), and the live Windows field report in [docs/VERIFICATION.md](docs/VERIFICATION.md) for full details.
@@ -172,14 +172,14 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 
 ### Option 2 — Portable Single-EXE Download or Winget
 
-1. Download `OzeVPN.exe` from [GitHub Releases (`v6.2.1`)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) and double-click.
+1. Download `OzeVPN.exe` from [GitHub Releases (latest)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) and double-click.
 2. Click **Oyun TUN** in the top bar for full-system `IPv4+IPv6+UDP` tunneling and WFP Kill Switch.
 3. Clean uninstall anytime: `.\OzeVPN.exe -uninstall`.
 4. **Winget:** Manifest submitted in [microsoft/winget-pkgs#491333](https://github.com/microsoft/winget-pkgs/pull/491333) (`winget install KeremKalyoncu.OzeVPN`).
 
 ### Option 3 — Native Android App (`.apk`, Android 10+ / No Root)
 
-1. Download **`OzeVPN-Android-arm64.apk`** (`26.5 MB`, modern Android devices) or `OzeVPN-Android-universal.apk` from [GitHub Releases (`v6.2.1`)](https://github.com/KeremKalyoncu/ozevpn/releases/latest).
+1. Download **`OzeVPN-Android-arm64.apk`** (`26.5 MB`, modern Android devices) or `OzeVPN-Android-universal.apk` from [GitHub Releases (latest)](https://github.com/KeremKalyoncu/ozevpn/releases/latest).
 2. Open OzeVPN, tap the **Anatolian Lynx** emblem, and grant the one-time Android VPN permission.
 3. Includes EU-POP prioritized Cloudflare WARP WireGuard, dual-stack **IPv4 + IPv6 TUN**, automatic **Wi-Fi ↔ 4.5G/5G handover**, `sing-box` Watchdog, Quick Settings Tile, and 1-tap live reachability probes.
 
@@ -204,14 +204,17 @@ gofmt -l . ; go vet ./... ; go test -race -cover ./...
 (Get-FileHash .\OzeVPN-Android-arm64.apk -Algorithm SHA256).Hash
 # Expected: 6B8004E81EF0139E2BC7391130C500FCE85828AFF7FDE5435D1BF89C882B25C9
 
-# 3. Verify Sigstore SLSA Build Provenance via GitHub CLI
+# 3. Verify Sigstore build provenance via GitHub CLI
+#    Note: attestations currently cover the CI-built OzeVPN-core.exe and APKs;
+#    for the full OzeVPN.exe use the SHA-256 in step 1 + sbom.cdx.json.
 gh attestation verify OzeVPN-core.exe -R KeremKalyoncu/ozevpn
+gh attestation verify OzeVPN-Android-arm64.apk -R KeremKalyoncu/ozevpn
 ```
 
 - **Android Signing Certificate (SHA-256):** `05:F7:B3:D9:28:4F:B0:2B:7D:FD:E8:4A:34:5B:78:46:67:5E:93:81:6E:DD:0C:3B:17:98:44:B1:90:D7:4C:45` (`CN=OzeVPN Release, O=OzeVPN, C=TR`)
-- **VirusTotal:** [Public SHA-256 Scan Report](https://www.virustotal.com/gui/file/37ea85b678e37bfa02958fdd16d4513026e585351a9530d2899cfa287d931558)
+- **VirusTotal:** [Current `OzeVPN.exe` SHA-256 lookup](https://www.virustotal.com/gui/file/37ea85b678e37bfa02958fdd16d4513026e585351a9530d2899cfa287d931558)
 - **SBOM:** `sbom.cdx.json` (CycloneDX 1.5) attached to every GitHub Release
-- **Code Signing Policy:** [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) *(Android APKs permanently signed with 4096-bit RSA; Windows uses Sigstore Cosign + SLSA, planning to reapply to [SignPath Foundation](https://signpath.org/) as community grows)*
+- **Code Signing Policy:** [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) *(Android APKs permanently signed with 4096-bit RSA; Windows `OzeVPN-core.exe` uses Sigstore Cosign + build provenance, CI signing of the full exe planned, planning to reapply to [SignPath Foundation](https://signpath.org/) as community grows)*
 
 ---
 

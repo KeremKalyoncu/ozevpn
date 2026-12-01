@@ -33,7 +33,7 @@
       faqQ2: 'Windows’ta her uygulamanın trafiği tünelden geçer mi?', faqA2: 'Seçilen moda bağlıdır. Standart proxy modu yalnızca sistem proxy’sini kullanan uygulamaları kapsar. Sistem genelinde TUN ve Kill Switch için Windows’ta yönetici izni gerekir.',
       faqQ3: 'OzeVPN tamamen anonim yapar mı?', faqA3: 'Hayır. Hiçbir VPN mutlak anonimlik garantisi veremez. Tünel çıkışında WARP, Tor veya seçtiğin özel sunucu gibi sağlayıcılar bulunur; bu sağlayıcıların politikaları geçerlidir.',
       faqQ4: 'Android’de root gerekli mi?', faqA4: 'Hayır. Android 10 ve üzeri sürümlerde Android’in yerleşik VPN izniyle çalışır.',
-      faqQ5: 'Windows SmartScreen uyarısı neden görünüyor?', faqA5: 'Proje ücretli Microsoft Authenticode kod imzalama sertifikasına sahip olmadığından yeni sürümlerde uyarı görülebilir. İndirmeyi yalnızca resmi GitHub sürümlerinden yapın ve yayımlanan doğrulama bilgilerini inceleyin.',
+      faqQ5: 'Windows SmartScreen uyarısı neden görünüyor?', faqA5: 'Proje ücretli Microsoft Authenticode kod imzalama sertifikasına sahip olmadığından yeni sürümlerde uyarı görülebilir. İndirmeyi yalnızca resmi GitHub sürümlerinden yapın; dosyanın SHA-256 özetini README’deki “Bütünlük & Tedarik Zinciri Doğrulama” bölümüyle karşılaştırın.',
       footerNote: 'Açık kaynak. Yerel kontrol. Seçim senin.', footerGitHub: 'GitHub', footerPrivacy: 'Gizlilik', footerSecurity: 'Güvenlik', footerRights: 'Açık kaynaklı topluluk projesi', backTop: 'Başa dön ↑',
       languageAria: 'Switch language to English'
     },
@@ -66,7 +66,7 @@
       faqQ2: 'Does every Windows app go through the tunnel?', faqA2: 'It depends on the mode. Standard proxy mode covers apps that use the system proxy. System-wide TUN and Kill Switch require administrator permission on Windows.',
       faqQ3: 'Does OzeVPN make me completely anonymous?', faqA3: 'No VPN can guarantee absolute anonymity. Tunnel traffic exits through a provider such as WARP, Tor, or a custom server, and that provider’s policies apply.',
       faqQ4: 'Does Android require root?', faqA4: 'No. OzeVPN uses Android’s built-in VPN permission on Android 10 and later.',
-      faqQ5: 'Why does Windows SmartScreen show a warning?', faqA5: 'New releases may show a warning because the project does not have a paid Microsoft Authenticode code-signing certificate. Download only from the official GitHub releases and review the published verification information.',
+      faqQ5: 'Why does Windows SmartScreen show a warning?', faqA5: 'New releases may show a warning because the project does not have a paid Microsoft Authenticode code-signing certificate. Download only from the official GitHub releases and compare the file’s SHA-256 with the “Verification” section of the README.',
       footerNote: 'Open source. Local control. Your choice.', footerGitHub: 'GitHub', footerPrivacy: 'Privacy', footerSecurity: 'Security', footerRights: 'An open-source community project', backTop: 'Back to top ↑',
       languageAria: 'Dili Türkçe yap'
     }
@@ -156,7 +156,9 @@
       if (topbarVersion) topbarVersion.textContent = release.tag_name;
       var assets = Array.isArray(release.assets) ? release.assets : [];
       var windowsAsset = assets.find(function (asset) {
-        return asset.name === 'OzeVPN.exe' || /^OzeVPN-core.*\.exe$/i.test(asset.name);
+        // Only the full build ships the embedded runtime; OzeVPN-core.exe alone cannot connect,
+        // so if the full exe is not uploaded yet, send the user to the release page instead.
+        return asset.name === 'OzeVPN.exe';
       });
       var androidAsset = assets.find(function (asset) { return asset.name === 'OzeVPN-Android-arm64.apk'; });
       document.querySelectorAll('[data-release="windows"]').forEach(function (link) {

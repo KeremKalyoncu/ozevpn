@@ -15,12 +15,12 @@
   <meta property="og:url" content="https://ozevpn.tech/" />
   <meta property="og:title" content="OzeVPN — Daha açık internet, daha çok kontrol" />
   <meta property="og:description" content="Windows ve Android için açık kaynak VPN istemcisi. Hesap yok, reklam yok; bağlantı tercihleri sende." />
-  <meta property="og:image" content="https://ozevpn.tech/screenshots/signal-cockpit-dark.png" />
+  <meta property="og:image" content="https://ozevpn.tech/screenshots/desktop-v62-lynx.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="OzeVPN — Daha açık internet, daha çok kontrol" />
   <meta name="twitter:description" content="Windows ve Android için açık kaynak VPN istemcisi. Hesap yok, reklam yok; bağlantı tercihleri sende." />
-  <meta name="twitter:image" content="https://ozevpn.tech/screenshots/signal-cockpit-dark.png" />
-  <link rel="preload" as="image" href="screenshots/signal-cockpit-dark.png" fetchpriority="high" />
+  <meta name="twitter:image" content="https://ozevpn.tech/screenshots/desktop-v62-lynx.png" />
+  <link rel="preload" as="image" href="screenshots/desktop-v62-lynx.png" fetchpriority="high" />
   <link rel="stylesheet" href="site.css" />
   <script type="application/ld+json">
   {
@@ -36,6 +36,9 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
     "description": "Open-source VPN client for Windows and Android with configurable routing and no OzeVPN account."
   }
+  </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "OzeVPN ücretsiz mi? Hesap açmam gerekiyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Evet, ücretsiz ve GPL-3.0 lisansıyla açık kaynaklıdır. OzeVPN hesabı veya abonelik gerekmez."}}, {"@type": "Question", "name": "Windows’ta her uygulamanın trafiği tünelden geçer mi?", "acceptedAnswer": {"@type": "Answer", "text": "Seçilen moda bağlıdır. Standart proxy modu yalnızca sistem proxy’sini kullanan uygulamaları kapsar. Sistem genelinde TUN ve Kill Switch için Windows’ta yönetici izni gerekir."}}, {"@type": "Question", "name": "OzeVPN tamamen anonim yapar mı?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Hiçbir VPN mutlak anonimlik garantisi veremez. Tünel çıkışında WARP, Tor veya seçtiğin özel sunucu gibi sağlayıcılar bulunur; bu sağlayıcıların politikaları geçerlidir."}}, {"@type": "Question", "name": "Android’de root gerekli mi?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Android 10 ve üzeri sürümlerde Android’in yerleşik VPN izniyle çalışır."}}, {"@type": "Question", "name": "Windows SmartScreen uyarısı neden görünüyor?", "acceptedAnswer": {"@type": "Answer", "text": "Proje ücretli Microsoft Authenticode kod imzalama sertifikasına sahip olmadığından yeni sürümlerde uyarı görülebilir. İndirmeyi yalnızca resmi GitHub sürümlerinden yapın; dosyanın SHA-256 özetini README’deki “Bütünlük & Tedarik Zinciri Doğrulama” bölümüyle karşılaştırın."}}]}
   </script>
   <script defer src="site.js"></script>
 </head>
@@ -103,7 +106,7 @@
               <span>OzeVPN <span class="topbar-separator">/</span> Control</span>
               <span class="topbar-version" id="topbarVersion">v6</span>
             </div>
-            <img src="screenshots/signal-cockpit-dark.png" width="1180" height="820" alt="OzeVPN Windows arayüzünde bağlantı durumu, modlar ve ağ kontrolleri" data-i18n-alt="visualImageAlt" fetchpriority="high" decoding="async" />
+            <img src="screenshots/desktop-v62-lynx.png" width="920" height="840" alt="OzeVPN Windows arayüzünde bağlantı durumu, modlar ve ağ kontrolleri" data-i18n-alt="visualImageAlt" fetchpriority="high" decoding="async" />
             <figcaption class="sr-only" data-i18n="visualCaption">OzeVPN Windows kontrol panelinin gerçek ekran görüntüsü.</figcaption>
           </figure>
           <div class="visual-label visual-label-bottom"><span class="mono">01 / 03</span><span data-i18n="visualFoot">Windows kontrol paneli</span></div>
@@ -191,7 +194,7 @@
           <div class="trust-links">
             <a href="https://github.com/KeremKalyoncu/ozevpn/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer"><span data-i18n="privacyLink">Gizlilik bildirimi</span><span aria-hidden="true">↗</span></a>
             <a href="https://github.com/KeremKalyoncu/ozevpn/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer"><span data-i18n="securityLink">Güvenlik politikası</span><span aria-hidden="true">↗</span></a>
-            <a href="https://github.com/KeremKalyoncu/ozevpn/releases/latest" target="_blank" rel="noopener noreferrer"><span data-i18n="verifyLink">Sürümleri doğrula</span><span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/KeremKalyoncu/ozevpn#-b%C3%BCt%C3%BCnl%C3%BCk--tedarik-zinciri-do%C4%9Frulama" target="_blank" rel="noopener noreferrer"><span data-i18n="verifyLink">Sürümleri doğrula</span><span aria-hidden="true">↗</span></a>
           </div>
         </div>
         <div class="trust-panel reveal">
@@ -237,7 +240,7 @@
           <details class="faq-item"><summary data-i18n="faqQ2">Windows’ta her uygulamanın trafiği tünelden geçer mi?</summary><p data-i18n="faqA2">Seçilen moda bağlıdır. Standart proxy modu yalnızca sistem proxy’sini kullanan uygulamaları kapsar. Sistem genelinde TUN ve Kill Switch için Windows’ta yönetici izni gerekir.</p></details>
           <details class="faq-item"><summary data-i18n="faqQ3">OzeVPN tamamen anonim yapar mı?</summary><p data-i18n="faqA3">Hayır. Hiçbir VPN mutlak anonimlik garantisi veremez. Tünel çıkışında WARP, Tor veya seçtiğin özel sunucu gibi sağlayıcılar bulunur; bu sağlayıcıların politikaları geçerlidir.</p></details>
           <details class="faq-item"><summary data-i18n="faqQ4">Android’de root gerekli mi?</summary><p data-i18n="faqA4">Hayır. Android 10 ve üzeri sürümlerde Android’in yerleşik VPN izniyle çalışır.</p></details>
-          <details class="faq-item"><summary data-i18n="faqQ5">Windows SmartScreen uyarısı neden görünüyor?</summary><p data-i18n="faqA5">Proje ücretli Microsoft Authenticode kod imzalama sertifikasına sahip olmadığından yeni sürümlerde uyarı görülebilir. İndirmeyi yalnızca resmi GitHub sürümlerinden yapın ve yayımlanan doğrulama bilgilerini inceleyin.</p></details>
+          <details class="faq-item"><summary data-i18n="faqQ5">Windows SmartScreen uyarısı neden görünüyor?</summary><p data-i18n="faqA5">Proje ücretli Microsoft Authenticode kod imzalama sertifikasına sahip olmadığından yeni sürümlerde uyarı görülebilir. İndirmeyi yalnızca resmi GitHub sürümlerinden yapın; dosyanın SHA-256 özetini README’deki “Bütünlük & Tedarik Zinciri Doğrulama” bölümüyle karşılaştırın.</p></details>
         </div>
       </div>
     </section>
