@@ -33,8 +33,8 @@ android {
         applicationId = "com.keremkalyoncu.ozevpn"
         minSdk = 29
         targetSdk = 35
-        versionCode = 621
-        versionName = "6.2.1"
+        versionCode = 622
+        versionName = "6.2.2"
     }
 
     dependenciesInfo {

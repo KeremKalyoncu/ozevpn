@@ -95,6 +95,7 @@ func NewHandler(opts Options) http.Handler {
 	mux.HandleFunc("/api/shutdown", srv.handleShutdown)
 	mux.HandleFunc("/api/export/openwrt", srv.handleExportOpenWrt)
 	mux.HandleFunc("/api/update/check", withRateLimit(6, 60*time.Second, srv.handleUpdateCheck))
+	mux.HandleFunc("/api/update/status", srv.handleUpdateStatus)
 
 	return securityMiddlewareWithToken(opts.SessionToken, mux)
 }
@@ -393,6 +394,7 @@ func applyIncomingConfig(c *config.Config, incoming config.Config) {
 	c.BlockLAN = incoming.BlockLAN
 	c.ShareLANProxy = incoming.ShareLANProxy
 	c.DisableStartupNetProbe = incoming.DisableStartupNetProbe
+	c.DisableUpdateCheck = incoming.DisableUpdateCheck
 	if incoming.InstallStyle != "" {
 		c.InstallStyle = incoming.InstallStyle
 	}

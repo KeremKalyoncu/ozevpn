@@ -1,0 +1,4 @@
+v6.2.2 — Windows Kill Switch fix release
+- No functional changes in the Android app; version aligned with Windows
+- Windows: Kill Switch now engages correctly in Administrator mode (v6.2.1 bug)
+- Windows: optional daily automatic update check

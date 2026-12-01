@@ -4,6 +4,13 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+## [6.2.2] - 2026-12-01
+
+> **Önemli:** v6.2.1'de Windows Yönetici (Oyun TUN) modunda Kill Switch açıkken bağlantı kurulamıyordu: Kill Switch hiç etkinleşmiyor, uygulama da güvenli tarafta kalıp bağlantıyı iptal ediyordu (açık bir sızıntı yoktu, ama koruma da çalışmıyordu). Kill Switch kullanan herkesin güncellemesi önerilir.
+
+### Added
+- **Otomatik Güncelleme Kontrolü (Windows):** Açılıştan ~2 dk sonra ve günde bir kez GitHub'daki son sürüm etiketine bakılır; yeni sürüm varsa tepside bir kez bildirim gösterilir, panel açılınca ayrıntı ve kurulum komutu sunulur. Varsayılan açık; *Gelişmiş Ağ Ayarları → Otomatik Güncelleme Kontrolü* ile kapatılabilir (`disable_update_check`). Gizlilik bildirimi güncellendi.
+
 ### Security
 - **WFP Kill Switch Düzeltmesi (`internal/killswitch/wfp_windows.go`):** Yanlış `FWP_DATA_TYPE` / `FWP_MATCH_TYPE` sabitleri (`FWP_V4_ADDR_MASK`/`FWP_V6_ADDR_MASK` `0x100`/`0x101`, `FWP_BYTE_BLOB_TYPE` `12`, `FWP_MATCH_FLAGS_ALL_SET` `6`) ve 8 bayt kısa `FWPM_FILTER0` düzeni (`200` bayt) düzeltildi. Önceden `FwpmFilterAdd0` `0x6f7` (`RPC_X_BAD_STUB_DATA`) ile başarısız olup `netsh` yedeğine düşüyor, o da `::1` kuralında hata verdiği için Kill Switch etkinleşemiyor ve bağlantı fail-closed iptal ediliyordu. Sabitler ve alan ofsetleri birim testiyle sabitlendi.
 - **Kill Switch Tanılanabilirliği:** Native WFP hatası artık loglanır ve hata mesajına eklenir; `netsh` hata çıktısı (stdout) korunur; `netsh` yolunda geçersiz `::1` loopback kuralı atlanır.

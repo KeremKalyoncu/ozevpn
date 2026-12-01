@@ -24,6 +24,10 @@ try {
 
   $commit = (git rev-parse --short HEAD 2>$null)
   if (-not $commit) { $commit = "unknown" }
+  # Single source of truth for the release version: AppVersion in internal/server/update.go
+  $appVersion = "dev"
+  $verMatch = Select-String -Path "internal/server/update.go" -Pattern 'var AppVersion = "v([^"]+)"' | Select-Object -First 1
+  if ($verMatch) { $appVersion = $verMatch.Matches[0].Groups[1].Value }
   $buildDate = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 
   $stage = ".\dist\_embed_stage"
@@ -71,7 +75,7 @@ try {
         component = @{
           type    = "application"
           name    = "OzeVPN"
-          version = "6.2.0-$commit"
+          version = "$appVersion+$commit"
           hashes  = @(@{ alg = "SHA-256"; content = $hash })
         }
       }

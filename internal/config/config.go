@@ -53,6 +53,7 @@ type Config struct {
 	BlockLAN               bool          `json:"block_lan"`                 // Block RFC1918 LAN access while Kill Switch / TUN is active
 	ShareLANProxy          bool          `json:"share_lan_proxy"`           // Allow devices on local Wi-Fi/LAN to use OzeVPN mixed proxy (default false)
 	DisableStartupNetProbe bool          `json:"disable_startup_net_probe"` // Opt-out of automatic startup external IP/country trace
+	DisableUpdateCheck     bool          `json:"disable_update_check"`      // Opt-out of the daily GitHub latest-release check
 	ProxyPort              int           `json:"proxy_port"`
 	ListenAddr             string        `json:"listen_addr"`
 	CustomServer           string        `json:"custom_server"`                 // vless://, socks5://, WireGuard .conf veya sing-box JSON (DPAPI protected on disk)

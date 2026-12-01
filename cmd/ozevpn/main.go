@@ -212,6 +212,17 @@ func main() {
 		trayHandle = startSystemTray(store, eng, authURL, gracefulExit)
 	}
 
+	// Daily GitHub latest-release check (opt-out: disable_update_check). On a new version the
+	// tray shows a notification once; clicking it opens the panel, which shows the details.
+	server.StartAutoUpdateCheck(context.Background(), store, func(latest, _ string) {
+		if trayHandle != nil {
+			if !trayHandle.Notify("OzeVPN "+latest+" yayımlandı",
+				"Yeni sürüm hazır. Ayrıntılar ve kurulum için tıklayıp paneli aç.") {
+				slog.Warn("update_notify_failed", "latest", latest)
+			}
+		}
+	})
+
 	if !*silent {
 		fmt.Printf("\n  OzeVPN v6.2 (Anadolu Vaşağı · sing-box + WARP WG + DoH) çalışıyor -> %s\n", baseURL)
 		fmt.Println("  Kapatmak için CTRL+C tuşlarına bas.")

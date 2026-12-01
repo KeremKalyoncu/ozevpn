@@ -9,6 +9,7 @@
 | Bileşen / Özellik | Kime Bağlanır? | Ne Zaman Çalışır? | Kapatılabilir mi? |
 | :--- | :--- | :--- | :--- |
 | **Başlangıç Ağ/Ülke Tespiti** | `https://cloudflare.com/cdn-cgi/trace` | Uygulama açılışında 1 kez (60 sn önbellekli) | **Evet** — *Gelişmiş Ağ Ayarları → Başlangıçta Otomatik Harici Ülke Sorgusunu Kapat* (`disable_startup_net_probe: true`) |
+| **Güncelleme Kontrolü** | `https://api.github.com/repos/KeremKalyoncu/ozevpn/releases/latest` (yalnız son sürüm etiketi okunur; giden tek bilgi `User-Agent: OzeVPN-UpdateCheck/<sürüm>` ve IP adresin) | Açılıştan ~2 dk sonra, ardından günde 1 kez; ayrıca *Araçlar → Güncelleme Kontrol Et* ile elle | **Evet** — *Gelişmiş Ağ Ayarları → Otomatik Güncelleme Kontrolü* (`disable_update_check: true`); elle kontrol her zaman kullanılabilir |
 | **Cloudflare WARP Çıkışı** | Cloudflare Edge (Yerleşik WireGuard UDP / yedek `warp-cli`) | Yalnız kullanıcı `Bağlan` dediğinde (`hybrid_eu` veya `warp_fast`) | **Evet** — `tor_eu` veya `custom` profili seçilebilir |
 | **Tor Avrupa Çıkışı** | Tor ağı (+ isteğe bağlı Snowflake WebRTC köprüsü) | Yalnız kullanıcı `Bağlan` dediğinde (`hybrid_eu` veya `tor_eu`) | **Evet** — `warp_fast` veya `custom` profili seçilebilir |
 | **Şifreli DNS (DoH)** | `https://1.1.1.1` (aktif tünel outbound `detour` üzerinden) | Yalnız tünel aktifken | Özel sunucu/router yapılandırmasıyla değiştirilebilir |

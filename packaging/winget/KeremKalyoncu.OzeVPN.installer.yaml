@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
 
 PackageIdentifier: KeremKalyoncu.OzeVPN
-PackageVersion: 6.2.1
+PackageVersion: 6.2.2
 Platform:
 - Windows.Desktop
 MinimumOSVersion: 10.0.0.0
@@ -10,7 +10,7 @@ Commands:
 - ozevpn
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/KeremKalyoncu/ozevpn/releases/download/v6.2.1/OzeVPN.exe
+  InstallerUrl: https://github.com/KeremKalyoncu/ozevpn/releases/download/v6.2.2/OzeVPN.exe
   InstallerSha256: 1C06D1C33E86C40B5D947CF006C3BD21B56DB0331CF61FA9F323237B0A401CF0
 ManifestType: installer
 ManifestVersion: 1.10.0

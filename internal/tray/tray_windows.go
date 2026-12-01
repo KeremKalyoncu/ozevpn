@@ -37,6 +37,8 @@ type Options struct {
 	OnEmergencyReset func()
 	OnPowerResume    func()
 	OnQuit           func()
+	// OnNotificationClick runs when the user clicks a balloon shown via Notify (defaults to OnOpenPanel).
+	OnNotificationClick func()
 }
 
 type Tray struct {
@@ -77,6 +79,10 @@ const (
 	nifMessage = 0x00000001
 	nifIcon    = 0x00000002
 	nifTip     = 0x00000004
+	nifInfo    = 0x00000010
+
+	niifInfo            = 0x00000001
+	ninBalloonUserClick = 0x0405 // WM_USER + 5
 
 	imageIcon      = 1
 	lrDefaultColor = 0x00000000
@@ -372,6 +378,32 @@ func (t *Tray) addOrUpdateIcon(action uintptr) {
 	procShellNotifyIconW.Call(action, uintptr(unsafe.Pointer(&nid)))
 }
 
+// Notify shows a Windows balloon/toast notification attached to the tray icon.
+// Safe to call from any goroutine; returns false if the icon does not exist yet or the shell refused.
+func (t *Tray) Notify(title, text string) bool {
+	if t == nil {
+		return false
+	}
+	t.mu.Lock()
+	hwnd := t.hwnd
+	closed := t.closed
+	t.mu.Unlock()
+	if hwnd == 0 || closed {
+		return false
+	}
+	nid := notifyIconData{
+		cbSize:      uint32(unsafe.Sizeof(notifyIconData{})),
+		hWnd:        hwnd,
+		uID:         1,
+		uFlags:      nifInfo,
+		dwInfoFlags: niifInfo,
+	}
+	copyUTF16(nid.szInfoTitle[:], title)
+	copyUTF16(nid.szInfo[:], text)
+	ok, _, _ := procShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(&nid)))
+	return ok != 0
+}
+
 func (t *Tray) deleteIcon() {
 	t.mu.Lock()
 	hwnd := t.hwnd
@@ -465,6 +497,12 @@ func trayWndProc(hwnd uintptr, uMsg uint32, wParam uintptr, lParam uintptr) uint
 				}
 			case wmRButtonUp, wmContextMenu:
 				t.showContextMenu(hwnd)
+			case ninBalloonUserClick:
+				if t.opts.OnNotificationClick != nil {
+					go t.opts.OnNotificationClick()
+				} else if t.opts.OnOpenPanel != nil {
+					go t.opts.OnOpenPanel()
+				}
 			}
 			return 0
 		case wmCommand:

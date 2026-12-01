@@ -3,15 +3,21 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
+
+	"ozevpn/internal/config"
 )
 
 // AppVersion is the current OzeVPN semantic version (overrideable via -ldflags).
-var AppVersion = "v6.2.1"
+var AppVersion = "v6.2.2"
 
 const (
 	latestReleaseAPI = "https://api.github.com/repos/KeremKalyoncu/ozevpn/releases/latest"
@@ -57,36 +63,58 @@ func parseSemVerParts(v string) [3]int {
 	return out
 }
 
-// handleUpdateCheck performs an explicit, user-triggered check against GitHub Releases.
-// It is never invoked automatically on startup to preserve OzeVPN's zero-telemetry guarantee.
-func (s *apiServer) handleUpdateCheck(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
-		return
+// latestReleaseAPIURL is a variable only so tests can point it at an httptest server.
+var latestReleaseAPIURL = latestReleaseAPI
+
+// cachedUpdate holds the most recent successful check (manual or automatic) so the panel can
+// show "update available" on open without issuing a network request of its own.
+var cachedUpdate struct {
+	mu        sync.Mutex
+	res       *updateCheckResult
+	checkedAt time.Time
+}
+
+func storeCachedUpdate(res updateCheckResult) {
+	cachedUpdate.mu.Lock()
+	defer cachedUpdate.mu.Unlock()
+	r := res
+	cachedUpdate.res = &r
+	cachedUpdate.checkedAt = time.Now()
+}
+
+func loadCachedUpdate() (updateCheckResult, time.Time, bool) {
+	cachedUpdate.mu.Lock()
+	defer cachedUpdate.mu.Unlock()
+	if cachedUpdate.res == nil {
+		return updateCheckResult{}, time.Time{}, false
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	return *cachedUpdate.res, cachedUpdate.checkedAt, true
+}
+
+// fetchLatestRelease asks the GitHub Releases API for the latest tag. Only the tag name, release
+// URL and publish date are read; nothing about the user or the device is sent besides the
+// User-Agent carrying the running version.
+func fetchLatestRelease(ctx context.Context) (updateCheckResult, error) {
+	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, latestReleaseAPI, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, latestReleaseAPIURL, nil)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
-		return
+		return updateCheckResult{}, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("User-Agent", "OzeVPN-UpdateCheck/"+AppVersion)
 
-	client := &http.Client{Timeout: 5 * time.Second}
+	client := &http.Client{Timeout: 8 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "GitHub sürüm sunucusuna ulaşılamadı: " + err.Error()})
-		return
+		return updateCheckResult{}, fmt.Errorf("GitHub sürüm sunucusuna ulaşılamadı: %w", err)
 	}
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 	if err != nil || resp.StatusCode != http.StatusOK {
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "GitHub sürüm bilgisi alınamadı (HTTP " + strconv.Itoa(resp.StatusCode) + ")"})
-		return
+		return updateCheckResult{}, fmt.Errorf("GitHub sürüm bilgisi alınamadı (HTTP %d)", resp.StatusCode)
 	}
 	var gh struct {
 		TagName     string `json:"tag_name"`
@@ -94,19 +122,102 @@ func (s *apiServer) handleUpdateCheck(w http.ResponseWriter, r *http.Request) {
 		PublishedAt string `json:"published_at"`
 	}
 	if err := json.Unmarshal(body, &gh); err != nil || strings.TrimSpace(gh.TagName) == "" {
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "Geçersiz GitHub sürüm yanıtı"})
-		return
+		return updateCheckResult{}, errors.New("Geçersiz GitHub sürüm yanıtı")
 	}
 	relURL := strings.TrimSpace(gh.HTMLURL)
 	if !strings.HasPrefix(relURL, "https://github.com/KeremKalyoncu/ozevpn/") {
 		relURL = "https://github.com/KeremKalyoncu/ozevpn/releases"
 	}
-	writeJSON(w, http.StatusOK, updateCheckResult{
+	res := updateCheckResult{
 		Current:         AppVersion,
-		Latest:          gh.TagName,
+		Latest:          strings.TrimSpace(gh.TagName),
 		UpdateAvailable: compareSemVer(AppVersion, gh.TagName) < 0,
 		ReleaseURL:      relURL,
 		PublishedAt:     gh.PublishedAt,
 		InstallCmd:      installOneLiner,
-	})
+	}
+	storeCachedUpdate(res)
+	return res, nil
+}
+
+// handleUpdateCheck performs an explicit, user-triggered check against GitHub Releases.
+func (s *apiServer) handleUpdateCheck(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	res, err := fetchLatestRelease(r.Context())
+	if err != nil {
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
+// handleUpdateStatus returns the last cached check result without touching the network.
+func (s *apiServer) handleUpdateStatus(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	res, at, ok := loadCachedUpdate()
+	out := map[string]any{
+		"current":    AppVersion,
+		"auto_check": !s.store.Get().DisableUpdateCheck,
+		"checked":    ok,
+	}
+	if ok {
+		out["latest"] = res.Latest
+		out["update_available"] = res.UpdateAvailable
+		out["release_url"] = res.ReleaseURL
+		out["install_cmd"] = res.InstallCmd
+		out["checked_at"] = at.UTC().Format(time.RFC3339)
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+const (
+	autoUpdateFirstDelay = 2 * time.Minute
+	autoUpdateInterval   = 24 * time.Hour
+)
+
+// autoUpdateTick runs one automatic check unless the user disabled it, and calls notify at most
+// once per newly seen version. It returns the version that has now been announced.
+func autoUpdateTick(ctx context.Context, store *config.Store, notified string, notify func(latest, releaseURL string)) string {
+	if store == nil || store.Get().DisableUpdateCheck {
+		return notified
+	}
+	res, err := fetchLatestRelease(ctx)
+	if err != nil {
+		slog.Debug("update_check_failed", "error", err)
+		return notified
+	}
+	if res.UpdateAvailable && res.Latest != notified {
+		slog.Info("update_available", "current", res.Current, "latest", res.Latest)
+		if notify != nil {
+			notify(res.Latest, res.ReleaseURL)
+		}
+		return res.Latest
+	}
+	return notified
+}
+
+// StartAutoUpdateCheck checks GitHub Releases shortly after startup and then once a day, unless
+// disable_update_check is set. It only reads the public latest-release tag and runs for the
+// lifetime of the process.
+func StartAutoUpdateCheck(ctx context.Context, store *config.Store, notify func(latest, releaseURL string)) {
+	go func() {
+		timer := time.NewTimer(autoUpdateFirstDelay)
+		defer timer.Stop()
+		notified := ""
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-timer.C:
+			}
+			notified = autoUpdateTick(ctx, store, notified, notify)
+			timer.Reset(autoUpdateInterval)
+		}
+	}()
 }

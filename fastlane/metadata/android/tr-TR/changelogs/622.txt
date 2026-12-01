@@ -1,0 +1,4 @@
+v6.2.2 — Windows Kill Switch düzeltme sürümü
+- Android uygulamasında işlevsel değişiklik yok; sürüm Windows ile hizalandı
+- Windows: Yönetici modunda Kill Switch artık doğru etkinleşiyor (v6.2.1 hatası)
+- Windows: günde bir kez otomatik güncelleme kontrolü (kapatılabilir)

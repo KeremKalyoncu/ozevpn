@@ -49,6 +49,8 @@ confirmOkBtn: $('confirmOkBtn'),
 openWizardBtn: $('openWizardBtn'),
 copyDiagBtn: $('copyDiagBtn'),
 checkUpdateBtn: $('checkUpdateBtn'),
+checkUpdateLabel: $('checkUpdateLabel'),
+autoUpdateToggle: $('autoUpdateToggle'),
 quitAppBtn: $('quitAppBtn'),
 newIpBtn: $('newIpBtn'),
 relaunchAdminBtn: $('relaunchAdminBtn'),
@@ -732,6 +734,7 @@ if (els.killSwitchToggle) els.killSwitchToggle.checked = !!appConfig.kill_switch
 if (els.shareLanToggle) els.shareLanToggle.checked = !!appConfig.share_lan_proxy;
 if (els.blockLanToggle) els.blockLanToggle.checked = !!appConfig.block_lan;
 if (els.disableNetProbeToggle) els.disableNetProbeToggle.checked = !!appConfig.disable_startup_net_probe;
+if (els.autoUpdateToggle) els.autoUpdateToggle.checked = !appConfig.disable_update_check;
 if (els.clearServerBtn) els.clearServerBtn.classList.toggle('hidden', !appConfig.custom_server_set);
 if (els.torBridgeToggle) els.torBridgeToggle.checked = !!appConfig.tor_bridge;
 if (els.advancedSettings && (appConfig.engine_profile === 'custom' || appConfig.tor_bridge)) {
@@ -1214,7 +1217,9 @@ showToast('GitHub sürümü kontrol ediliyor...', 'info', 'upd');
 try {
 const u = await api('/api/update/check', {}, 8000);
 if (u.update_available) {
+markUpdateAvailable(u);
 addLog(`Yeni sürüm mevcut: ${u.latest} (mevcut: ${u.current}) — ${u.release_url}`);
+addLog(`Kurulum: PowerShell'e yapıştır → ${u.install_cmd}`);
 try { await navigator.clipboard.writeText(u.install_cmd); } catch {}
 showToast(`Yeni sürüm: ${u.latest} (kurulum komutu kopyalandı)`, 'ok', 'upd');
 } else {
@@ -1232,6 +1237,14 @@ const nextVal = els.blockLanToggle.checked;
 els.blockLanToggle.disabled = true;
 await commitConfig((cfg) => { cfg.block_lan = nextVal; }, `Yerel Ağ İzolasyonu: ${nextVal ? 'Açık' : 'Kapalı'}`, true);
 els.blockLanToggle.disabled = false;
+});
+}
+if (els.autoUpdateToggle) {
+els.autoUpdateToggle.addEventListener('change', async () => {
+const enabled = els.autoUpdateToggle.checked;
+els.autoUpdateToggle.disabled = true;
+await commitConfig((cfg) => { cfg.disable_update_check = !enabled; }, `Otomatik güncelleme kontrolü: ${enabled ? 'Açık' : 'Kapalı'}`);
+els.autoUpdateToggle.disabled = false;
 });
 }
 if (els.disableNetProbeToggle) {
@@ -1641,6 +1654,21 @@ els.customServerInput.addEventListener('input', () => showInlineError(els.custom
 if (els.rescueInput) {
 els.rescueInput.addEventListener('input', () => els.rescueInput.removeAttribute('aria-invalid'));
 }
+let announcedUpdate = '';
+function markUpdateAvailable(u) {
+if (els.checkUpdateLabel) els.checkUpdateLabel.textContent = `Yeni sürüm: ${u.latest}`;
+}
+async function refreshUpdateStatus() {
+try {
+const u = await api('/api/update/status', {}, 5000);
+if (!u || !u.checked || !u.update_available || !u.latest) return;
+markUpdateAvailable(u);
+if (announcedUpdate === u.latest) return;
+announcedUpdate = u.latest;
+addLog(`Yeni sürüm mevcut: ${u.latest} (mevcut: ${u.current}) — ${u.release_url}`);
+showToast(`OzeVPN ${u.latest} yayımlandı — Araçlar → "Yeni sürüm" ile kurulum komutunu kopyala`, 'ok', 'upd');
+} catch {}
+}
 async function initApp() {
 try {
 [appConfig, installStatus] = await Promise.all([
@@ -1655,6 +1683,7 @@ if (!appConfig.setup_completed && !activeModal) {
 openWizard(null);
 }
 void refreshNetInfo();
+void refreshUpdateStatus();
 await refreshStatus(true);
 } catch (err) {
 setOfflineState(true);
@@ -1663,3 +1692,5 @@ addLog('Başlatma hatası: ' + err.message);
 }
 void initApp();
 startPolling();
+// The backend checks GitHub at most daily; this only reads its cached result (no network).
+setInterval(() => { void refreshUpdateStatus(); }, 10 * 60 * 1000);
