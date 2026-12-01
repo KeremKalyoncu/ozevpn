@@ -77,6 +77,7 @@ jobs:
             }
             if (-not $hz -or -not $hz.ok) { throw "OzeVPN.exe /api/healthz did not become ready" }
             if ($hz.build_commit -ne $sha) { throw "build_commit mismatch: $($hz.build_commit) != $sha" }
+            if ($env:GITHUB_REF_TYPE -eq 'tag' -and $hz.version -ne $env:GITHUB_REF_NAME) { throw "AppVersion $($hz.version) != tag $env:GITHUB_REF_NAME (bump internal/server/update.go)" }
             $expected = ((Get-Content .\BINARY_CHECKSUMS.txt | Where-Object { $_ -match 'bin/sing-box\.exe$' }) -split '\s+')[0].ToUpper()
             $extracted = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'OzeVPN') -Recurse -Filter 'sing-box.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
             if (-not $extracted) { throw "Embedded runtime was not extracted" }
@@ -112,6 +113,28 @@ jobs:
           gh release upload $env:GITHUB_REF_NAME @files --clobber
           if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
 
+      # One-click updates verify this Ed25519-signed manifest against the public key compiled into
+      # internal/updater. Uploaded last, so clients never see a manifest without its exe.
+      - name: Sign and publish one-click update manifest (Ed25519)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OZEVPN_UPDATE_SIGNING_KEY: ${{ secrets.OZEVPN_UPDATE_SIGNING_KEY }}
+        run: |
+          $isTag = $env:GITHUB_REF_TYPE -eq 'tag'
+          if (-not $env:OZEVPN_UPDATE_SIGNING_KEY) {
+            if ($isTag) { throw "OZEVPN_UPDATE_SIGNING_KEY secret is missing; refusing to publish a release without a signed update manifest" }
+            Write-Output "::warning::OZEVPN_UPDATE_SIGNING_KEY not available; update manifest not signed on this run"
+            exit 0
+          }
+          $version = if ($isTag) { $env:GITHUB_REF_NAME } else { (Select-String -Path internal/server/update.go -Pattern 'AppVersion = "(v[0-9.]+)"').Matches[0].Groups[1].Value }
+          go run ./cmd/release-sign -version $version -out dist dist/OzeVPN.exe
+          if ($LASTEXITCODE -ne 0) { throw "release-sign failed" }
+          if ($isTag) {
+            gh release upload $env:GITHUB_REF_NAME dist/OzeVPN-release.txt dist/OzeVPN-release.txt.sig --clobber
+            if ($LASTEXITCODE -ne 0) { throw "gh release upload (update manifest) failed" }
+          }
+
       - name: Upload build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -121,6 +144,7 @@ jobs:
             dist/*.txt
             dist/*.sha256
             dist/sbom.cdx.json
+            dist/OzeVPN-release.txt*
             dist/**/*.sigstore.json
           retention-days: 14
 
