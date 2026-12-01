@@ -28,6 +28,7 @@ type TraceInfo struct {
 	WARP     string `json:"warp"`
 	HTTP     string `json:"http"`
 	TLS      string `json:"tls"`
+	ViaTor   bool   `json:"via_tor,omitempty"` // exit is a Tor relay (Location resolved via Tor GeoIP)
 	Error    string `json:"error,omitempty"`
 }
 

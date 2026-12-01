@@ -38,6 +38,15 @@ var (
 		"paypal.com",
 		"booking.com",
 	}
+	// countryKeepDomains stay on the fast UDP-capable tunnel when an exit country is chosen:
+	// games, voice and chat break or get flagged behind Tor exits.
+	countryKeepDomains = []string{
+		"discord.com", "discord.gg", "discordapp.com", "discordapp.net", "discord.media",
+		"roblox.com", "rbxcdn.com", "rbx.com", "robloxlabs.com",
+		"steampowered.com", "steamcommunity.com", "steamserver.net", "steamcontent.com",
+		"epicgames.com", "riotgames.com", "ea.com", "playstation.net", "xboxlive.com",
+		"whatsapp.com", "whatsapp.net", "telegram.org", "t.me", "signal.org",
+	}
 	robloxFallbackDomains = []string{
 		"roblox.com",
 		"rbxcdn.com",
@@ -294,6 +303,18 @@ func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfi
 			"process_name": udpGamingProcesses,
 			"outbound":     exits.defaultOut,
 		})
+	}
+
+	// Chosen exit country: web (TCP) leaves through Tor's ExitNodes {cc}; games/chat and other UDP
+	// stay on the fast tunnel. Browser QUIC (UDP 443) is refused so pages fall back to TCP and
+	// never reveal the real country over the UDP tunnel.
+	if cfg.TorExitCountry != "" && opts.TorAvailable && exits.euOut == "tor-eu" && exits.defaultOut != exits.euOut &&
+		(useHybrid || cfg.Mode == config.ModeProxyPAC) {
+		rules = append(rules,
+			map[string]any{"domain_suffix": countryKeepDomains, "outbound": exits.defaultOut},
+			map[string]any{"network": "udp", "port": 443, "action": "reject"},
+			map[string]any{"network": "tcp", "outbound": exits.euOut},
+		)
 	}
 
 	if exits.euOut != "" && exits.defaultOut != exits.euOut && (useHybrid || cfg.Mode == config.ModeProxyPAC) {
