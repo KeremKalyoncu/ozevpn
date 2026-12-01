@@ -65,6 +65,7 @@ object SingBoxConfigBuilder {
         mode: RoutingMode,
         adBlockEnabled: Boolean,
         listenPort: Int = LOCAL_MIXED_PORT,
+        torSocksPort: Int = 0,
     ): String {
         val addrs = JSONArray().apply {
             put(profile.addressV4)
@@ -105,6 +106,33 @@ object SingBoxConfigBuilder {
                     JSONObject()
                         .put("domain_suffix", JSONArray(trDirectBypassDomains))
                         .put("outbound", "direct")
+                )
+            }
+            if (torSocksPort > 0) {
+                // Exit country: only web (TCP 80/443) leaves through Tor. Games, voice, chat,
+                // Cloudflare DNS/trace and all UDP stay on WARP; QUIC is refused so browsers
+                // fall back to TCP and take the Tor exit.
+                put(
+                    JSONObject()
+                        .put("domain_suffix", JSONArray(TorExit.keepOnWarpDomains))
+                        .put("outbound", "warp-fast")
+                )
+                put(
+                    JSONObject()
+                        .put("ip_cidr", JSONArray(TorExit.keepOnWarpCidrs))
+                        .put("outbound", "warp-fast")
+                )
+                put(
+                    JSONObject()
+                        .put("network", "udp")
+                        .put("port", 443)
+                        .put("action", "reject")
+                )
+                put(
+                    JSONObject()
+                        .put("network", "tcp")
+                        .put("port", JSONArray(listOf(80, 443)))
+                        .put("outbound", TorExit.OUTBOUND_TAG)
                 )
             }
         }
@@ -160,7 +188,23 @@ object SingBoxConfigBuilder {
                 )
             )
             put("endpoints", JSONArray().put(warpEndpoint))
-            put("outbounds", JSONArray().put(JSONObject().put("type", "direct").put("tag", "direct")))
+            put(
+                "outbounds",
+                JSONArray().apply {
+                    put(JSONObject().put("type", "direct").put("tag", "direct"))
+                    if (torSocksPort > 0) {
+                        put(
+                            JSONObject()
+                                .put("type", "socks")
+                                .put("tag", TorExit.OUTBOUND_TAG)
+                                .put("server", "127.0.0.1")
+                                .put("server_port", torSocksPort)
+                                .put("version", "5")
+                                .put("network", "tcp")
+                        )
+                    }
+                }
+            )
             put(
                 "route",
                 JSONObject().apply {

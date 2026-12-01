@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.keremkalyoncu.ozevpn.core.ConnectivityTester
+import com.keremkalyoncu.ozevpn.core.TorExit
 import com.keremkalyoncu.ozevpn.core.UpdateChecker
 import com.keremkalyoncu.ozevpn.data.PreferencesStore
 import com.keremkalyoncu.ozevpn.data.RoutingMode
@@ -58,6 +59,7 @@ class MainActivity : ComponentActivity() {
             it.copy(
                 mode = store.loadMode(),
                 adBlockEnabled = store.loadAdBlock(),
+                selectedExitCountry = store.loadExitCountry(),
             )
         }
         requestNotifPermissionIfNeeded()
@@ -70,6 +72,7 @@ class MainActivity : ComponentActivity() {
                     onTogglePower = { toggleVpn() },
                     onSelectMode = { mode -> updateMode(mode) },
                     onToggleAdBlock = { enabled -> updateAdBlock(enabled) },
+                    onSelectExitCountry = { code -> updateExitCountry(code) },
                     onRunProbe = { runLiveProbe() },
                     onOpenUpdate = { url -> openUpdateUrl(url) },
                 )
@@ -117,6 +120,14 @@ class MainActivity : ComponentActivity() {
         if (store.loadAdBlock() == enabled) return
         store.saveAdBlock(enabled)
         TunnelStateHolder.update { it.copy(adBlockEnabled = enabled) }
+        OzeVpnService.reloadIfConnected(this)
+    }
+
+    private fun updateExitCountry(code: String) {
+        if (code.isNotEmpty() && !TorExit.isValid(code)) return
+        if (store.loadExitCountry() == code) return
+        store.saveExitCountry(code)
+        TunnelStateHolder.update { it.copy(selectedExitCountry = code) }
         OzeVpnService.reloadIfConnected(this)
     }
 

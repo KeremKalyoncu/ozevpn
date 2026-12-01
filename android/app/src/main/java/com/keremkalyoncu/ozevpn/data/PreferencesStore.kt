@@ -3,6 +3,7 @@ package com.keremkalyoncu.ozevpn.data
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import com.keremkalyoncu.ozevpn.core.TorExit
 import org.json.JSONArray
 import org.json.JSONObject
 import java.security.KeyStore
@@ -38,6 +39,14 @@ class PreferencesStore(context: Context) {
 
     fun saveAdBlock(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_ADBLOCK, enabled).apply()
+    }
+
+    /** Tor exit country ("" = automatic, the fast WARP exit). Invalid stored values read as "". */
+    fun loadExitCountry(): String =
+        prefs.getString(KEY_EXIT_COUNTRY, "").orEmpty().takeIf { TorExit.isValid(it) }.orEmpty()
+
+    fun saveExitCountry(code: String) {
+        prefs.edit().putString(KEY_EXIT_COUNTRY, code.takeIf { TorExit.isValid(it) }.orEmpty()).apply()
     }
 
     fun loadWarpProfile(): WarpProfile? {
@@ -139,6 +148,7 @@ class PreferencesStore(context: Context) {
         private const val PREF_NAME = "ozevpn_prefs"
         private const val KEY_MODE = "routing_mode"
         private const val KEY_ADBLOCK = "ad_block_enabled"
+        private const val KEY_EXIT_COUNTRY = "tor_exit_country"
         private const val KEY_WARP_PROFILE = "warp_wg_profile_v1"
         private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
         private const val KEYSTORE_ALIAS = "ozevpn_warp_wg_key_v1"
