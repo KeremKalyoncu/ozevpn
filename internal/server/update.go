@@ -122,7 +122,7 @@ func fetchLatestRelease(ctx context.Context) (updateCheckResult, error) {
 		PublishedAt string `json:"published_at"`
 	}
 	if err := json.Unmarshal(body, &gh); err != nil || strings.TrimSpace(gh.TagName) == "" {
-		return updateCheckResult{}, errors.New("Geçersiz GitHub sürüm yanıtı")
+		return updateCheckResult{}, errors.New("geçersiz GitHub sürüm yanıtı")
 	}
 	relURL := strings.TrimSpace(gh.HTMLURL)
 	if !strings.HasPrefix(relURL, "https://github.com/KeremKalyoncu/ozevpn/") {
