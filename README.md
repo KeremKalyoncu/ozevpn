@@ -279,13 +279,13 @@ go run ./tools/bench -samples 10 -bytes 3000000
 İndirdiğiniz her sürümü bağımsız olarak doğrulayabilirsiniz:
 
 ```powershell
-# 1. İndirilen OzeVPN.exe için SHA-256 doğrulaması (v6.2.1 beklenen özet)
+# 1. İndirilen OzeVPN.exe için SHA-256 doğrulaması (v6.2.2 beklenen özet)
 (Get-FileHash .\OzeVPN.exe -Algorithm SHA256).Hash
-# Beklenen: 1C06D1C33E86C40B5D947CF006C3BD21B56DB0331CF61FA9F323237B0A401CF0
+# Beklenen: 13EF1CA7D0431337E11E70065A0DC140EDDF1D4F90044489938AF67A1F0BDE8D
 
-# 2. Android APK SHA-256 doğrulaması (v6.2.1)
+# 2. Android APK SHA-256 doğrulaması (v6.2.2)
 (Get-FileHash .\OzeVPN-Android-arm64.apk -Algorithm SHA256).Hash
-# Beklenen: 6B8004E81EF0139E2BC7391130C500FCE85828AFF7FDE5435D1BF89C882B25C9
+# Beklenen: C0FDB0E1680D34A07814E291DF942B96DDFB7471FA5F23A982D14740D43149B6
 
 # 3. Sigstore build provenance doğrulaması (GitHub CLI ile)
 #    Not: Attestation şu an CI'da derlenen OzeVPN-core.exe ve APK'lar içindir;
@@ -295,7 +295,7 @@ gh attestation verify OzeVPN-Android-arm64.apk -R KeremKalyoncu/ozevpn
 ```
 
 - **Android Kalıcı İmza Sertifikası (SHA-256):** `05:F7:B3:D9:28:4F:B0:2B:7D:FD:E8:4A:34:5B:78:46:67:5E:93:81:6E:DD:0C:3B:17:98:44:B1:90:D7:4C:45` (`CN=OzeVPN Release, O=OzeVPN, C=TR`)
-- **VirusTotal:** [Güncel `OzeVPN.exe` SHA-256 araması](https://www.virustotal.com/gui/file/37ea85b678e37bfa02958fdd16d4513026e585351a9530d2899cfa287d931558)
+- **VirusTotal:** [Güncel `OzeVPN.exe` SHA-256 araması](https://www.virustotal.com/gui/file/13ef1ca7d0431337e11e70065a0dc140eddf1d4f90044489938af67a1f0bde8d)
 - **Yazılım Malzeme Listesi (SBOM):** Her sürümde `sbom.cdx.json` (CycloneDX 1.5)
 - **Kod İmzalama Politikası:** [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) *(Android kalıcı 4096-bit RSA imzalı; Windows `OzeVPN-core.exe` için Sigstore Cosign + build provenance aktif, tam exe için CI imzası planlı, [SignPath Foundation](https://signpath.org/) için topluluk büyüdükçe yeniden başvuru planlı)*
 

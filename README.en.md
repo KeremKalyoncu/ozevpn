@@ -196,13 +196,13 @@ gofmt -l . ; go vet ./... ; go test -race -cover ./...
 ## 🔐 Verification & Supply Chain
 
 ```powershell
-# 1. Verify SHA-256 checksum of downloaded OzeVPN.exe (v6.2.1)
+# 1. Verify SHA-256 checksum of downloaded OzeVPN.exe (v6.2.2)
 (Get-FileHash .\OzeVPN.exe -Algorithm SHA256).Hash
-# Expected: 1C06D1C33E86C40B5D947CF006C3BD21B56DB0331CF61FA9F323237B0A401CF0
+# Expected: 13EF1CA7D0431337E11E70065A0DC140EDDF1D4F90044489938AF67A1F0BDE8D
 
-# 2. Verify Android APK SHA-256 checksum (v6.2.1)
+# 2. Verify Android APK SHA-256 checksum (v6.2.2)
 (Get-FileHash .\OzeVPN-Android-arm64.apk -Algorithm SHA256).Hash
-# Expected: 6B8004E81EF0139E2BC7391130C500FCE85828AFF7FDE5435D1BF89C882B25C9
+# Expected: C0FDB0E1680D34A07814E291DF942B96DDFB7471FA5F23A982D14740D43149B6
 
 # 3. Verify Sigstore build provenance via GitHub CLI
 #    Note: attestations currently cover the CI-built OzeVPN-core.exe and APKs;
@@ -212,7 +212,7 @@ gh attestation verify OzeVPN-Android-arm64.apk -R KeremKalyoncu/ozevpn
 ```
 
 - **Android Signing Certificate (SHA-256):** `05:F7:B3:D9:28:4F:B0:2B:7D:FD:E8:4A:34:5B:78:46:67:5E:93:81:6E:DD:0C:3B:17:98:44:B1:90:D7:4C:45` (`CN=OzeVPN Release, O=OzeVPN, C=TR`)
-- **VirusTotal:** [Current `OzeVPN.exe` SHA-256 lookup](https://www.virustotal.com/gui/file/37ea85b678e37bfa02958fdd16d4513026e585351a9530d2899cfa287d931558)
+- **VirusTotal:** [Current `OzeVPN.exe` SHA-256 lookup](https://www.virustotal.com/gui/file/13ef1ca7d0431337e11e70065a0dc140eddf1d4f90044489938af67a1f0bde8d)
 - **SBOM:** `sbom.cdx.json` (CycloneDX 1.5) attached to every GitHub Release
 - **Code Signing Policy:** [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) *(Android APKs permanently signed with 4096-bit RSA; Windows `OzeVPN-core.exe` uses Sigstore Cosign + build provenance, CI signing of the full exe planned, planning to reapply to [SignPath Foundation](https://signpath.org/) as community grows)*
 
