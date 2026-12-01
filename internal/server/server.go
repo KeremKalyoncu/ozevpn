@@ -2,6 +2,8 @@ package server
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -53,6 +55,23 @@ type apiServer struct {
 	onUpdateStaged func(*updater.Staged)
 	webFS          fs.ReadFileFS
 	fileSrv        http.Handler
+	// assetVersion is a content hash of the cacheable panel assets. index.html (served no-store)
+	// links them as "?v=<hash>", so after an update the browser never pairs new HTML with a
+	// cached old app.js/style.css.
+	assetVersion string
+}
+
+// cacheBustedAssets are referenced from index.html and cached for an hour by the browser.
+var cacheBustedAssets = []string{"/theme.js", "/style.css", "/app.js"}
+
+func webAssetVersion(fsys fs.ReadFileFS) string {
+	h := sha256.New()
+	for _, p := range cacheBustedAssets {
+		data, _ := fsys.ReadFile(strings.TrimPrefix(p, "/"))
+		h.Write([]byte(p))
+		h.Write(data)
+	}
+	return hex.EncodeToString(h.Sum(nil))[:12]
 }
 
 // NewHandler creates the HTTP control-plane handler with security middleware applied.
@@ -74,6 +93,7 @@ func NewHandler(opts Options) http.Handler {
 		webFS:          web.FS,
 		fileSrv:        http.FileServer(http.FS(web.FS)),
 	}
+	srv.assetVersion = webAssetVersion(srv.webFS)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/auth", srv.handleAuth)
@@ -163,6 +183,11 @@ func (s *apiServer) serveIndexHTML(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	html := string(data)
+	for _, p := range cacheBustedAssets {
+		for _, attr := range []string{`src="`, `href="`} {
+			html = strings.Replace(html, attr+p+`"`, attr+p+"?v="+s.assetVersion+`"`, 1)
+		}
+	}
 	if s.sessionToken != "" {
 		metaTag := fmt.Sprintf(`<meta name="ozevpn-token" content="%s" />`+"\n</head>", s.sessionToken)
 		html = strings.Replace(html, "</head>", metaTag, 1)

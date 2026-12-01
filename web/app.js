@@ -81,6 +81,8 @@ cockpitHero: $('cockpitHero'),
 installBadge: $('installBadge'),
 protoBadge: $('protoBadge'),
 coloBadge: $('coloBadge'),
+exitCountrySelect: $('exitCountrySelect'),
+exitCountryHint: $('exitCountryHint'),
 routeSchematic: $('routeSchematic'),
 nodeDeviceVal: $('nodeDeviceVal'),
 nodeLayerVal: $('nodeLayerVal'),
@@ -354,7 +356,7 @@ const t = rep.trace || {};
 if (t.ip) {
 const viaTxt = rep.via_proxy ? 'OzeVPN Tüneli' : 'Direkt Hat';
 const shownIP = maskSensitiveIP ? '•••.•••.•••.•••' : t.ip;
-const exitStr = `${t.colo || '—'} · ${t.loc || '—'}`;
+const exitStr = t.via_tor ? `Tor · ${t.loc}` : `${t.colo || '—'} · ${t.loc || '—'}`;
 if (els.coloBadge) els.coloBadge.textContent = exitStr;
 if (els.nodeExitVal) els.nodeExitVal.textContent = exitStr;
 els.traceSummary.textContent = `IP: ${shownIP} · Bölge: ${t.loc || '?'} · Sunucu: ${t.colo || '?'} · ${viaTxt} (${rep.timestamp})`;
@@ -713,8 +715,41 @@ full: 'Tüm engelli siteler ve servisler ek ayar yapmadan şifreli tünelden aç
 smart: 'e-Devlet, TR bankalar ve oyun indirmeleri direkt hatta kalır; kalanı tünelden akar.',
 pac: 'Yalnızca Siteler & Test sekmesinde seçtiğin alan adları tünele girer.',
 };
+const regionName = (() => {
+try { const d = new Intl.DisplayNames(['tr'], { type: 'region' }); return (c) => d.of(c.toUpperCase()); } catch { return (c) => c.toUpperCase(); }
+})();
+function renderExitCountry() {
+const sel = els.exitCountrySelect;
+if (!sel || !appConfig) return;
+const cc = appConfig.tor_exit_country || '';
+const custom = appConfig.engine_profile === 'custom';
+if ([...sel.options].some((o) => o.value === cc)) sel.value = cc;
+sel.disabled = custom;
+els.exitCountryHint.textContent = custom ? 'Özel sunucu kullanılırken çıkış konumu sunucunun ülkesidir.'
+: cc ? `Web siteleri: ${regionName(cc)} (Tor, daha yavaş). Oyun, Discord ve UDP: hızlı tünel.`
+: 'Web sitelerinin seni hangi ülkeden göreceği. Otomatik en hızlısı.';
+}
+async function loadExitCountries() {
+try {
+const r = await api('/api/tor/countries', {}, 5000);
+const sel = els.exitCountrySelect;
+sel.replaceChildren(new Option('Otomatik (Önerilen)', ''));
+const group = (label, list) => {
+if (!list.length) return;
+const g = document.createElement('optgroup');
+g.label = label;
+list.forEach((c) => g.append(new Option(`${regionName(c.code)}  ${'●'.repeat(c.speed)}${'○'.repeat(3 - c.speed)}`, c.code)));
+sel.append(g);
+};
+const byName = (a, b) => regionName(a.code).localeCompare(regionName(b.code), 'tr');
+group('Hızlı', r.countries.filter((c) => c.suggested).sort(byName));
+group('Diğer (daha yavaş)', r.countries.filter((c) => !c.suggested).sort(byName));
+renderExitCountry();
+} catch {}
+}
 function renderConfig() {
 if (!appConfig) return;
+renderExitCountry();
 document.querySelectorAll('.mode-row').forEach(btn => {
 const isAct = btn.dataset.mode === appConfig.mode;
 btn.classList.toggle('active', isAct);
@@ -1652,6 +1687,21 @@ els.customServerInput.addEventListener('input', () => showInlineError(els.custom
 if (els.rescueInput) {
 els.rescueInput.addEventListener('input', () => els.rescueInput.removeAttribute('aria-invalid'));
 }
+if (els.exitCountrySelect) {
+els.exitCountrySelect.addEventListener('change', async () => {
+const sel = els.exitCountrySelect;
+const cc = sel.value;
+const prev = appConfig.tor_exit_country || '';
+if (cc && !prev && !await askConfirm(`${regionName(cc)} çıkışı açılsın mı?`, 'Web siteleri seni bu ülkeden görür (Tor üzerinden). Sayfalar yavaşlar; Netflix gibi servisler çalışmayabilir, captcha çıkabilir. Oyun, Discord ve UDP hızlı tünelde kalır.', 'Aç', sel)) {
+sel.value = prev;
+return;
+}
+sel.disabled = true;
+if (!await commitConfig((c) => { c.tor_exit_country = cc; }, `Çıkış konumu: ${cc ? regionName(cc) : 'Otomatik'}`, true)) sel.value = prev;
+sel.disabled = false;
+renderExitCountry();
+});
+}
 let updating = false;
 async function offerOneClickUpdate(u) {
 const manual = () => addLog(`Elle kurulum (PowerShell): ${u.install_cmd}`);
@@ -1704,6 +1754,7 @@ openWizard(null);
 }
 void refreshNetInfo();
 void refreshUpdateStatus();
+void loadExitCountries();
 await refreshStatus(true);
 } catch (err) {
 setOfflineState(true);

@@ -252,6 +252,22 @@ func TestConcurrencyLimitReturns429AndStaticCacheHeaders(t *testing.T) {
 	if recTheme.Code != http.StatusOK || !strings.Contains(recTheme.Header().Get("Cache-Control"), "max-age=3600") {
 		t.Fatalf("expected 200 with Cache-Control max-age=3600 for /theme.js, got %d %q", recTheme.Code, recTheme.Header().Get("Cache-Control"))
 	}
+
+	// The no-store index must link every hour-cached asset with a content version, so an updated
+	// binary never runs new HTML against a cached old app.js.
+	recIdx := httptest.NewRecorder()
+	h.ServeHTTP(recIdx, localReq(http.MethodGet, "/", ""))
+	body := recIdx.Body.String()
+	for _, p := range cacheBustedAssets {
+		if !strings.Contains(body, p+"?v=") || strings.Contains(body, `"`+p+`"`) {
+			t.Fatalf("index.html must reference %s with a ?v= version", p)
+		}
+	}
+	recVer := httptest.NewRecorder()
+	h.ServeHTTP(recVer, localReq(http.MethodGet, "/app.js?v=abc", ""))
+	if recVer.Code != http.StatusOK {
+		t.Fatalf("versioned asset URL must still serve, got %d", recVer.Code)
+	}
 }
 
 func TestBrandedHTML404AndAPIJSON404AndDefaultFullMode(t *testing.T) {

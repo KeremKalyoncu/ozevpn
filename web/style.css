@@ -191,10 +191,6 @@ flex-shrink:0;
 width:13px;
 height:13px;
 }
-.ico-brand{
-width:18px;
-height:18px;
-}
 .app{
 max-width:860px;
 margin:0 auto;
@@ -421,31 +417,6 @@ border:2px solid transparent;
 pointer-events:none;
 transition:border-color var(--ease);
 }
-.lynx-hero-svg{
-width:76px;
-height:76px;
-display:block;
-}
-.lynx-hero-svg .lynx-head{
-fill:currentColor;
-fill-opacity:0.14;
-stroke:currentColor;
-stroke-width:2.6;
-stroke-linejoin:round;
-}
-.lynx-hero-svg .lynx-ear{
-stroke:currentColor;
-stroke-width:2.6;
-stroke-linecap:round;
-}
-.lynx-hero-svg .lynx-eye{
-fill:currentColor;
-transition:fill var(--ease),filter var(--ease);
-}
-.lynx-hero-svg .lynx-nose{
-fill:currentColor;
-opacity:0.65;
-}
 .power-btn.disconnected{
 color:#8b9bb0;
 border-color:var(--border-control);
@@ -522,6 +493,19 @@ gap:10px;
 flex-wrap:wrap;
 padding-top:14px;
 border-top:1px solid var(--border-subtle);
+}
+.exit-row{
+flex-direction:row;
+flex-wrap:wrap;
+align-items:center;
+gap:6px 12px;
+margin-top:12px;
+}
+.exit-hint{
+flex-basis:100%;
+margin:0;
+font-size:12px;
+color:var(--text-secondary);
 }
 .metric-pill{
 display:flex;

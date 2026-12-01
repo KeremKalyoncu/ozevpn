@@ -14,11 +14,9 @@
 <a href="#mainContent" class="skip-link">Ana içeriğe geç</a>
 <svg class="svg-sprite" aria-hidden="true" focusable="false">
 <symbol id="ico-shield" viewBox="0 0 24 24"><path d="M5 3.5l1.5 2.7 3 2.5q2.5-1 5 0l3-2.5L19 3.5l-.8 3.7.8 4.3 2 3.8-2.6 1.5.7 2.2-3.6 1.5-1.2-2.5q-2.3 1-4.6 0l-1.2 2.5-3.6-1.5.7-2.2L3 15.3l2-3.8.8-4.3z"/><path d="M7.8 12.6l3 1-.9 1.6-1.9-.9zm8.4 0l-3 1 .9 1.6 1.9-.9z"/></symbol>
-<symbol id="ico-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/></symbol>
 <symbol id="ico-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></symbol>
 <symbol id="ico-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
 <symbol id="ico-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
-<symbol id="ico-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
 <symbol id="ico-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></symbol>
 <symbol id="ico-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
 <symbol id="ico-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
@@ -29,7 +27,6 @@
 <symbol id="ico-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></symbol>
 <symbol id="ico-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="ico-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M1 1l22 22"/></symbol>
-<symbol id="ico-router" viewBox="0 0 24 24"><rect x="2" y="14" width="20" height="6" rx="2"/><path d="M6 17h.01M10 17h.01M15 14v-4M12 6a4.2 4.2 0 0 1 6 0M9.5 3.5a7.8 7.8 0 0 1 11 0"/></symbol>
 <symbol id="ico-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
 <symbol id="ico-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
 <symbol id="ico-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
@@ -157,6 +154,11 @@
 <svg class="ico" id="maskIpIcon" aria-hidden="true"><use href="#ico-eye"/></svg>
 <span id="maskIpLabel">IP Gizle</span>
 </button>
+</div>
+<div class="control-box exit-row">
+<label for="exitCountrySelect">Çıkış Konumu</label>
+<select id="exitCountrySelect" aria-describedby="exitCountryHint"><option value="">Otomatik (Önerilen)</option></select>
+<p id="exitCountryHint" class="exit-hint">Web sitelerinin seni hangi ülkeden göreceği. Otomatik en hızlısı.</p>
 </div>
 </div>
 <div class="panel">
