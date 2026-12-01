@@ -45,15 +45,16 @@ type Config struct {
 	InstallStyle           InstallStyle  `json:"install_style"`
 	EngineProfile          string        `json:"engine_profile"` // "hybrid_eu", "tor_eu", "warp_fast", "custom"
 	Mode                   Mode          `json:"mode"`
-	Protocol               string        `json:"protocol"`                  // "Auto", "WireGuard", "MASQUE"
-	DNSFamilies            string        `json:"dns_families"`              // "off", "malware", "full"
-	AdBlockSpeed           bool          `json:"ad_block_speed"`            // DNS-level ad & tracker blocker for faster page loads
-	TorBridge              bool          `json:"tor_bridge"`                // Use Snowflake pluggable transport if direct Tor is blocked
-	KillSwitch             bool          `json:"kill_switch"`               // Admin TUN Windows Firewall fail-closed Kill Switch
-	BlockLAN               bool          `json:"block_lan"`                 // Block RFC1918 LAN access while Kill Switch / TUN is active
-	ShareLANProxy          bool          `json:"share_lan_proxy"`           // Allow devices on local Wi-Fi/LAN to use OzeVPN mixed proxy (default false)
-	DisableStartupNetProbe bool          `json:"disable_startup_net_probe"` // Opt-out of automatic startup external IP/country trace
-	DisableUpdateCheck     bool          `json:"disable_update_check"`      // Opt-out of the daily GitHub latest-release check
+	Protocol               string        `json:"protocol"`                   // "Auto", "WireGuard", "MASQUE"
+	DNSFamilies            string        `json:"dns_families"`               // "off", "malware", "full"
+	AdBlockSpeed           bool          `json:"ad_block_speed"`             // DNS-level ad & tracker blocker for faster page loads
+	TorBridge              bool          `json:"tor_bridge"`                 // Use Snowflake pluggable transport if direct Tor is blocked
+	TorExitCountry         string        `json:"tor_exit_country,omitempty"` // "" = automatic; else lowercase ISO alpha-2 Tor exit country for web (TCP) traffic
+	KillSwitch             bool          `json:"kill_switch"`                // Admin TUN Windows Firewall fail-closed Kill Switch
+	BlockLAN               bool          `json:"block_lan"`                  // Block RFC1918 LAN access while Kill Switch / TUN is active
+	ShareLANProxy          bool          `json:"share_lan_proxy"`            // Allow devices on local Wi-Fi/LAN to use OzeVPN mixed proxy (default false)
+	DisableStartupNetProbe bool          `json:"disable_startup_net_probe"`  // Opt-out of automatic startup external IP/country trace
+	DisableUpdateCheck     bool          `json:"disable_update_check"`       // Opt-out of the daily GitHub latest-release check
 	ProxyPort              int           `json:"proxy_port"`
 	ListenAddr             string        `json:"listen_addr"`
 	CustomServer           string        `json:"custom_server"`                 // vless://, socks5://, WireGuard .conf veya sing-box JSON (DPAPI protected on disk)
@@ -313,6 +314,10 @@ func CleanDomain(raw string) string {
 	return d
 }
 
+// torExitCountryRe is the only shape that may reach torrc ("ExitNodes {cc}"): no braces,
+// commas or newlines can be smuggled in.
+var torExitCountryRe = regexp.MustCompile(`^[a-z]{2}$`)
+
 // ValidateConfig enforces strict enum allowlists and list-size caps for API updates.
 func ValidateConfig(c Config) error {
 	if c.Mode != "" && c.Mode != ModeGlobalUnrestricted && c.Mode != ModeSmartSplit && c.Mode != ModeProxyPAC {
@@ -320,6 +325,9 @@ func ValidateConfig(c Config) error {
 	}
 	if c.EngineProfile != "" && c.EngineProfile != "hybrid_eu" && c.EngineProfile != "tor_eu" && c.EngineProfile != "warp_fast" && c.EngineProfile != "custom" {
 		return fmt.Errorf("geçersiz motor profili: %s", c.EngineProfile)
+	}
+	if c.TorExitCountry != "" && !torExitCountryRe.MatchString(c.TorExitCountry) {
+		return fmt.Errorf("geçersiz çıkış ülkesi: %q", c.TorExitCountry)
 	}
 	if c.Protocol != "" && c.Protocol != "Auto" && c.Protocol != "WireGuard" && c.Protocol != "MASQUE" {
 		return fmt.Errorf("geçersiz protokol: %s", c.Protocol)

@@ -78,6 +78,7 @@ type EngineState struct {
 	WatchdogRestarts int64  `json:"watchdog_restarts"`
 	TorRestarts      int64  `json:"tor_restarts"`
 	LastError        string `json:"last_error,omitempty"`
+	ExitCountry      string `json:"exit_country,omitempty"` // active Tor exit country for web traffic
 }
 
 type Manager struct {
@@ -112,6 +113,7 @@ type Manager struct {
 	telemetrySecret  string
 	traffic          *trafficTracker
 	torBridge        bool
+	torExitCountry   string // "" = automatic (EU exit pool); else ISO alpha-2, validated by config
 	startedAt        time.Time
 	lastErr          string
 	mixedPort        int
@@ -226,6 +228,9 @@ func (m *Manager) Status() EngineState {
 		TorRestarts:      m.torRestarts,
 		LastError:        m.lastErr,
 	}
+	if m.running && m.torExitCountry != "" && procAlive(m.torCmd) {
+		st.ExitCountry = m.torExitCountry
+	}
 	m.snapMu.Lock()
 	m.lastSnap = st
 	m.snapMu.Unlock()
@@ -247,6 +252,7 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 	m.state = "Connecting"
 	m.lastErr = ""
 	m.torBridge = cfg.TorBridge
+	m.torExitCountry = cfg.TorExitCountry
 	m.snapMu.Lock()
 	m.lastSnap.State = "Connecting"
 	m.lastSnap.Running = false
@@ -421,7 +427,8 @@ func (m *Manager) prepareExitsLocked(cfg config.Config, sbBin, torBin string, ad
 	useTorOnly := cfg.EngineProfile == "tor_eu"
 	useWarpOnly := cfg.EngineProfile == "warp_fast"
 	needWarp := (cfg.EngineProfile == "hybrid_eu" || useWarpOnly) && !useCustom && !useTorOnly
-	needTor := !useCustom && (useTorOnly || cfg.EngineProfile == "hybrid_eu")
+	// An explicit exit country always needs Tor, whatever the profile (except a custom server).
+	needTor := !useCustom && (useTorOnly || cfg.EngineProfile == "hybrid_eu" || cfg.TorExitCountry != "")
 
 	var wg sync.WaitGroup
 	warpDoneCh := make(chan bool, 1)
@@ -441,17 +448,25 @@ func (m *Manager) prepareExitsLocked(cfg config.Config, sbBin, torBin string, ad
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if cfg.TorBridge {
+			switch {
+			case cfg.TorExitCountry != "":
+				addLog(fmt.Sprintf("Ülke çıkışı (Tor, %s) başlatılıyor; ilk bağlantı 30 sn'yi bulabilir...", strings.ToUpper(cfg.TorExitCountry)))
+			case cfg.TorBridge:
 				addLog("Avrupa Çıkış Motoru (Tor Snowflake Köprü Modu) paralel başlatılıyor...")
-			} else {
+			default:
 				addLog("Avrupa Çıkış Motoru (Tor DE/NL/BG/RO/AT) paralel başlatılıyor...")
 			}
 			var fastCutoff <-chan bool
-			if needWarp {
+			// With an explicit country Tor is the web exit, so it gets its full bootstrap time
+			// instead of being cut short once WARP is up.
+			if needWarp && cfg.TorExitCountry == "" {
 				fastCutoff = warpDoneCh
 			}
 			if err := m.startTorLocked(torBin, cfg.TorBridge, fastCutoff); err != nil {
 				addLog("Tor uyarısı: " + err.Error())
+				if cfg.TorExitCountry != "" {
+					addLog("Uyarı: seçilen ülke çıkışı kurulamadı; web trafiği şimdilik normal tünelden gidiyor (ülken değişmedi).")
+				}
 				return
 			}
 			res.torAvailable = true
@@ -721,7 +736,12 @@ func (m *Manager) startTorLocked(torBin string, useBridge bool, warpReadyCh <-ch
 	fmt.Fprintf(&sb, "DataDirectory %s\n", dataDir)
 	fmt.Fprintf(&sb, "GeoIPFile %s\n", geoip)
 	fmt.Fprintf(&sb, "GeoIPv6File %s\n", geoip6)
-	sb.WriteString("ExitNodes {de},{nl},{bg},{ro},{at}\n")
+	if cc := m.torExitCountry; cc != "" {
+		// cc is validated as ^[a-z]{2}$ (config.ValidateConfig), so it cannot break out of the line.
+		fmt.Fprintf(&sb, "ExitNodes {%s}\n", cc)
+	} else {
+		sb.WriteString("ExitNodes {de},{nl},{bg},{ro},{at}\n")
+	}
 	sb.WriteString("StrictNodes 0\n")
 
 	if useBridge {
@@ -826,6 +846,41 @@ func (m *Manager) RotateTorIdentity() (string, error) {
 	return "Yeni Avrupa çıkış IP'si alındı (Tor EU yenilendi).", nil
 }
 
+// applyExitCountryLocked restarts Tor with new ExitNodes when the exit country changed while
+// connected. Starting Tor for the first time (profile without Tor) needs a full reconnect.
+func (m *Manager) applyExitCountryLocked(cfg config.Config) (string, error) {
+	if cfg.TorExitCountry == m.torExitCountry {
+		return "", nil
+	}
+	if !procAlive(m.torCmd) {
+		if cfg.TorExitCountry != "" {
+			return "", errors.New("ülke çıkışı için Tor çalışmıyor; ayar kaydedildi, uygulamak için yeniden bağlan")
+		}
+		m.torExitCountry = ""
+		return "", nil
+	}
+	torBin := m.findBin(filepath.Join("tor", "tor", "tor.exe"))
+	if torBin == "" {
+		return "", errors.New("bin/tor/tor/tor.exe bulunamadı")
+	}
+	prev := m.torExitCountry
+	m.torExitCountry = cfg.TorExitCountry
+	_ = m.torCmd.Process.Kill()
+	m.torCmd = nil
+	time.Sleep(400 * time.Millisecond)
+	if err := m.startTorLocked(torBin, m.torBridge, nil); err != nil {
+		m.torExitCountry = prev
+		if rErr := m.startTorLocked(torBin, m.torBridge, nil); rErr != nil {
+			return "", fmt.Errorf("tor yeni ülkeyle başlamadı (%v) ve önceki ayarla da açılamadı (%v)", err, rErr)
+		}
+		return "", fmt.Errorf("tor yeni ülkeyle başlamadı, önceki çıkış korunuyor: %v", err)
+	}
+	if cfg.TorExitCountry == "" {
+		return "Çıkış ülkesi: Otomatik. ", nil
+	}
+	return fmt.Sprintf("Çıkış ülkesi: %s. ", strings.ToUpper(cfg.TorExitCountry)), nil
+}
+
 func (m *Manager) ReloadRouting(cfg config.Config) (string, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -836,6 +891,10 @@ func (m *Manager) ReloadRouting(cfg config.Config) (string, error) {
 	sbBin := m.findBin("sing-box.exe")
 	if sbBin == "" {
 		return "", errors.New("bin/sing-box.exe bulunamadı")
+	}
+	countryMsg, err := m.applyExitCountryLocked(cfg)
+	if err != nil {
+		return "", err
 	}
 
 	telemetryAddr := m.telemetryAddr
@@ -908,7 +967,7 @@ func (m *Manager) ReloadRouting(cfg config.Config) (string, error) {
 		_ = c.Wait()
 		_ = f.Close()
 	}(cmd, sbLogFile)
-	return "Kurallar kesintisiz yenilendi (Hot-Reload <1 sn)!", nil
+	return countryMsg + "Kurallar kesintisiz yenilendi (Hot-Reload <1 sn)!", nil
 }
 
 func (m *Manager) Stop() {
@@ -986,4 +1045,13 @@ func (m *Manager) stopWithKillSwitchLocked(keepKillSwitch bool) {
 	m.telemetryAddr = ""
 	m.telemetrySecret = ""
 	m.startedAt = time.Time{}
+}
+
+// TorGeoFiles returns the cached Tor consensus and Tor's IPv4 GeoIP file ("" when absent).
+func (m *Manager) TorGeoFiles() (consensus, geoip string) {
+	consensus = filepath.Join(m.baseDir, "bin", "tor_data", "cached-microdesc-consensus")
+	if _, err := os.Stat(consensus); err != nil {
+		consensus = ""
+	}
+	return consensus, m.findBin(filepath.Join("tor", "data", "geoip"))
 }

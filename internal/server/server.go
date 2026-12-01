@@ -97,6 +97,7 @@ func NewHandler(opts Options) http.Handler {
 	mux.HandleFunc("/api/speedtest", withConcurrencyLimit(1, srv.handleSpeedTest))
 	mux.HandleFunc("/api/rescue", withConcurrencyLimit(2, srv.handleRescue))
 	mux.HandleFunc("/api/new-identity", srv.handleNewIdentity)
+	mux.HandleFunc("/api/tor/countries", srv.handleTorCountries)
 	mux.HandleFunc("/api/reload", srv.handleReload)
 	mux.HandleFunc("/api/shutdown", srv.handleShutdown)
 	mux.HandleFunc("/api/export/openwrt", srv.handleExportOpenWrt)
@@ -375,6 +376,10 @@ func (s *apiServer) handleConfigUpdate(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
+	if incoming.TorExitCountry != s.store.Get().TorExitCountry && !s.exitCountryAllowed(incoming.TorExitCountry) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bu ülkede şu an yeterli Tor çıkışı yok: " + incoming.TorExitCountry})
+		return
+	}
 	if strings.TrimSpace(incoming.CustomServer) != "" {
 		if _, err := engine.ParseCustomOutbound(incoming.CustomServer); err != nil {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Geçersiz özel sunucu bağlantısı: " + err.Error()})
@@ -398,6 +403,7 @@ func applyIncomingConfig(c *config.Config, incoming config.Config) {
 	c.SetupCompleted = incoming.SetupCompleted
 	c.AdBlockSpeed = incoming.AdBlockSpeed
 	c.TorBridge = incoming.TorBridge
+	c.TorExitCountry = incoming.TorExitCountry
 	c.KillSwitch = incoming.KillSwitch
 	c.BlockLAN = incoming.BlockLAN
 	c.ShareLANProxy = incoming.ShareLANProxy
@@ -509,13 +515,15 @@ func (s *apiServer) handleRelaunchAdmin(w http.ResponseWriter, r *http.Request) 
 func (s *apiServer) handleProbe(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 16*time.Second)
 	defer cancel()
-	writeJSON(w, http.StatusOK, probe.Run(ctx, activeProxyPort(s.eng)))
+	rep := probe.Run(ctx, activeProxyPort(s.eng))
+	rep.Trace = s.resolveTorLoc(rep.Trace)
+	writeJSON(w, http.StatusOK, rep)
 }
 
 func (s *apiServer) handleTrace(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 	defer cancel()
-	writeJSON(w, http.StatusOK, probe.FetchTraceOnly(ctx, activeProxyPort(s.eng)))
+	writeJSON(w, http.StatusOK, s.resolveTorLoc(probe.FetchTraceOnly(ctx, activeProxyPort(s.eng))))
 }
 
 func (s *apiServer) handleSpeedTest(w http.ResponseWriter, r *http.Request) {
