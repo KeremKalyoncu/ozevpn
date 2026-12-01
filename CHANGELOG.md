@@ -4,6 +4,8 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+## [6.2.3] - 2026-12-01
+
 ### Added
 - **Tek Tık Güncelleme (Windows):** *Araçlar → Yeni sürüm* yeni sürümü indirir, Ed25519 imzalı sürüm manifestini (`OzeVPN-release.txt` + `.sig`, açık anahtar exe'ye gömülü) ve exe'nin SHA-256'sını doğrular, çalışan exe'yi `.old` olarak yedekleyip yenisini yerleştirir ve `-takeover` ile aynı port ve oturumla yeniden başlatır. Eski süreç izleyici olarak bekler: yeni sürüm sağlıklı yanıt vermezse (ve bağlıysa yeniden bağlanamazsa) 75 sn içinde onu kapatır, önceki exe'yi geri yükleyip yeniden başlatır. İmza, etiket–sürüm eşleşmesi ve geri sürüm (downgrade) kontrolü başarısız olursa hiçbir dosyaya dokunulmaz. Kurulum klasörü yazılamıyorsa kurulum komutuna yönlendirir. Bu özellik v6.2.3'ten sonraki sürümlere geçişte çalışır; v6.2.3'e geçiş için kurulum komutu kullanılmalıdır.
 - **Çıkış Konumu (Windows):** Bağlantı kartındaki yeni seçiciyle web sitelerinin seni hangi ülkeden göreceği seçilebilir (Tor `ExitNodes`). Liste, Tor'un diskteki konsensüs ve GeoIP dosyalarından canlı hesaplanır; en az 5 çıkış rölesi olan ülkeler hız göstergesiyle (●●●) sunulur. Ülke seçiliyken yalnız web (TCP) trafiği Tor'dan çıkar; oyunlar, Discord/Steam/WhatsApp gibi servisler ve UDP hızlı WARP tünelinde kalır, QUIC reddedilip TCP'ye düşürülür. Değişiklik bağlantı kopmadan uygulanır, Tor başlamazsa önceki ayara dönülür. Çıkış IP'si Cloudflare'in `T1` etiketi yerine Tor GeoIP'sinden gerçek ülkeyle gösterilir. Ülke kodu `[a-z]{2}` ile doğrulanır (torrc enjeksiyonuna kapalı).
