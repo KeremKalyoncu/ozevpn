@@ -4,6 +4,17 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+### Added
+- **Kurulum programı (`OzeVPN-Setup.exe`):** Klasik Windows kurulum sihirbazı (Inno Setup 6.7.4, CI'da SHA-256 ve Authenticode doğrulanarak indirilir). Klasör seçimi, masaüstü ve Başlat menüsü kısayolu, *Windows açılınca başlat* seçeneği ve *Ayarlar → Uygulamalar*'dan kaldırma. Kurulum, çalışan OzeVPN'i yeni `-quit` komutuyla güvenli kapatır (proxy ve Kill Switch temizlenir); kaldırıcı `-uninstall` ile başlangıç görevini, proxy'yi, Kill Switch'i ve yerel verileri de siler. Setup CI'da Sigstore ile imzalanır, `OzeVPN-Setup.exe.sha256` ile yayımlanır. Tek tık güncelleme kurulu sürümde de çalışır; *Uygulamalar*'daki sürüm numarası güncellemeden sonra kendiliğinden yenilenir. Tek dosyalık `OzeVPN.exe` de yayımlanmaya devam eder.
+- **Ana ekranda durum özeti:** "Her şey yolunda — korunuyorsun" ya da tam olarak neyin sorunlu olduğunu söyleyen tek satır, altında sade dille Bağlantı, Sitelerin gördüğü konum, Kill Switch ve Kapsam. Seçilen çıkış ülkesi gerçekten o ülkeden çıkıyorsa "doğrulandı" yazar, çıkmıyorsa uyarır.
+
+### Changed
+- **Görev çubuğunda Edge logosu yerine OzeVPN:** Panel penceresi artık kendi uygulama kimliğini (`KeremKalyoncu.OzeVPN`) ve exe'nin yüksek çözünürlüklü ikonunu taşır; bulanık favicon ve Edge gruplaması kalktı, sabitlenince Edge değil OzeVPN açılır.
+- Panel metinleri sadeleşti: "Bağlı — Tam Sistem TUN (UDP)" yerine "Bağlı / Tüm trafiğin şifreli tünelden geçiyor"; Çıkış kutusu ülke adını gösterir; "Katman: ozevpn0 TUN" yerine "Kapsam: Tüm sistem / Tarayıcı". Teknik ayrıntılar *Günlük* sekmesinde kalır.
+
+### Fixed
+- **Otomatik bağlanınca çıkış konumunun hiç ölçülmemesi:** Görev/tepsi ile bağlanıldığında panelde *Çıkış* "—" olarak kalıyordu; artık her bağlanışta ve çıkış ülkesi değişince ölçülür.
+
 ## [6.2.3] - 2026-12-01
 
 ### Added

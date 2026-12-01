@@ -296,7 +296,8 @@ func TestBrandedHTML404AndAPIJSON404AndDefaultFullMode(t *testing.T) {
 }
 
 func TestWebUIBudgetAndAccessibilityContract(t *testing.T) {
-	// 1. Performance budget: total embedded static assets must stay <= 120 KB
+	// 1. Performance budget: total embedded static assets must stay <= 128 KB (raised from 120 KB
+	// in v6.2.4 for the plain-language status card on the home view)
 	var totalBytes int
 	for _, name := range []string{"index.html", "style.css", "app.js", "theme.js", "favicon.svg", "404.html"} {
 		b, err := web.FS.ReadFile(name)
@@ -305,8 +306,8 @@ func TestWebUIBudgetAndAccessibilityContract(t *testing.T) {
 		}
 		totalBytes += len(b)
 	}
-	if totalBytes > 120*1024 {
-		t.Fatalf("web asset performance budget exceeded: %d bytes > 120 KB", totalBytes)
+	if totalBytes > 128*1024 {
+		t.Fatalf("web asset performance budget exceeded: %d bytes > 128 KB", totalBytes)
 	}
 
 	// 2. HTML accessibility & UX contract checks
