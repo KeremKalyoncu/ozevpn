@@ -143,7 +143,7 @@
 <span class="metric-val mono" id="coloBadge">—</span>
 </div>
 <div class="metric-pill">
-<span class="metric-label">Katman</span>
+<span class="metric-label">Kapsam</span>
 <span class="metric-val mono" id="protoBadge">Proxy</span>
 </div>
 <div class="metric-pill metric-wide">
@@ -160,6 +160,10 @@
 <select id="exitCountrySelect" aria-describedby="exitCountryHint"><option value="">Otomatik (Önerilen)</option></select>
 <p id="exitCountryHint" class="exit-hint">Web sitelerinin seni hangi ülkeden göreceği. Otomatik en hızlısı.</p>
 </div>
+</div>
+<div class="panel health-card" role="status" aria-live="polite">
+<p class="health-verdict" id="healthVerdict" data-l="off">Durum kontrol ediliyor…</p>
+<ul class="health-list" id="healthList"></ul>
 </div>
 <div class="panel">
 <div class="panel-head">
@@ -192,7 +196,7 @@
 <label class="switch-row">
 <span class="switch-copy">
 <span class="switch-title">Kill Switch (Oyun TUN)</span>
-<span class="switch-desc">Yönetici modunda tünel koparsa fiziksel çıkışı keser.</span>
+<span class="switch-desc">Tünel koparsa interneti keser, gerçek IP'n sızmaz (yönetici modu gerekir).</span>
 </span>
 <input type="checkbox" class="switch-input" role="switch" id="killSwitchToggle" />
 </label>

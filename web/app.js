@@ -81,6 +81,8 @@ cockpitHero: $('cockpitHero'),
 installBadge: $('installBadge'),
 protoBadge: $('protoBadge'),
 coloBadge: $('coloBadge'),
+healthVerdict: $('healthVerdict'),
+healthList: $('healthList'),
 exitCountrySelect: $('exitCountrySelect'),
 exitCountryHint: $('exitCountryHint'),
 routeSchematic: $('routeSchematic'),
@@ -357,8 +359,9 @@ if (t.ip) {
 const viaTxt = rep.via_proxy ? 'OzeVPN Tüneli' : 'Direkt Hat';
 const shownIP = maskSensitiveIP ? '•••.•••.•••.•••' : t.ip;
 const exitStr = t.via_tor ? `Tor · ${t.loc}` : `${t.colo || '—'} · ${t.loc || '—'}`;
-if (els.coloBadge) els.coloBadge.textContent = exitStr;
+if (els.coloBadge) els.coloBadge.textContent = t.loc ? regionName(t.loc) + (t.via_tor ? ' · Tor' : '') : '—';
 if (els.nodeExitVal) els.nodeExitVal.textContent = exitStr;
+renderHealth();
 els.traceSummary.textContent = `IP: ${shownIP} · Bölge: ${t.loc || '?'} · Sunucu: ${t.colo || '?'} · ${viaTxt} (${rep.timestamp})`;
 } else {
 els.traceSummary.textContent = 'Trace bilgisi alınamadı.';
@@ -634,7 +637,7 @@ els.nodeDeviceVal.textContent = engineStatus.kill_switch_active ? 'Kill Switch' 
 }
 const layerShort = engineStatus.is_admin ? 'ozevpn0 TUN' : 'Proxy :10808';
 if (els.protoBadge) {
-els.protoBadge.textContent = layerShort;
+els.protoBadge.textContent = engineStatus.is_admin ? 'Tüm sistem' : 'Tarayıcı';
 els.protoBadge.title = engineStatus.capture_layer || layerShort;
 }
 if (els.nodeLayerVal) {
@@ -680,14 +683,11 @@ if (els.copyLanBtn) els.copyLanBtn.disabled = !(isConn && addr);
 }
 }
 if (isConn) {
-const scopeTxt = engineStatus.is_admin ? 'Tam Sistem TUN (UDP)' : 'Tarayıcı/Proxy Aktif';
-const ksTxt = engineStatus.kill_switch_active ? ' · Kill Switch Aktif' : '';
-const wgTxt = engineStatus.warp_native_wg ? 'WARP WireGuard TCP+UDP' : (engineStatus.active_profile || 'hybrid_eu');
-els.statusText.textContent = `Bağlı — ${scopeTxt}`;
-els.statusSub.textContent = `${wgTxt}${ksTxt}`;
+els.statusText.textContent = 'Bağlı';
+els.statusSub.textContent = engineStatus.is_admin ? 'Tüm trafiğin şifreli tünelden geçiyor' : 'Tarayıcı trafiğin şifreli tünelden geçiyor';
 } else if (isConnIng) {
 els.statusText.textContent = 'Bağlanıyor...';
-els.statusSub.textContent = 'sing-box ve WARP WireGuard (TCP+UDP) el sıkışması sürüyor...';
+els.statusSub.textContent = 'Güvenli bağlantı kuruluyor...';
 } else {
 els.statusText.textContent = 'Bağlı Değil';
 els.statusSub.textContent = engineStatus.last_error
@@ -709,6 +709,73 @@ els.relaunchAdminBtn.title = 'Roblox masaüstü ve oyun UDP trafiği için Yöne
 }
 }
 renderInstall();
+if (isConn !== wasConnected) {
+// Measure what sites see right after (re)connecting, also when the tray or autostart connected.
+lastProbeReport = null;
+if (els.coloBadge) els.coloBadge.textContent = '—';
+if (isConn) setTimeout(() => maybeTrace(true), 1500);
+wasConnected = isConn;
+}
+if (!!engineStatus.tor_alive !== torWasAlive) {
+// The web exit changed (country picked or cleared): the last measurement is stale.
+torWasAlive = !!engineStatus.tor_alive;
+torSince = Date.now();
+lastProbeReport = null;
+}
+renderHealth();
+}
+let wasConnected = false, torWasAlive = false, torSince = 0, traceAt = 0;
+function maybeTrace(force) {
+if (!force && Date.now() - traceAt < 30000) return;
+traceAt = Date.now();
+void refreshExitTrace();
+}
+// One plain-language summary: a verdict line plus Bağlantı / Konum / Kill Switch / Kapsam rows.
+function renderHealth() {
+if (!els.healthList || !engineStatus) return;
+const s = engineStatus, st = (s.state || '').toLowerCase(), on = st === 'connected';
+const cc = (appConfig && appConfig.tor_exit_country) || '';
+const rep = lastProbeReport, t = rep && rep.trace;
+const rows = [on ? ['ok', 'Bağlantı', 'Açık — trafiğin şifreli tünelden geçiyor']
+: st === 'connecting' ? ['wait', 'Bağlantı', 'Kuruluyor...']
+: s.last_error ? ['bad', 'Bağlantı', 'Kurulamadı: ' + s.last_error]
+: ['off', 'Bağlantı', 'Kapalı — internetin normal, koruma yok']];
+if (on) {
+const L = 'Sitelerin gördüğü konum';
+if (appConfig && appConfig.disable_startup_net_probe) rows.push(['off', L, 'Otomatik ölçüm kapalı (Siteler & Test sekmesinden ölçebilirsin)']);
+else if (cc && !s.tor_alive) rows.push(['wait', L, `${regionName(cc)} çıkışı hazırlanıyor (Tor, 1 dakikaya kadar sürebilir)`]);
+else if (!t || !t.loc) { rows.push(['wait', L, 'Ölçülüyor...']); maybeTrace(false); }
+else {
+const where = regionName(t.loc) + (t.via_tor ? ' (Tor)' : '');
+const match = !cc || (t.via_tor && t.loc.toLowerCase() === cc);
+if (match) rows.push(['ok', L, cc ? `${where} — seçtiğin ülke, doğrulandı` : `${where} — gerçek IP'n gizli`]);
+else if (traceAt < torSince + 15000) { rows.push(['wait', L, 'Seçtiğin ülke kontrol ediliyor...']); maybeTrace(false); }
+else rows.push(['bad', L, `${where} — seçtiğin ${regionName(cc)} değil; web hızlı tünelden çıkıyor`]);
+}
+}
+const ksOn = !!(appConfig && appConfig.kill_switch);
+rows.push(s.kill_switch_active ? ['ok', 'Kill Switch', 'Açık — tünel koparsa internet kesilir, IP sızmaz']
+: ksOn && on ? ['bad', 'Kill Switch', 'Açık ama devrede değil — yönetici modu gerekiyor']
+: ksOn ? ['off', 'Kill Switch', 'Bağlanınca devreye girer']
+: ['off', 'Kill Switch', 'Kapalı — tünel koparsa trafik korumasız sürer']);
+rows.push([on ? (s.is_admin ? 'ok' : 'off') : 'off', 'Kapsam', s.is_admin ? 'Tüm uygulamalar ve oyunlar tünelden geçer'
+: 'Yalnızca tarayıcı ve proxy kullanan uygulamalar (oyunlar için yönetici modu)']);
+els.healthList.replaceChildren(...rows.map(([l, k, v]) => {
+const li = document.createElement('li');
+li.dataset.l = l;
+const b = document.createElement('b');
+b.textContent = k;
+li.append(b, v);
+return li;
+}));
+const bad = rows.find((r) => r[0] === 'bad');
+const [lvl, txt] = !on ? (st === 'connecting' ? ['wait', 'Bağlanıyor...'] : bad ? ['bad', 'Bağlanılamadı — ayrıntı aşağıda']
+: ['off', 'Koruma kapalı. Bağlanmak için vaşağa bas.'])
+: bad ? ['bad', `Bağlısın ama dikkat: ${bad[1]}`]
+: rows.some((r) => r[0] === 'wait') ? ['wait', 'Bağlısın, kontroller sürüyor...']
+: ['ok', 'Her şey yolunda — korunuyorsun'];
+els.healthVerdict.dataset.l = lvl;
+els.healthVerdict.textContent = txt;
 }
 const MODE_HINTS = {
 full: 'Tüm engelli siteler ve servisler ek ayar yapmadan şifreli tünelden açılır.',
@@ -728,6 +795,7 @@ sel.disabled = custom;
 els.exitCountryHint.textContent = custom ? 'Özel sunucu kullanılırken çıkış konumu sunucunun ülkesidir.'
 : cc ? `Web siteleri: ${regionName(cc)} (Tor, daha yavaş). Oyun, Discord ve UDP: hızlı tünel.`
 : 'Web sitelerinin seni hangi ülkeden göreceği. Otomatik en hızlısı.';
+renderHealth();
 }
 async function loadExitCountries() {
 try {
