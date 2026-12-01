@@ -4,7 +4,12 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+### Added
+- **Tek Tık Güncelleme (Windows):** *Araçlar → Yeni sürüm* yeni sürümü indirir, Ed25519 imzalı sürüm manifestini (`OzeVPN-release.txt` + `.sig`, açık anahtar exe'ye gömülü) ve exe'nin SHA-256'sını doğrular, çalışan exe'yi `.old` olarak yedekleyip yenisini yerleştirir ve `-takeover` ile aynı port ve oturumla yeniden başlatır. Eski süreç izleyici olarak bekler: yeni sürüm sağlıklı yanıt vermezse (ve bağlıysa yeniden bağlanamazsa) 75 sn içinde onu kapatır, önceki exe'yi geri yükleyip yeniden başlatır. İmza, etiket–sürüm eşleşmesi ve geri sürüm (downgrade) kontrolü başarısız olursa hiçbir dosyaya dokunulmaz. Kurulum klasörü yazılamıyorsa kurulum komutuna yönlendirir. Bu özellik v6.2.3'ten sonraki sürümlere geçişte çalışır; v6.2.3'e geçiş için kurulum komutu kullanılmalıdır.
+
 ### Security
+- **Güncellemede Kill Switch kesintisiz:** Native WFP Kill Switch açıkken eski süreç kendi WFP oturumunu, yeni sürüm kendi Kill Switch'ini etkinleştirene kadar açık tutar; böylece geçişte korumasız an olmaz. Bunun için her WFP oturumu artık kendi rastgele SubLayer anahtarını kullanır (sabit anahtar ikinci oturumu `netsh` yedeğine düşürüyordu). `netsh` yedek modunda (paylaşılamayan genel güvenlik duvarı politikası) eski davranış korunur.
+- **Sürüm ↔ exe sürümü kontrolü:** Etiketli yayında exe'nin bildirdiği sürüm etiketle eşleşmezse CI yayını durdurur; imza anahtarı secret'ı (`OZEVPN_UPDATE_SIGNING_KEY`) yoksa veya exe'deki açık anahtarla eşleşmezse yayın durur.
 - **Tam `OzeVPN.exe` artık CI'da derleniyor ve imzalanıyor (`.github/workflows/release.yml`):** Gömülü sing-box + Tor çalışma zamanı, yeni `scripts/fetch-runtime.ps1` ile resmi kaynaklardan (sing-box GitHub sürümü, GPG imzalı Tor Expert Bundle 16.0.3) sabit arşiv SHA-256'larıyla indirilir, `BINARY_CHECKSUMS.txt` ile dosya dosya yeniden doğrulanır; exe duman testinden (healthz, commit eşleşmesi, çıkarılan runtime özeti) geçtikten sonra Sigstore Cosign ile imzalanıp GitHub Artifact Attestation ile yayımlanır. Elle derleme/yükleme adımı kalktı.
 - **Kurulum betiği imza kimliği sıkılaştırıldı (`scripts/install.ps1`):** Cosign doğrulaması yalnız bu deponun `release.yml` iş akışının bir sürüm etiketinden ürettiği imzayı kabul eder.
 

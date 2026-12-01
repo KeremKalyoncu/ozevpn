@@ -2,18 +2,23 @@ package server
 
 import (
 	"context"
+	"crypto/ed25519"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"ozevpn/internal/config"
+	"ozevpn/internal/updater"
 )
 
 // AppVersion is the current OzeVPN semantic version (overrideable via -ldflags).
@@ -219,5 +224,87 @@ func StartAutoUpdateCheck(ctx context.Context, store *config.Store, notify func(
 			notified = autoUpdateTick(ctx, store, notified, notify)
 			timer.Reset(autoUpdateInterval)
 		}
+	}()
+}
+
+// updateAssetPrefix pins one-click update downloads to this repository's release assets.
+var updateAssetPrefix = updater.DefaultAssetPrefix
+
+var updateApplying atomic.Bool
+
+// Test seams: the running executable and the release verification key (nil = compiled-in key).
+var (
+	updateExePath = func() (string, error) {
+		exe, err := os.Executable()
+		if err != nil {
+			return "", err
+		}
+		return filepath.EvalSymlinks(exe)
+	}
+	updatePublicKey ed25519.PublicKey
+)
+
+// handleUpdateApply downloads the latest release, verifies its Ed25519-signed manifest and the
+// exe's SHA-256, swaps the binary in place and hands control to the new instance (OnUpdateStaged),
+// which keeps the session token and, when connected, reconnects behind the kill switch.
+func (s *apiServer) handleUpdateApply(w http.ResponseWriter, r *http.Request) {
+	if !requireMethod(w, r, http.MethodPost) {
+		return
+	}
+	fail := func(status int, msg string) {
+		writeJSON(w, status, map[string]any{"error": msg, "install_cmd": installOneLiner})
+	}
+	if s.onUpdateStaged == nil {
+		fail(http.StatusNotImplemented, "tek tık güncelleme bu çalıştırma biçiminde kullanılamıyor")
+		return
+	}
+	if s.build.Commit == "dev" {
+		fail(http.StatusConflict, "geliştirme derlemesi kendini güncellemez")
+		return
+	}
+	if !updateApplying.CompareAndSwap(false, true) {
+		fail(http.StatusConflict, "güncelleme zaten sürüyor")
+		return
+	}
+	exe, err := updateExePath()
+	if err != nil {
+		updateApplying.Store(false)
+		fail(http.StatusInternalServerError, "çalışan exe yolu bulunamadı")
+		return
+	}
+	if err := updater.CheckWritable(exe); err != nil {
+		updateApplying.Store(false)
+		fail(http.StatusConflict, err.Error()+"; kurulum komutunu kullan")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Minute)
+	defer cancel()
+	slog.Info("audit_action", "action", "update_apply_start", "current", AppVersion)
+	st, err := updater.Stage(ctx, updater.Options{
+		APIURL:      latestReleaseAPIURL,
+		AssetPrefix: updateAssetPrefix,
+		Current:     AppVersion,
+		ExePath:     exe,
+		PublicKey:   updatePublicKey,
+	})
+	if err != nil {
+		updateApplying.Store(false)
+		slog.Warn("update_apply_failed", "error", err.Error())
+		fail(http.StatusBadGateway, err.Error())
+		return
+	}
+	slog.Info("audit_action", "action", "update_staged", "version", st.Version, "sha256", st.SHA256)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":      true,
+		"version": st.Version,
+		"message": "OzeVPN " + st.Version + " doğrulandı ve yerleştirildi; yeni sürüme geçiliyor...",
+	})
+	if fl, ok := w.(http.Flusher); ok {
+		fl.Flush()
+	}
+	go func() {
+		time.Sleep(300 * time.Millisecond)
+		s.onUpdateStaged(st)
+		updateApplying.Store(false) // only reached when the handoff was abandoned and we kept running
 	}()
 }

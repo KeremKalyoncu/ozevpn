@@ -20,6 +20,7 @@ import (
 	"ozevpn/internal/pac"
 	"ozevpn/internal/probe"
 	"ozevpn/internal/routerexport"
+	"ozevpn/internal/updater"
 	"ozevpn/web"
 )
 
@@ -37,17 +38,21 @@ type Options struct {
 	ListenAddr   string
 	OnExit       func()
 	Build        BuildInfo
+	// OnUpdateStaged takes over after /api/update/apply swapped in a verified binary. It starts
+	// the new instance and exits on success; it returns only if the update was rolled back.
+	OnUpdateStaged func(*updater.Staged)
 }
 
 type apiServer struct {
-	store        *config.Store
-	eng          *engine.Manager
-	sessionToken string
-	listenAddr   string
-	onExit       func()
-	build        BuildInfo
-	webFS        fs.ReadFileFS
-	fileSrv      http.Handler
+	store          *config.Store
+	eng            *engine.Manager
+	sessionToken   string
+	listenAddr     string
+	onExit         func()
+	build          BuildInfo
+	onUpdateStaged func(*updater.Staged)
+	webFS          fs.ReadFileFS
+	fileSrv        http.Handler
 }
 
 // NewHandler creates the HTTP control-plane handler with security middleware applied.
@@ -59,14 +64,15 @@ func NewHandler(opts Options) http.Handler {
 		opts.Build.Date = "unknown"
 	}
 	srv := &apiServer{
-		store:        opts.Store,
-		eng:          opts.Engine,
-		sessionToken: opts.SessionToken,
-		listenAddr:   opts.ListenAddr,
-		onExit:       opts.OnExit,
-		build:        opts.Build,
-		webFS:        web.FS,
-		fileSrv:      http.FileServer(http.FS(web.FS)),
+		store:          opts.Store,
+		eng:            opts.Engine,
+		sessionToken:   opts.SessionToken,
+		listenAddr:     opts.ListenAddr,
+		onExit:         opts.OnExit,
+		onUpdateStaged: opts.OnUpdateStaged,
+		build:          opts.Build,
+		webFS:          web.FS,
+		fileSrv:        http.FileServer(http.FS(web.FS)),
 	}
 
 	mux := http.NewServeMux()
@@ -96,6 +102,7 @@ func NewHandler(opts Options) http.Handler {
 	mux.HandleFunc("/api/export/openwrt", srv.handleExportOpenWrt)
 	mux.HandleFunc("/api/update/check", withRateLimit(6, 60*time.Second, srv.handleUpdateCheck))
 	mux.HandleFunc("/api/update/status", srv.handleUpdateStatus)
+	mux.HandleFunc("/api/update/apply", withConcurrencyLimit(1, srv.handleUpdateApply))
 
 	return securityMiddlewareWithToken(opts.SessionToken, mux)
 }
@@ -220,6 +227,7 @@ func (s *apiServer) handleHealthz(w http.ResponseWriter, r *http.Request) {
 		"running":       st.Running,
 		"singbox_alive": st.SingBoxAlive,
 		"tor_alive":     st.TorAlive,
+		"version":       AppVersion,
 		"build_commit":  s.build.Commit,
 		"build_date":    s.build.Date,
 	})

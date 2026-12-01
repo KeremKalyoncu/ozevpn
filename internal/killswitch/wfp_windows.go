@@ -3,6 +3,7 @@
 package killswitch
 
 import (
+	"crypto/rand"
 	"encoding/binary"
 	"fmt"
 	"net"
@@ -136,8 +137,13 @@ type fwpmFilter0 struct {
 }
 
 var (
-	// Unique OzeVPN WFP SubLayer GUID
+	// OzeVPN WFP SubLayer GUID prefix. Each dynamic session gets its own random tail (see
+	// newSessionSubLayerGUID) so that, during an in-place update, the outgoing and incoming
+	// instances can both hold a fail-closed session at once: a fixed key would make the second
+	// FwpmSubLayerAdd0 fail with FWP_E_ALREADY_EXISTS and push it onto the netsh fallback.
 	ozeSubLayerGUID = winGUID{0x7f4b2c91, 0x8e12, 0x4d3a, [8]byte{0x9a, 0x4c, 0x62, 0x0e, 0x77, 0x62, 0x00, 0x01}}
+	// activeSubLayerGUID is the key of the sublayer owned by this process's current session.
+	activeSubLayerGUID = ozeSubLayerGUID
 
 	// Official Windows SDK WFP Layer & Condition GUIDs
 	fwpmLayerALEAuthConnectV4    = winGUID{0xc38d57d1, 0x05a7, 0x4c33, [8]byte{0x90, 0x4f, 0x7f, 0xbc, 0xee, 0xe6, 0x0e, 0x82}}
@@ -205,8 +211,18 @@ func parseIPv6CIDR(cidr string) (fwpV6AddrAndMask, bool) {
 	return out, true
 }
 
+// newSessionSubLayerGUID keeps the OzeVPN prefix (Data1-Data3) and randomizes Data4.
+func newSessionSubLayerGUID() winGUID {
+	g := ozeSubLayerGUID
+	if _, err := rand.Read(g.Data4[:]); err != nil {
+		return ozeSubLayerGUID
+	}
+	return g
+}
+
 func enableNativeWFPLocked(opts Options) error {
 	disableNativeWFPLocked()
+	activeSubLayerGUID = newSessionSubLayerGUID()
 
 	sess := fwpmSession0{
 		DisplayData: fwpmDisplayData0{
@@ -242,7 +258,7 @@ func enableNativeWFPLocked(opts Options) error {
 	}()
 
 	subLayer := fwpmSubLayer0{
-		SubLayerKey: ozeSubLayerGUID,
+		SubLayerKey: activeSubLayerGUID,
 		DisplayData: fwpmDisplayData0{
 			Name:        utf16Ptr("OzeVPN Kill Switch SubLayer"),
 			Description: utf16Ptr("High-weight fail-closed sublayer overriding pre-existing Allow rules"),
@@ -395,7 +411,7 @@ func addWFPFilter(handle uintptr, name string, layer winGUID, action uint32, wei
 			Name: namePtr,
 		},
 		LayerKey:    layer,
-		SubLayerKey: ozeSubLayerGUID,
+		SubLayerKey: activeSubLayerGUID,
 		Weight: fwpValue0{
 			Type:  fwpUint64,
 			Value: uint64(uintptr(unsafe.Pointer(&w))),

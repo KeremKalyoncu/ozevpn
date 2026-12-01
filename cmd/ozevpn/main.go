@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -21,10 +22,12 @@ import (
 	"ozevpn/internal/embedded"
 	"ozevpn/internal/engine"
 	"ozevpn/internal/installer"
+	"ozevpn/internal/killswitch"
 	"ozevpn/internal/netinfo"
 	"ozevpn/internal/procutil"
 	"ozevpn/internal/server"
 	"ozevpn/internal/tray"
+	"ozevpn/internal/updater"
 	"ozevpn/internal/warp"
 )
 
@@ -155,6 +158,12 @@ func main() {
 	}
 
 	sessionToken := server.LoadOrCreateSessionToken(tokenPath, *takeover)
+	if !*takeover {
+		// Leftovers of a finished (or rolled back) one-click update; in-use files are skipped.
+		if exe, err := os.Executable(); err == nil {
+			updater.CleanupLeftovers(exe)
+		}
+	}
 	authURL := baseURL + "/auth?t=" + sessionToken
 
 	if *installAdminTask && engine.IsAdmin() {
@@ -199,13 +208,65 @@ func main() {
 		eng.Stop()
 		os.Exit(0)
 	}
+	// One-click update handoff: start the verified new binary with -takeover, step aside while
+	// keeping the WFP kill switch, and only exit once the new instance is healthy. Otherwise kill
+	// it, restore the previous binary and relaunch that instead.
+	var handingOff atomic.Bool
+	onUpdateStaged := func(st *updater.Staged) {
+		wasRunning := eng.Status().Running
+		args := []string{"-takeover", "-no-browser"}
+		if *noTray {
+			args = append(args, "-no-tray")
+		}
+		if *addrFlag != "" {
+			args = append(args, "-addr", *addrFlag)
+		}
+		if wasRunning {
+			args = append(args, "-autoconnect")
+		}
+		cmd, err := updater.Launch(st.ExePath, args)
+		if err != nil {
+			slog.Error("update_launch_failed", "error", err.Error())
+			if rbErr := st.Rollback(); rbErr != nil {
+				slog.Error("update_rollback_failed", "error", rbErr.Error())
+			}
+			if trayHandle != nil {
+				trayHandle.Notify("OzeVPN güncellenemedi", "Yeni sürüm başlatılamadı; mevcut sürüm çalışmaya devam ediyor.")
+			}
+			return
+		}
+		// Keep main() from returning when ListenAndServe reports ErrServerClosed below: this
+		// goroutine owns the process until it calls os.Exit after the watchdog.
+		handingOff.Store(true)
+		if trayHandle != nil {
+			trayHandle.Stop()
+		}
+		server.RecordDisconnect()
+		ksHeld := eng.StopForHandoff()
+		_ = srv.Close()
+		slog.Info("audit_action", "action", "update_handoff", "version", st.Version, "kill_switch_held", ksHeld)
+
+		if err := waitForInstance(cmd, baseURL, sessionToken, st.Version, wasRunning, ksHeld); err != nil {
+			slog.Error("update_handoff_failed", "version", st.Version, "error", err.Error())
+			if rbErr := st.Rollback(); rbErr != nil {
+				slog.Error("update_rollback_failed", "error", rbErr.Error())
+			} else if prev, lErr := updater.Launch(st.ExePath, args); lErr != nil {
+				slog.Error("update_relaunch_previous_failed", "error", lErr.Error())
+			} else if wErr := waitForInstance(prev, baseURL, sessionToken, server.AppVersion, wasRunning, killswitch.IsActive()); wErr != nil {
+				slog.Error("update_relaunch_previous_unhealthy", "error", wErr.Error())
+			}
+		}
+		_ = killswitch.Disable()
+		os.Exit(0)
+	}
 	srv.Handler = server.NewHandler(server.Options{
-		Store:        store,
-		Engine:       eng,
-		SessionToken: sessionToken,
-		ListenAddr:   listenAddr,
-		OnExit:       gracefulExit,
-		Build:        server.BuildInfo{Commit: buildCommit, Date: buildDate},
+		Store:          store,
+		Engine:         eng,
+		SessionToken:   sessionToken,
+		ListenAddr:     listenAddr,
+		OnExit:         gracefulExit,
+		Build:          server.BuildInfo{Commit: buildCommit, Date: buildDate},
+		OnUpdateStaged: onUpdateStaged,
 	})
 
 	if !*noTray {
@@ -261,6 +322,37 @@ func main() {
 	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("Sunucu hatası: %v", err)
 	}
+	if handingOff.Load() {
+		select {} // update handoff in progress; it exits the process itself
+	}
+}
+
+// waitForInstance watches a just-launched instance through the shared loopback API. It returns
+// nil once that instance reports wantVersion (and is connected again when it should be); on
+// failure the process is killed so its port and WFP session are released.
+func waitForInstance(cmd *exec.Cmd, baseURL, token, wantVersion string, needConnected, killSwitchHeld bool) error {
+	exited := make(chan struct{})
+	go func() {
+		_ = cmd.Wait()
+		close(exited)
+	}()
+	err := updater.WaitHandoff(context.Background(), updater.HandoffOptions{
+		BaseURL:           baseURL,
+		Token:             token,
+		WantVersion:       wantVersion,
+		NeedConnected:     needConnected,
+		KillSwitchHeld:    killSwitchHeld,
+		ReleaseKillSwitch: func() { _ = killswitch.Disable() },
+		Exited:            exited,
+	})
+	if err != nil && cmd.Process != nil {
+		_ = cmd.Process.Kill()
+		select {
+		case <-exited:
+		case <-time.After(5 * time.Second):
+		}
+	}
+	return err
 }
 
 // openBrowser launches OzeVPN as a dedicated native-feeling desktop app window

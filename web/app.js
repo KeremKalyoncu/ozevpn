@@ -1219,9 +1219,7 @@ const u = await api('/api/update/check', {}, 8000);
 if (u.update_available) {
 markUpdateAvailable(u);
 addLog(`Yeni sürüm mevcut: ${u.latest} (mevcut: ${u.current}) — ${u.release_url}`);
-addLog(`Kurulum: PowerShell'e yapıştır → ${u.install_cmd}`);
-try { await navigator.clipboard.writeText(u.install_cmd); } catch {}
-showToast(`Yeni sürüm: ${u.latest} (kurulum komutu kopyalandı)`, 'ok', 'upd');
+await offerOneClickUpdate(u);
 } else {
 addLog(`OzeVPN güncel (${u.current}).`);
 showToast(`Güncelsin (${u.current})`, 'ok', 'upd');
@@ -1654,6 +1652,28 @@ els.customServerInput.addEventListener('input', () => showInlineError(els.custom
 if (els.rescueInput) {
 els.rescueInput.addEventListener('input', () => els.rescueInput.removeAttribute('aria-invalid'));
 }
+let updating = false;
+async function offerOneClickUpdate(u) {
+const manual = () => addLog(`Elle kurulum (PowerShell): ${u.install_cmd}`);
+if (updating) return;
+if (!await askConfirm(`OzeVPN ${u.latest} kurulsun mu?`, 'İmza ve SHA-256 doğrulanır, OzeVPN yeniden başlar; bağlantı kendiliğinden kurulur, Kill Switch geçişte açık kalır. Sorunda önceki sürüme dönülür.', 'Güncelle', els.checkUpdateBtn)) return manual();
+updating = true;
+showToast(`${u.latest} indiriliyor...`, 'info', 'upd');
+try {
+const r = await api('/api/update/apply', { method: 'POST' }, 600000);
+addLog(r.message);
+for (const end = Date.now() + 120000; Date.now() < end;) {
+await new Promise((ok) => setTimeout(ok, 1500));
+try { if ((await (await fetch('/api/healthz')).json()).version === r.version) return location.reload(); } catch {}
+}
+throw new Error('yeni sürüm yanıt vermedi (önceki sürüme dönülmüş olabilir)');
+} catch (e) {
+updating = false;
+addLog(`Güncelleme başarısız: ${e.message}`);
+manual();
+showToast(`Güncelleme başarısız: ${e.message}`, 'error', 'upd');
+}
+}
 let announcedUpdate = '';
 function markUpdateAvailable(u) {
 if (els.checkUpdateLabel) els.checkUpdateLabel.textContent = `Yeni sürüm: ${u.latest}`;
@@ -1666,7 +1686,7 @@ markUpdateAvailable(u);
 if (announcedUpdate === u.latest) return;
 announcedUpdate = u.latest;
 addLog(`Yeni sürüm mevcut: ${u.latest} (mevcut: ${u.current}) — ${u.release_url}`);
-showToast(`OzeVPN ${u.latest} yayımlandı — Araçlar → "Yeni sürüm" ile kurulum komutunu kopyala`, 'ok', 'upd');
+showToast(`OzeVPN ${u.latest} yayımlandı — Araçlar → "Yeni sürüm" ile tek tıkla güncelle`, 'ok', 'upd');
 } catch {}
 }
 async function initApp() {

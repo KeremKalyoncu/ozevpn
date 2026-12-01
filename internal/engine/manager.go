@@ -924,7 +924,24 @@ func (m *Manager) EmergencyReset() {
 	FlushDNSCache()
 }
 
+// StopForHandoff stops the tunnel like Stop, but when the native WFP kill switch is engaged it
+// keeps that dynamic session open and returns true: during an in-place update the outgoing
+// instance stays fail-closed until the incoming one reports its own kill switch, then the caller
+// releases it with killswitch.Disable. The netsh fallback changes global firewall policy and
+// cannot be shared between two processes, so it is released here as usual.
+func (m *Manager) StopForHandoff() (killSwitchHeld bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	keep := killswitch.IsActive() && killswitch.EngineMode() == "wfp-native"
+	m.stopWithKillSwitchLocked(keep)
+	return keep
+}
+
 func (m *Manager) stopLocked() {
+	m.stopWithKillSwitchLocked(false)
+}
+
+func (m *Manager) stopWithKillSwitchLocked(keepKillSwitch bool) {
 	if m.traffic != nil {
 		m.traffic.Reset()
 	}
@@ -933,10 +950,10 @@ func (m *Manager) stopLocked() {
 		m.stopWatch = nil
 	}
 	_ = DisableSystemProxy()
-	if m.killSwitchActive || killswitch.IsActive() {
+	if !keepKillSwitch && (m.killSwitchActive || killswitch.IsActive()) {
 		_ = killswitch.Disable()
-		m.killSwitchActive = false
 	}
+	m.killSwitchActive = false
 	if m.sbCmd != nil && m.sbCmd.Process != nil {
 		_ = m.sbCmd.Process.Kill()
 		m.sbCmd = nil
