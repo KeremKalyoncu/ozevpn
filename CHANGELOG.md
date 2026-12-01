@@ -4,6 +4,10 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+### Security
+- **Tam `OzeVPN.exe` artık CI'da derleniyor ve imzalanıyor (`.github/workflows/release.yml`):** Gömülü sing-box + Tor çalışma zamanı, yeni `scripts/fetch-runtime.ps1` ile resmi kaynaklardan (sing-box GitHub sürümü, GPG imzalı Tor Expert Bundle 16.0.3) sabit arşiv SHA-256'larıyla indirilir, `BINARY_CHECKSUMS.txt` ile dosya dosya yeniden doğrulanır; exe duman testinden (healthz, commit eşleşmesi, çıkarılan runtime özeti) geçtikten sonra Sigstore Cosign ile imzalanıp GitHub Artifact Attestation ile yayımlanır. Elle derleme/yükleme adımı kalktı.
+- **Kurulum betiği imza kimliği sıkılaştırıldı (`scripts/install.ps1`):** Cosign doğrulaması yalnız bu deponun `release.yml` iş akışının bir sürüm etiketinden ürettiği imzayı kabul eder.
+
 ## [6.2.2] - 2026-12-01
 
 > **Önemli:** v6.2.1'de Windows Yönetici (Oyun TUN) modunda Kill Switch açıkken bağlantı kurulamıyordu: Kill Switch hiç etkinleşmiyor, uygulama da güvenli tarafta kalıp bağlantıyı iptal ediyordu (açık bir sızıntı yoktu, ama koruma da çalışmıyordu). Kill Switch kullanan herkesin güncellemesi önerilir.

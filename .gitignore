@@ -27,3 +27,4 @@ android/app/src/main/jniLibs/
 android/gradle/wrapper/gradle-wrapper.jar
 android/*.jks
 android/*.keystore
+.runtime-cache/

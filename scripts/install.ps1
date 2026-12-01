@@ -37,7 +37,7 @@ try {
     $tmpSig = $tmpExe + '.sigstore.json'
     try {
       Invoke-WebRequest -Uri $sigAsset.browser_download_url -OutFile $tmpSig -UseBasicParsing
-      $cosignOut = & cosign verify-blob --bundle $tmpSig --certificate-oidc-issuer "https://token.actions.githubusercontent.com" --certificate-identity-regexp "https://github\.com/$repo/" $tmpExe 2>&1
+      $cosignOut = & cosign verify-blob --bundle $tmpSig --certificate-oidc-issuer "https://token.actions.githubusercontent.com" --certificate-identity-regexp "^https://github\.com/KeremKalyoncu/ozevpn/\.github/workflows/release\.yml@refs/tags/v[0-9]" $tmpExe 2>&1
       if ($LASTEXITCODE -ne 0) {
         throw "Sigstore Cosign kriptografik imza doğrulaması BAŞARISIZ! Kurulum durduruldu: $cosignOut"
       }
@@ -51,7 +51,7 @@ try {
     if ($LASTEXITCODE -eq 0) {
       Write-Host "SLSA Build Provenance kriptografik olarak doğrulandı!" -ForegroundColor Green
     } elseif ($ghOut -match 'no attestations found|404') {
-      Write-Host "Uyarı: Bu tam paket için SLSA derleme kaydı bulunamadı (yalnızca SHA-256 doğrulandı; CI SLSA kanıtı OzeVPN-core.exe için yayımlanır)." -ForegroundColor DarkYellow
+      Write-Host "Uyarı: Bu tam paket için SLSA derleme kaydı bulunamadı (yalnızca SHA-256 doğrulandı; tam OzeVPN.exe için CI kanıtı v6.2.3 ve sonrasında yayımlanır)." -ForegroundColor DarkYellow
     } else {
       throw "SLSA kriptografik doğrulaması BAŞARISIZ! Kurulum güvenlik gereği durduruldu: $ghOut"
     }

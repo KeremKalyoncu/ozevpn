@@ -45,23 +45,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Sign release artifacts with Sigstore Cosign (keyless OIDC)
-        if: startsWith(github.ref, 'refs/tags/v') && github.event.repository.private == false
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          $tag = $env:GITHUB_REF_NAME
-          $bundles = @()
-          Get-ChildItem -Path dist -Recurse -File | Where-Object { $_.Name -match '^(OzeVPN-core.*\.exe|OzeVPN-core-checksums\.txt)$' } | ForEach-Object {
-            $bundle = "$($_.FullName).sigstore.json"
-            cosign sign-blob --yes --bundle $bundle $_.FullName
-            $bundles += $bundle
-          }
-          if ($bundles.Count -gt 0) {
-            gh release upload $tag @bundles --clobber
-          }
-
       - name: Build slim OzeVPN Windows binary (manual dispatch)
         if: "!startsWith(github.ref, 'refs/tags/v')"
         shell: pwsh
@@ -73,11 +56,61 @@ jobs:
           $hash = (Get-FileHash dist\OzeVPN-core.exe -Algorithm SHA256).Hash.ToUpper()
           Set-Content -Path dist\OzeVPN-core.exe.sha256 -Value "$hash  OzeVPN-core.exe  # commit=$sha date=$dt"
 
+      - name: Fetch pinned Windows runtime (sing-box + Tor Expert Bundle)
+        shell: pwsh
+        run: ./scripts/fetch-runtime.ps1
+
+      - name: Build full single-file OzeVPN.exe (embedded runtime) + SBOM
+        shell: pwsh
+        run: ./scripts/build-single-exe.ps1
+
+      - name: Smoke test full OzeVPN.exe (healthz + embedded runtime integrity)
+        shell: pwsh
+        run: |
+          $sha = git rev-parse --short HEAD
+          $proc = Start-Process -FilePath '.\dist\OzeVPN.exe' -ArgumentList '-no-browser','-no-tray','-silent','-addr','127.0.0.1:17778' -PassThru
+          try {
+            $hz = $null
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep -Milliseconds 500
+              try { $hz = Invoke-RestMethod -Uri 'http://127.0.0.1:17778/api/healthz' -TimeoutSec 3; break } catch {}
+            }
+            if (-not $hz -or -not $hz.ok) { throw "OzeVPN.exe /api/healthz did not become ready" }
+            if ($hz.build_commit -ne $sha) { throw "build_commit mismatch: $($hz.build_commit) != $sha" }
+            $expected = ((Get-Content .\BINARY_CHECKSUMS.txt | Where-Object { $_ -match 'bin/sing-box\.exe$' }) -split '\s+')[0].ToUpper()
+            $extracted = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'OzeVPN') -Recurse -Filter 'sing-box.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if (-not $extracted) { throw "Embedded runtime was not extracted" }
+            if ((Get-FileHash $extracted.FullName -Algorithm SHA256).Hash -ne $expected) { throw "Extracted sing-box.exe hash mismatch" }
+            Write-Output "FULL_EXE_SMOKE_PASS commit=$sha runtime=$($extracted.DirectoryName)"
+          } finally {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Sign release artifacts with Sigstore Cosign (keyless OIDC)
+        if: startsWith(github.ref, 'refs/tags/v') && github.event.repository.private == false
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path dist -Recurse -File | Where-Object { $_.Name -match '^(OzeVPN-core.*\.exe|OzeVPN-core-checksums\.txt|OzeVPN\.exe|OzeVPN\.exe\.sha256|sbom\.cdx\.json)$' } | ForEach-Object {
+            cosign sign-blob --yes --bundle "$($_.FullName).sigstore.json" $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "cosign sign-blob failed for $($_.Name)" }
+          }
+
       - name: Attest SLSA Build Provenance (GitHub Attestations)
         if: github.event.repository.private == false
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: 'dist/**/*.exe'
+
+      - name: Publish full OzeVPN.exe, checksums, SBOM and Sigstore bundles
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $files = @('dist\OzeVPN.exe', 'dist\OzeVPN.exe.sha256', 'dist\sbom.cdx.json')
+          $files += Get-ChildItem -Path dist -Recurse -File -Filter '*.sigstore.json' | ForEach-Object { $_.FullName }
+          gh release upload $env:GITHUB_REF_NAME @files --clobber
+          if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
 
       - name: Upload build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -87,6 +120,7 @@ jobs:
             dist/**/*.exe
             dist/*.txt
             dist/*.sha256
+            dist/sbom.cdx.json
             dist/**/*.sigstore.json
           retention-days: 14
 
