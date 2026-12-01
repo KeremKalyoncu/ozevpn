@@ -9,4 +9,7 @@ Tek-dosya masaüstü derlemesi (`scripts/build-single-exe.ps1`) tüm gömülü i
 | **Tor** (`bin/tor/tor/tor.exe`) | `0.4.9.17` (`OpenSSL 3.5.9`) | https://dist.torproject.org/torbrowser/ | 3-Clause BSD License | `BINARY_CHECKSUMS.txt` (SHA256) |
 | **lyrebird (Snowflake PT)** (`bin/tor/tor/pluggable_transports/lyrebird.exe`) | Tor Bundle `16.0.3` | https://dist.torproject.org/torbrowser/ | 3-Clause BSD License | `BINARY_CHECKSUMS.txt` (SHA256) |
 | **Tor GeoIP / GeoIPv6** (`bin/tor/data/geoip*`) | Tor Bundle `16.0.3` | https://dist.torproject.org/torbrowser/ | 3-Clause BSD / CC | `BINARY_CHECKSUMS.txt` (SHA256) |
+| **sing-box (Android)** (`lib/*/libsingbox.so`) | `v1.14.6` | https://github.com/SagerNet/sing-box | GNU General Public License v3.0 (GPL-3.0) | `android/ANDROID_CHECKSUMS.txt` (SHA256) |
+| **hev-socks5-tunnel (Android)** (`hev-socks5-tunnel.aar`) | `2.20.0` | https://github.com/heiher/hev-socks5-tunnel | MIT License | `android/ANDROID_CHECKSUMS.txt` (SHA256) |
+| **Tor (Android)** (`lib/*/libtor.so`) + **Tor GeoIP** (`assets/tor/geoip`) | Tor Expert Bundle Android `16.0.3` | https://archive.torproject.org/tor-package-archive/torbrowser/16.0.3/ | 3-Clause BSD License | `android/ANDROID_CHECKSUMS.txt` (SHA256) |
 | **Cloudflare WARP CLI** *(isteğe bağlı sistem aracı)* | Sistem kurulu sürüm | https://developers.cloudflare.com/warp-client/ | Cloudflare Terms (paketlenmez) | Sistem kurulumu |

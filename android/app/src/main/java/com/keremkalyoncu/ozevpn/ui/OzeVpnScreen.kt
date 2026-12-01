@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,17 +35,25 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +73,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.keremkalyoncu.ozevpn.R
+import com.keremkalyoncu.ozevpn.core.TorCountry
+import com.keremkalyoncu.ozevpn.core.TorExit
 import com.keremkalyoncu.ozevpn.data.ProbeItem
 import com.keremkalyoncu.ozevpn.data.RoutingMode
 import com.keremkalyoncu.ozevpn.data.TunnelPhase
@@ -92,6 +103,7 @@ fun OzeVpnScreen(
     onToggleAdBlock: (Boolean) -> Unit,
     onRunProbe: () -> Unit,
     onOpenUpdate: (String) -> Unit = {},
+    onSelectExitCountry: (String) -> Unit = {},
 ) {
     val accentColor by animateColorAsState(
         targetValue = when (snapshot.phase) {
@@ -151,6 +163,7 @@ fun OzeVpnScreen(
                 snapshot = snapshot,
                 onSelectMode = onSelectMode,
                 onToggleAdBlock = onToggleAdBlock,
+                onSelectExitCountry = onSelectExitCountry,
             )
 
             AccessCheckCard(
@@ -459,6 +472,8 @@ private fun LynxHeroCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val exitText = when {
+                    isConnected && snapshot.webExitCountry.isNotBlank() ->
+                        "Tor · ${snapshot.webExitCountry.uppercase()}"
                     snapshot.exitColo.isNotBlank() && snapshot.exitCountry.isNotBlank() ->
                         "${snapshot.exitColo} · ${snapshot.exitCountry}"
                     snapshot.exitColo.isNotBlank() -> snapshot.exitColo
@@ -529,7 +544,19 @@ private fun QuickControlsCard(
     snapshot: TunnelSnapshot,
     onSelectMode: (RoutingMode) -> Unit,
     onToggleAdBlock: (Boolean) -> Unit,
+    onSelectExitCountry: (String) -> Unit,
 ) {
+    var pickerOpen by rememberSaveable { mutableStateOf(false) }
+    if (pickerOpen) {
+        ExitCountryDialog(
+            selected = snapshot.selectedExitCountry,
+            onPick = { code ->
+                pickerOpen = false
+                onSelectExitCountry(code)
+            },
+            onDismiss = { pickerOpen = false },
+        )
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = ObsidianSurface,
@@ -651,6 +678,137 @@ private fun QuickControlsCard(
                     ),
                 )
             }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(ObsidianBorder),
+            )
+
+            val selectedCode = snapshot.selectedExitCountry
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(role = Role.Button, onClickLabel = "Çıkış konumunu değiştir") { pickerOpen = true }
+                    .padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.LocationOn,
+                    contentDescription = null,
+                    tint = if (selectedCode.isEmpty()) TextSecondary else LynxEmeraldBright,
+                    modifier = Modifier.size(19.dp),
+                )
+                Spacer(modifier = Modifier.width(9.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Çıkış Konumu",
+                        color = TextPrimary,
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = if (selectedCode.isEmpty()) {
+                            "Otomatik — en hızlı çıkış"
+                        } else {
+                            "Web: ${TorCountry(selectedCode, 0).displayName()} (Tor) · oyunlar hızlı tünelde"
+                        },
+                        color = TextSecondary,
+                        fontSize = 11.5.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    text = if (selectedCode.isEmpty()) "Otomatik" else selectedCode.uppercase(),
+                    color = if (selectedCode.isEmpty()) TextSecondary else LynxEmeraldBright,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExitCountryDialog(
+    selected: String,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val byName = compareBy<TorCountry> { it.displayName() }
+    val fast = TorExit.countries.filter { it.suggested }.sortedWith(byName)
+    val other = TorExit.countries.filterNot { it.suggested }.sortedWith(byName)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = ObsidianSurface,
+        title = { Text("Çıkış Konumu", color = TextPrimary, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Text(
+                    text = "Ülke seçince web siteleri seni o ülkeden görür (Tor üzerinden). " +
+                        "Sayfalar yavaşlar, bazı servisler captcha isteyebilir. Oyun, Discord ve UDP hızlı tünelde kalır.",
+                    color = TextSecondary,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                CountryOption("Otomatik (Önerilen)", 0, selected.isEmpty()) { onPick("") }
+                CountryGroupLabel("Hızlı")
+                fast.forEach { c -> CountryOption(c.displayName(), c.speed, selected == c.code) { onPick(c.code) } }
+                CountryGroupLabel("Diğer (daha yavaş)")
+                other.forEach { c -> CountryOption(c.displayName(), c.speed, selected == c.code) { onPick(c.code) } }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Kapat", color = LynxEmeraldBright) }
+        },
+    )
+}
+
+@Composable
+private fun CountryGroupLabel(text: String) {
+    Text(
+        text = text,
+        color = TextTertiary,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(top = 10.dp, bottom = 2.dp),
+    )
+}
+
+@Composable
+private fun CountryOption(name: String, speed: Int, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            colors = RadioButtonDefaults.colors(selectedColor = LynxEmeraldBright, unselectedColor = TextSecondary),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(text = name, color = TextPrimary, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        if (speed > 0) {
+            Text(
+                text = "●".repeat(speed) + "○".repeat(3 - speed),
+                color = if (speed == 3) LynxEmeraldBright else TextTertiary,
+                fontSize = 11.sp,
+                modifier = Modifier.semantics { contentDescription = "Hız $speed / 3" },
+            )
         }
     }
 }

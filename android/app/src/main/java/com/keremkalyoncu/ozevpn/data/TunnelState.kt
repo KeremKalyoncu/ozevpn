@@ -35,6 +35,10 @@ data class TunnelSnapshot(
     val adBlockEnabled: Boolean = true,
     val exitColo: String = "",
     val exitCountry: String = "",
+    /** Tor exit country actually serving web traffic ("" = none, web uses WARP). */
+    val webExitCountry: String = "",
+    /** Saved exit-country preference ("" = automatic). */
+    val selectedExitCountry: String = "",
     val endpointLabel: String = "",
     val rttMs: Int = 0,
     val uptimeSec: Long = 0,
