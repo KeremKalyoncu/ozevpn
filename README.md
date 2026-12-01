@@ -250,7 +250,7 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 <br/>
 
 ```powershell
-# Gereksinimler: Go 1.22+ (CI: Go 1.26+, Windows amd64) ve BINARY_CHECKSUMS.txt ile eşleşen bin/ ikilileri
+# Gereksinimler: Go 1.26.11+ (Windows amd64) ve BINARY_CHECKSUMS.txt ile eşleşen bin/ ikilileri
 go run ./cmd/ozevpn
 
 # Biçim, statik analiz, yarış algılayıcı ve tüm testler

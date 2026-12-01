@@ -183,7 +183,7 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 2. Open OzeVPN, tap the **Anatolian Lynx** emblem, and grant the one-time Android VPN permission.
 3. Includes EU-POP prioritized Cloudflare WARP WireGuard, dual-stack **IPv4 + IPv6 TUN**, automatic **Wi-Fi ↔ 4.5G/5G handover**, `sing-box` Watchdog, Quick Settings Tile, and 1-tap live reachability probes.
 
-### Option 4 — Build from Source (Windows `amd64`, Go 1.22+ / 1.26+)
+### Option 4 — Build from Source (Windows `amd64`, Go 1.26.11+)
 
 ```powershell
 go run ./cmd/ozevpn

@@ -124,7 +124,7 @@ func TestSecurityHeadersCSPAndOpenWrtExport(t *testing.T) {
 
 func TestPanicRecoveryReturnsJSON500(t *testing.T) {
 	panicker := securityMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		panic("simulated unexpected panic")
+		panic("simulated unexpected panic secret-internal-detail")
 	}))
 	rec := httptest.NewRecorder()
 	panicker.ServeHTTP(rec, localReq(http.MethodGet, "/boom", ""))
@@ -134,6 +134,9 @@ func TestPanicRecoveryReturnsJSON500(t *testing.T) {
 	var body map[string]string
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || body["error"] == "" {
 		t.Fatalf("expected JSON error body on panic recovery, got: %s", rec.Body.String())
+	}
+	if strings.Contains(rec.Body.String(), "secret-internal-detail") || strings.Contains(rec.Body.String(), "simulated unexpected panic") {
+		t.Fatalf("panic detail leaked into HTTP response: %s", rec.Body.String())
 	}
 }
 

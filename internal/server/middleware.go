@@ -147,8 +147,9 @@ func securityMiddlewareWithToken(sessionToken string, next http.Handler) http.Ha
 		defer func() {
 			if rec := recover(); rec != nil {
 				slog.Error("panic_recovered", "method", r.Method, "path", r.URL.Path, "panic", fmt.Sprint(rec))
+				// Panic detail stays in the server-side log only; never echo internal state to the client.
 				writeJSON(w, http.StatusInternalServerError, map[string]string{
-					"error": fmt.Sprintf("Beklenmedik sunucu hatası yakalandı: %v", rec),
+					"error": "Beklenmedik sunucu hatası oluştu; ayrıntılar yerel günlüğe kaydedildi.",
 				})
 			}
 		}()
