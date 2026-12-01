@@ -220,7 +220,15 @@ Türkçe **"Öz"** *(çekirdek, saf, aracısız)* ve el değmemiş doğal geçit
 
 ## 🚀 Kurulum & Hızlı Başlangıç
 
-### Seçenek 1 — Tek Satır PowerShell Kurulumu *(SHA-256 Doğrulamalı, Önerilen)*
+### En Kolay Yol — Kurulum Programı (`OzeVPN-Setup.exe`)
+
+1. [GitHub Releases (son sürüm)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) sayfasından `OzeVPN-Setup.exe` dosyasını indirip çalıştırın.
+2. Kurulum klasörünü seçin (varsayılan `C:\Program Files\OzeVPN`), masaüstü kısayolu ve *Windows açılınca başlat* seçeneklerini işaretleyin.
+3. Kaldırmak için: *Ayarlar → Uygulamalar → OzeVPN → Kaldır*. Kaldırıcı sistem proxy'sini, Kill Switch'i, başlangıç görevini ve yerel verileri de temizler.
+
+> Kurulum programı CI'da derlenir, Sigstore ile imzalanır ve `OzeVPN-Setup.exe.sha256` ile yayımlanır. Kurulu sürüm, sonraki güncellemeleri panelden tek tıkla alır.
+
+### Seçenek 1 — Tek Satır PowerShell Kurulumu *(SHA-256 Doğrulamalı)*
 
 ```powershell
 irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.ps1 | iex

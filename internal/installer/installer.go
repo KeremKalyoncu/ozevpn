@@ -15,6 +15,56 @@ import (
 
 const ElevatedTaskName = "OzeVPN"
 
+// SetupAppID is the Inno Setup AppId of OzeVPN-Setup.exe (packaging/inno/OzeVPN.iss); its
+// uninstall entry is ...\Uninstall\{SetupAppID}_is1.
+const SetupAppID = "{8E42958D-9F68-4C07-A958-CB20C1194C12}"
+
+// SetupInstalled reports whether exe was installed by OzeVPN-Setup.exe: the installer leaves its
+// uninstaller next to the exe. Such installs keep their location, and the installer owns the
+// shortcuts, so the app neither copies itself elsewhere nor rewrites them.
+func SetupInstalled(exe string) bool {
+	if strings.TrimSpace(exe) == "" {
+		return false
+	}
+	_, err := os.Stat(filepath.Join(filepath.Dir(exe), "unins000.exe"))
+	return err == nil
+}
+
+// SyncSetupVersion keeps the version shown under Settings > Apps current after a one-click
+// update replaced the exe of an installer-managed install. Best effort: HKLM needs elevation.
+func SyncSetupVersion(exe, version string) {
+	if runtime.GOOS != "windows" || !SetupInstalled(exe) {
+		return
+	}
+	v := strings.TrimPrefix(strings.TrimSpace(version), "v")
+	if v == "" {
+		return
+	}
+	for _, root := range []string{"HKLM", "HKCU"} {
+		key := root + `\Software\Microsoft\Windows\CurrentVersion\Uninstall\` + SetupAppID + "_is1"
+		q := exec.Command(procutil.System32("reg.exe"), "query", key, "/v", "DisplayVersion")
+		procutil.HideWindow(q)
+		out, err := q.Output()
+		if err != nil || regValue(string(out), "DisplayVersion") == v {
+			continue
+		}
+		add := exec.Command(procutil.System32("reg.exe"), "add", key, "/v", "DisplayVersion", "/t", "REG_SZ", "/d", v, "/f")
+		procutil.HideWindow(add)
+		_ = add.Run()
+	}
+}
+
+// regValue extracts a REG_SZ value from `reg query` output.
+func regValue(out, name string) string {
+	for _, line := range strings.Split(out, "\n") {
+		f := strings.Fields(line)
+		if len(f) >= 3 && strings.EqualFold(f[0], name) && f[1] == "REG_SZ" {
+			return strings.Join(f[2:], " ")
+		}
+	}
+	return ""
+}
+
 type Status struct {
 	ResidentEnabled     bool   `json:"resident_enabled"`
 	ElevatedTaskEnabled bool   `json:"elevated_task_enabled"`
@@ -137,6 +187,12 @@ func EnableElevatedResident() (Status, error) {
 		return GetStatus(), err
 	}
 	dstExe := ElevatedInstallPath()
+	if IsUnderProgramFiles(filepath.Dir(srcExe)) {
+		// Already in an admin-protected location (e.g. installed by OzeVPN-Setup.exe): run it in
+		// place instead of keeping a second copy. Elsewhere the copy rule below stays, because an
+		// elevated logon task must not start a binary that unprivileged processes can replace.
+		dstExe = srcExe
+	}
 	if err := os.MkdirAll(filepath.Dir(dstExe), 0755); err != nil {
 		return GetStatus(), fmt.Errorf("kurulum klasörü (Program Files) oluşturulamadı: %w", err)
 	}
@@ -181,7 +237,9 @@ try {
 	procutil.HideWindow(delReg)
 	_ = delReg.Run()
 
-	createDesktopShortcut(dstExe)
+	if !SetupInstalled(dstExe) {
+		createDesktopShortcut(dstExe)
+	}
 	return GetStatus(), nil
 }
 
@@ -199,6 +257,9 @@ func EnableResident() (Status, error) {
 		return GetStatus(), err
 	}
 	dstExe := DefaultInstallPath()
+	if SetupInstalled(srcExe) {
+		dstExe = srcExe
+	}
 	if err := os.MkdirAll(filepath.Dir(dstExe), 0755); err != nil {
 		return GetStatus(), fmt.Errorf("kurulum klasörü oluşturulamadı: %w", err)
 	}
@@ -219,7 +280,9 @@ func EnableResident() (Status, error) {
 		return GetStatus(), fmt.Errorf("başlangıç kaydı eklenemedi: %w", err)
 	}
 
-	createDesktopShortcut(dstExe)
+	if !SetupInstalled(dstExe) {
+		createDesktopShortcut(dstExe)
+	}
 	return GetStatus(), nil
 }
 
