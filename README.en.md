@@ -164,7 +164,15 @@ See [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md), [docs/THREAT-MODEL.md]
 
 ## 🚀 Quick Start
 
-### Option 1 — One-Line PowerShell Installer *(SHA-256 Verified, Recommended)*
+### Easiest — Installer (`OzeVPN-Setup.exe`)
+
+1. Download `OzeVPN-Setup.exe` from [GitHub Releases (latest)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) and run it.
+2. Pick the install folder (default `C:\Program Files\OzeVPN`) and tick the desktop shortcut and *start with Windows* options.
+3. To remove it: *Settings → Apps → OzeVPN → Uninstall*. The uninstaller also clears the system proxy, kill switch, startup task and local data.
+
+> The installer is built in CI, signed with Sigstore and published with `OzeVPN-Setup.exe.sha256`. An installed copy takes later updates with one click from the panel.
+
+### Option 1 — One-Line PowerShell Installer *(SHA-256 Verified)*
 
 ```powershell
 irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.ps1 | iex

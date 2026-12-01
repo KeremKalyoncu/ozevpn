@@ -138,18 +138,13 @@ func main() {
 	installAdminTask := flag.Bool("install-admin-task", false, "Tek seferlik Yönetici onayı ile UAC'siz başlangıç görevi (\\OzeVPN) kur")
 	uninstallFlag := flag.Bool("uninstall", false, "OzeVPN başlangıç kaydını, kısayolu, proxy/kill-switch kurallarını ve yerel verileri temizle")
 	addrFlag := flag.String("addr", "", "Dinleme adresi (varsayılan: 127.0.0.1:7777)")
+	quitFlag := flag.Bool("quit", false, "Çalışan OzeVPN'i güvenli şekilde kapat ve çık (kurulum programı kullanır)")
+	registerStartup := flag.Bool("register-startup", false, "Windows açılışında başlatma kaydını kur ve çık (kurulum programı kullanır)")
+	unregisterStartup := flag.Bool("unregister-startup", false, "Windows açılışında başlatma kaydını kaldır ve çık (kurulum programı kullanır)")
 	flag.Parse()
 
 	baseDir, cfgPath := resolveAppPaths()
-	if *uninstallFlag {
-		tmpEng := engine.NewManager(baseDir, warp.NewClient())
-		tmpEng.EmergencyReset()
-		tokenPath := filepath.Join(filepath.Dir(cfgPath), ".ozevpn_token")
-		_ = installer.Uninstall(cfgPath, tokenPath)
-		fmt.Println("OzeVPN tamamen temizlendi (başlangıç kaydı, kısayol, proxy, kill-switch ve yerel dosyalar kaldırıldı).")
-		return
-	}
-
+	tokenPath := filepath.Join(filepath.Dir(cfgPath), ".ozevpn_token")
 	store, err := config.NewStore(cfgPath)
 	if err != nil {
 		log.Fatalf("Config yüklenemedi: %v", err)
@@ -160,8 +155,40 @@ func main() {
 		listenAddr = *addrFlag
 	}
 
+	// One-shot commands for OzeVPN-Setup.exe and its uninstaller.
+	switch {
+	case *quitFlag:
+		if err := quitRunningInstance(listenAddr, tokenPath, 25*time.Second); err != nil {
+			log.Printf("Çalışan OzeVPN kapatılamadı: %v", err)
+			os.Exit(1)
+		}
+		return
+	case *uninstallFlag:
+		// Let a running instance release the system proxy, kill switch and Tor itself first.
+		if err := quitRunningInstance(listenAddr, tokenPath, 25*time.Second); err != nil {
+			log.Printf("Çalışan OzeVPN kapatılamadı: %v", err)
+		}
+		tmpEng := engine.NewManager(baseDir, warp.NewClient())
+		tmpEng.EmergencyReset()
+		_ = installer.Uninstall(cfgPath, tokenPath)
+		fmt.Println("OzeVPN tamamen temizlendi (başlangıç kaydı, kısayol, proxy, kill-switch ve yerel dosyalar kaldırıldı).")
+		return
+	case *registerStartup:
+		if _, err := installer.EnableResident(); err != nil {
+			log.Printf("Başlangıç kaydı kurulamadı: %v", err)
+			os.Exit(1)
+		}
+		_ = store.Update(func(c *config.Config) {
+			c.SetupCompleted = true
+			c.InstallStyle = config.InstallResident
+		})
+		return
+	case *unregisterStartup:
+		_, _ = installer.DisableResident()
+		return
+	}
+
 	baseURL := "http://" + listenAddr // NOSONAR: loopback-only local control panel
-	tokenPath := filepath.Join(filepath.Dir(cfgPath), ".ozevpn_token")
 	if handleSingleInstance(listenAddr, baseURL, tokenPath, *takeover, *noBrowser, *silent) {
 		return
 	}
@@ -171,6 +198,7 @@ func main() {
 		// Leftovers of a finished (or rolled back) one-click update; in-use files are skipped.
 		if exe, err := os.Executable(); err == nil {
 			updater.CleanupLeftovers(exe)
+			go installer.SyncSetupVersion(exe, server.AppVersion)
 		}
 	}
 	authURL := baseURL + "/auth?t=" + sessionToken
@@ -364,6 +392,49 @@ func waitForInstance(cmd *exec.Cmd, baseURL, token, wantVersion string, needConn
 		}
 	}
 	return err
+}
+
+// quitRunningInstance asks the instance on listenAddr to shut down through its own exit path,
+// which releases the system proxy, kill switch and Tor, and waits until the port is free.
+// It succeeds right away when nothing is listening.
+func quitRunningInstance(listenAddr, tokenPath string, timeout time.Duration) error {
+	if !portOpen(listenAddr) {
+		return nil
+	}
+	raw, err := os.ReadFile(tokenPath)
+	if err != nil {
+		return fmt.Errorf("oturum anahtarı okunamadı: %w", err)
+	}
+	req, err := http.NewRequest(http.MethodPost, "http://"+listenAddr+"/api/shutdown", nil) // NOSONAR: loopback-only
+	if err != nil {
+		return err
+	}
+	req.Header.Set("X-OzeVPN-Token", strings.TrimSpace(string(raw)))
+	resp, err := (&http.Client{Timeout: 5 * time.Second}).Do(req)
+	if err != nil {
+		return err
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("kapatma isteği reddedildi: HTTP %d", resp.StatusCode)
+	}
+	deadline := time.Now().Add(timeout)
+	for time.Now().Before(deadline) {
+		if !portOpen(listenAddr) {
+			return nil
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+	return fmt.Errorf("%s içinde kapanmadı", timeout)
+}
+
+func portOpen(addr string) bool {
+	conn, err := net.DialTimeout("tcp", addr, 400*time.Millisecond)
+	if err != nil {
+		return false
+	}
+	_ = conn.Close()
+	return true
 }
 
 // openBrowser launches OzeVPN as a dedicated native-feeling desktop app window
