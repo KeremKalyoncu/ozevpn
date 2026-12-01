@@ -18,6 +18,7 @@ import (
 	"syscall"
 	"time"
 
+	"ozevpn/internal/appwin"
 	"ozevpn/internal/config"
 	"ozevpn/internal/embedded"
 	"ozevpn/internal/engine"
@@ -34,7 +35,15 @@ import (
 var (
 	buildCommit = "dev"
 	buildDate   = "unknown"
+
+	// panelWindows gives panel windows OzeVPN's own taskbar identity (nil until main starts it).
+	panelWindows *appwin.Brander
 )
+
+// uiProfileDir is the dedicated browser profile the panel window runs on.
+func uiProfileDir() string {
+	return filepath.Join(os.Getenv("LOCALAPPDATA"), "OzeVPN", "ui-profile")
+}
 
 func resolveAppPaths() (baseDir, cfgPath string) {
 	exeDir, err := os.Executable()
@@ -272,6 +281,8 @@ func main() {
 	if !*noTray {
 		trayHandle = startSystemTray(store, eng, authURL, gracefulExit)
 	}
+	// Runs in the long-lived instance, so it also brands windows that a second launch opened.
+	panelWindows = appwin.Start(uiProfileDir())
 
 	// Daily GitHub latest-release check (opt-out: disable_update_check). On a new version the
 	// tray shows a notification once; clicking it opens the panel, which shows the details.
@@ -359,8 +370,7 @@ func waitForInstance(cmd *exec.Cmd, baseURL, token, wantVersion string, needConn
 // (no address bar, no tabs) via Edge or Chrome --app mode, falling back to default browser.
 func openBrowser(targetURL string) {
 	if runtime.GOOS == "windows" {
-		localApp := os.Getenv("LOCALAPPDATA")
-		profileDir := filepath.Join(localApp, "OzeVPN", "ui-profile")
+		profileDir := uiProfileDir()
 		candidates := []string{
 			`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`,
 			`C:\Program Files\Microsoft\Edge\Application\msedge.exe`,
@@ -379,6 +389,7 @@ func openBrowser(targetURL string) {
 					"--no-default-browser-check",
 				)
 				if err := cmd.Start(); err == nil {
+					panelWindows.Kick()
 					return
 				}
 			}
