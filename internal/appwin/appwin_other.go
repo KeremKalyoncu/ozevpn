@@ -18,3 +18,6 @@ func (*Brander) Kick() {}
 
 // Stop does nothing outside Windows.
 func (*Brander) Stop() {}
+
+// ClosePanel does nothing outside Windows.
+func ClosePanel(string) int { return 0 }

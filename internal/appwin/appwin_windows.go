@@ -421,3 +421,37 @@ func iconFromICO(ico []byte, size int32) uintptr {
 		0x00030000, uintptr(size), uintptr(size), 0)
 	return h
 }
+
+// ClosePanel ends the browser processes that run the panel window, i.e. those whose command
+// line names the OzeVPN profile directory. Used on quit and uninstall so no dead panel stays
+// open and the profile folder is not locked. Returns how many processes were ended.
+func ClosePanel(profileDir string) int {
+	snap, err := syscall.CreateToolhelp32Snapshot(syscall.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		return 0
+	}
+	defer syscall.CloseHandle(snap)
+	profile := strings.ToLower(strings.TrimRight(profileDir, `\/`))
+	var pe syscall.ProcessEntry32
+	pe.Size = uint32(unsafe.Sizeof(pe))
+	closed := 0
+	for err = syscall.Process32First(snap, &pe); err == nil; err = syscall.Process32Next(snap, &pe) {
+		name := strings.ToLower(syscall.UTF16ToString(pe.ExeFile[:]))
+		if name != "msedge.exe" && name != "chrome.exe" {
+			continue
+		}
+		cmdline, cErr := processCommandLine(pe.ProcessID)
+		if cErr != nil || !cmdlineUsesProfile(cmdline, profile) {
+			continue
+		}
+		h, oErr := syscall.OpenProcess(syscall.PROCESS_TERMINATE, false, pe.ProcessID)
+		if oErr != nil {
+			continue
+		}
+		if syscall.TerminateProcess(h, 0) == nil {
+			closed++
+		}
+		_ = syscall.CloseHandle(h)
+	}
+	return closed
+}

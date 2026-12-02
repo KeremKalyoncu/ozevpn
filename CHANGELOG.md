@@ -4,7 +4,10 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+## [6.2.5] - 2026-12-02
+
 ### Fixed
+- **Kaldırınca panel profilinin kalması:** Panel penceresi açıkken kaldırılırsa pencerenin tarayıcı profili (`%LOCALAPPDATA%\OzeVPN\ui-profile`, geçmiş ve çerezlerle) kilitli kalıp silinmiyordu, pencere de ölü halde açık kalıyordu. Kaldırıcı artık yalnız OzeVPN profilini kullanan panel penceresini kapatıp klasörü siler.
 - **Tek tık güncellemeden sonra *Uygulamalar*'da eski sürüm numarası ve `OzeVPN.exe.old` kalması:** Yeni sürüm devralarak başladığında bu iki adım atlanıyordu (bir sonraki açılışa kalıyordu). Sürüm numarası artık hemen yenilenir, `.old` geri alma penceresi kapandıktan sonra silinir.
 - **Panelde hep "v6.2" yazması:** Başlık, üstteki sürüm rozeti ve kurulum ekranı sabit "v6.2" gösteriyordu. Artık çalışan sürümü (ör. v6.2.4) gösterir.
 - **Kurulu exe'nin `go.mod` bulunan bir klasörden çalıştırılınca geliştirici moduna geçmesi:** Bu durumda `-quit` gibi komutlar yanlış oturum anahtarını okuyup HTTP 401 alıyordu. Geliştirici yolu artık yalnız geliştirici derlemesinde kullanılır.
