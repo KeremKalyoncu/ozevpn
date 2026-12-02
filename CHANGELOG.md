@@ -4,6 +4,9 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+### Fixed
+- **Tek tık güncellemeden sonra *Uygulamalar*'da eski sürüm numarası ve `OzeVPN.exe.old` kalması:** Yeni sürüm devralarak başladığında bu iki adım atlanıyordu (bir sonraki açılışa kalıyordu). Sürüm numarası artık hemen yenilenir, `.old` geri alma penceresi kapandıktan sonra silinir.
+
 ## [6.2.4] - 2026-12-02
 
 ### Added
