@@ -178,6 +178,10 @@ func main() {
 		engine.RemoveRuntimeFirewallRules()
 		tmpEng := engine.NewManager(baseDir, warp.NewClient())
 		tmpEng.EmergencyReset()
+		// An open panel window keeps its browser profile under %LOCALAPPDATA%\OzeVPN locked.
+		if appwin.ClosePanel(uiProfileDir()) > 0 {
+			time.Sleep(time.Second)
+		}
 		_ = installer.Uninstall(cfgPath, tokenPath)
 		fmt.Println("OzeVPN tamamen temizlendi (başlangıç kaydı, kısayol, proxy, kill-switch ve yerel dosyalar kaldırıldı).")
 		return
