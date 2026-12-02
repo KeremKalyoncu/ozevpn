@@ -55,7 +55,9 @@ func resolveAppPaths() (baseDir, cfgPath string) {
 		exeDir = filepath.Dir(exeDir)
 	}
 	baseDir = exeDir
-	if _, err := os.Stat("go.mod"); err == nil {
+	// Only a dev build (go run / go build without ldflags) uses the source tree; a release exe
+	// started from a folder that happens to hold go.mod must still use the per-user files.
+	if _, err := os.Stat("go.mod"); err == nil && buildCommit == "dev" {
 		baseDir, _ = os.Getwd()
 		return baseDir, "ozevpn.json"
 	}
@@ -337,7 +339,7 @@ func main() {
 	})
 
 	if !*silent {
-		fmt.Printf("\n  OzeVPN v6.2 (Anadolu Vaşağı · sing-box + WARP WG + DoH) çalışıyor -> %s\n", baseURL)
+		fmt.Printf("\n  OzeVPN %s (Anadolu Vaşağı · sing-box + WARP WG + DoH) çalışıyor -> %s\n", server.AppVersion, baseURL)
 		fmt.Println("  Kapatmak için CTRL+C tuşlarına bas.")
 		fmt.Println()
 	}
