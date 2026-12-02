@@ -32,6 +32,14 @@ func EnsureRuntime(fallbackDir string) (string, error) {
 	tag := hex.EncodeToString(sum[:6])
 
 	targetRoot, underProgramFiles := selectRuntimeRoot(tag)
+	// Older versions' folders are dead weight; drop them in the background (in-use ones stay).
+	go func() {
+		pruneOldRuntimes(filepath.Dir(targetRoot), tag)
+		if underProgramFiles {
+			// Portable runs before the installer extracted to %LOCALAPPDATA%; nothing uses it now.
+			pruneOldRuntimes(filepath.Join(localAppData(), "OzeVPN", "runtime"), "")
+		}
+	}()
 	if verifyExtractedZip(runtimeZip, targetRoot) {
 		return targetRoot, nil
 	}
@@ -63,10 +71,13 @@ func selectRuntimeRoot(tag string) (string, bool) {
 			}
 		}
 	}
-	localApp := os.Getenv("LOCALAPPDATA")
-	if localApp == "" {
-		home, _ := os.UserHomeDir()
-		localApp = filepath.Join(home, "AppData", "Local")
+	return filepath.Join(localAppData(), "OzeVPN", "runtime", tag), false
+}
+
+func localAppData() string {
+	if localApp := os.Getenv("LOCALAPPDATA"); localApp != "" {
+		return localApp
 	}
-	return filepath.Join(localApp, "OzeVPN", "runtime", tag), false
+	home, _ := os.UserHomeDir()
+	return filepath.Join(home, "AppData", "Local")
 }

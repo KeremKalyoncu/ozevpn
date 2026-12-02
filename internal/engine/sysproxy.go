@@ -194,6 +194,21 @@ func KillOzeVPNRuntimeChildren(runtimeRoot string) {
 	_ = runPS(ps)
 }
 
+// runtimeChildPattern matches only the binaries OzeVPN extracts from its embedded runtime
+// (<root>\runtime\<12 hex>\bin\...), wherever the app is installed.
+const runtimeChildPattern = `\\runtime\\[0-9a-f]{12}\\bin\\(sing-box\.exe|tor\\tor\\tor\.exe|tor\\tor\\pluggable_transports\\lyrebird\.exe)$`
+
+// KillRuntimeOrphans terminates sing-box/Tor processes started from any OzeVPN runtime
+// directory. Only for the installer paths (-quit, -uninstall), after the running instance has
+// exited: a crashed or force-killed instance leaves them behind, and they lock {app}\runtime.
+func KillRuntimeOrphans() {
+	if runtime.GOOS != "windows" {
+		return
+	}
+	ps := fmt.Sprintf(`Get-CimInstance Win32_Process -Filter "Name='sing-box.exe' OR Name='tor.exe' OR Name='lyrebird.exe'" | Where-Object { $_.ExecutablePath -match '%s' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`, runtimeChildPattern)
+	_ = runPS(ps)
+}
+
 func runPS(script string) error {
 	cmd := exec.Command(procutil.PowerShell(), "-NoProfile", "-NonInteractive", "-Command", script)
 	procutil.HideWindow(cmd)

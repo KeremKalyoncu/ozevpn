@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"log/slog"
 	"net"
@@ -162,12 +164,16 @@ func main() {
 			log.Printf("Çalışan OzeVPN kapatılamadı: %v", err)
 			os.Exit(1)
 		}
+		// sing-box/Tor left by a crashed instance would lock {app}\runtime during the upgrade.
+		engine.KillRuntimeOrphans()
 		return
 	case *uninstallFlag:
 		// Let a running instance release the system proxy, kill switch and Tor itself first.
 		if err := quitRunningInstance(listenAddr, tokenPath, 25*time.Second); err != nil {
 			log.Printf("Çalışan OzeVPN kapatılamadı: %v", err)
 		}
+		engine.KillRuntimeOrphans()
+		engine.RemoveRuntimeFirewallRules()
 		tmpEng := engine.NewManager(baseDir, warp.NewClient())
 		tmpEng.EmergencyReset()
 		_ = installer.Uninstall(cfgPath, tokenPath)
@@ -330,10 +336,7 @@ func main() {
 	}
 
 	if *autoConnect {
-		go func() {
-			time.Sleep(800 * time.Millisecond)
-			_, _ = eng.Start(store.Get())
-		}()
+		go autoConnectWithRetry(eng, store)
 	}
 
 	if !*noBrowser && !*silent {
@@ -414,18 +417,51 @@ func quitRunningInstance(listenAddr, tokenPath string, timeout time.Duration) er
 	if err != nil {
 		return err
 	}
+	var body struct {
+		PID int `json:"pid"`
+	}
+	_ = json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&body)
 	_ = resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("kapatma isteği reddedildi: HTTP %d", resp.StatusCode)
 	}
 	deadline := time.Now().Add(timeout)
-	for time.Now().Before(deadline) {
-		if !portOpen(listenAddr) {
-			return nil
+	for portOpen(listenAddr) {
+		if time.Now().After(deadline) {
+			return fmt.Errorf("%s içinde kapanmadı", timeout)
 		}
 		time.Sleep(250 * time.Millisecond)
 	}
-	return fmt.Errorf("%s içinde kapanmadı", timeout)
+	// The listener closes first; Tor, sing-box, the system proxy and the kill switch are released
+	// after that. Wait for the process itself (versions before 6.2.4 send no pid: short grace).
+	if body.PID > 0 && body.PID != os.Getpid() {
+		if !waitProcessExit(body.PID, time.Until(deadline)) {
+			return fmt.Errorf("%s içinde kapanmadı (pid %d)", timeout, body.PID)
+		}
+	} else {
+		time.Sleep(3 * time.Second)
+	}
+	return nil
+}
+
+// waitProcessExit reports whether the process ended within timeout (true when it is already gone
+// or cannot be opened).
+func waitProcessExit(pid int, timeout time.Duration) bool {
+	p, err := os.FindProcess(pid)
+	if err != nil {
+		return true
+	}
+	done := make(chan struct{})
+	go func() {
+		_, _ = p.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+		return true
+	case <-time.After(timeout):
+		return false
+	}
 }
 
 func portOpen(addr string) bool {
@@ -473,4 +509,30 @@ func openBrowser(targetURL string) {
 		return
 	}
 	_ = exec.Command("/usr/bin/xdg-open", targetURL).Start()
+}
+
+// autoConnectRetryWaits are the pauses before each extra autoconnect attempt. At Windows logon
+// the network (or WARP/Tor) is often not ready for the first try.
+var autoConnectRetryWaits = []time.Duration{15 * time.Second, 30 * time.Second, time.Minute, 2 * time.Minute}
+
+// autoConnectWithRetry connects at startup and retries a failed attempt a few times. It gives up
+// as soon as anything else starts or stops the engine (e.g. the user pressed the power button).
+func autoConnectWithRetry(eng *engine.Manager, store *config.Store) {
+	time.Sleep(800 * time.Millisecond)
+	for attempt := 0; ; attempt++ {
+		_, err := eng.Start(store.Get())
+		if err == nil {
+			return
+		}
+		seq := eng.OpSeq()
+		if attempt >= len(autoConnectRetryWaits) {
+			slog.Warn("autoconnect_gave_up", "attempts", attempt+1, "error", err.Error())
+			return
+		}
+		slog.Warn("autoconnect_failed", "attempt", attempt+1, "retry_in", autoConnectRetryWaits[attempt].String(), "error", err.Error())
+		time.Sleep(autoConnectRetryWaits[attempt])
+		if eng.OpSeq() != seq || eng.Status().Running {
+			return
+		}
+	}
 }

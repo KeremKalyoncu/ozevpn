@@ -152,7 +152,7 @@ func GetStatus() Status {
 	if hasElevatedScheduledTask() {
 		st.ElevatedTaskEnabled = true
 		st.ResidentEnabled = true
-		st.StartupCommand = fmt.Sprintf(`Task Scheduler (\%s · Yönetici / Oyun TUN)`, ElevatedTaskName)
+		st.StartupCommand = fmt.Sprintf(`Görev Zamanlayıcı (\%s · yönetici, tüm sistem modu)`, ElevatedTaskName)
 		return st
 	}
 	cmd := exec.Command(procutil.System32("reg.exe"), "query", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "OzeVPN")
@@ -237,7 +237,9 @@ try {
 	procutil.HideWindow(delReg)
 	_ = delReg.Run()
 
-	if !SetupInstalled(dstExe) {
+	// An installer-managed install owns its shortcuts, also when it lives outside Program Files and
+	// the logon task therefore runs the protected copy made above.
+	if !SetupInstalled(dstExe) && !SetupInstalled(srcExe) {
 		createDesktopShortcut(dstExe)
 	}
 	return GetStatus(), nil
@@ -317,11 +319,9 @@ foreach ($lnk in @((Join-Path $desktop 'OzeVPN.lnk'), (Join-Path $programs 'OzeV
 }
 `
 		_, _ = runPS(ps)
-		appDir := filepath.Dir(DefaultInstallPath())
-		_ = os.RemoveAll(filepath.Join(appDir, "runtime"))
-		_ = os.RemoveAll(filepath.Join(appDir, "ui-profile"))
-		_ = os.Remove(filepath.Join(appDir, ".ozevpn_token"))
-		_ = os.Remove(filepath.Join(appDir, "ozevpn.json"))
+		// %LOCALAPPDATA%\OzeVPN only holds OzeVPN's own data: settings, session token, WARP keys
+		// (warp_wg.json), runtime, panel profile. Remove all of it; files in use stay behind.
+		_ = os.RemoveAll(filepath.Dir(DefaultInstallPath()))
 		// Best-effort cleanup of Program Files binary when uninstalling as Admin
 		_ = os.Remove(ElevatedInstallPath())
 		_ = os.Remove(filepath.Dir(ElevatedInstallPath()))

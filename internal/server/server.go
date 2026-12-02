@@ -335,7 +335,7 @@ func (s *apiServer) handleInstallSetup(w http.ResponseWriter, r *http.Request) {
 			"relaunching_admin": true,
 			"config":            s.store.Get().Redacted(),
 			"install":           installer.GetStatus(),
-			"logs":              []string{"Tek seferlik Yönetici (Oyun TUN) başlangıç görevi kuruluyor, servis devrediliyor..."},
+			"logs":              []string{"Açılışta otomatik başlatma kuruluyor (tek seferlik yönetici onayı), servis devrediliyor..."},
 		})
 		s.scheduleExit(w)
 		return
@@ -351,7 +351,7 @@ func (s *apiServer) handleInstallSetup(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if inst.ElevatedTaskEnabled {
-			logs = append(logs, "Otomatik Yönetici (Oyun TUN) görevi kuruldu: bundan sonra UAC sormadan tam yetkiyle açılır.")
+			logs = append(logs, "Açılışta otomatik başlatma kuruldu: bundan sonra onay sormadan tüm sistem modunda açılır.")
 		} else {
 			logs = append(logs, "Yerleşik Mod kuruldu: Windows her açıldığında otomatik ve sessiz başlayacak.")
 		}
@@ -529,9 +529,9 @@ func (s *apiServer) handleRelaunchAdmin(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
-	msg := "Yönetici (Oyun TUN) süreci başlatıldı, port devrediliyor..."
+	msg := "Tüm sistem modu (yönetici) başlatıldı, port devrediliyor..."
 	if req.InstallTask {
-		msg = "Yönetici izni alındı — UAC'siz başlangıç görevi kuruluyor, port devrediliyor..."
+		msg = "Yönetici izni alındı — açılışta otomatik başlatma kuruluyor, port devrediliyor..."
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "message": msg})
 	s.scheduleExit(w)
@@ -631,7 +631,9 @@ func (s *apiServer) handleShutdown(w http.ResponseWriter, r *http.Request) {
 	if !requireMethod(w, r, http.MethodPost) {
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "message": "OzeVPN güvenli şekilde kapatılıyor..."})
+	// pid lets `OzeVPN.exe -quit` (installer) wait for the process itself to end, not only for the
+	// port: the listener closes first and Tor/sing-box/proxy cleanup continues after that.
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "pid": os.Getpid(), "message": "OzeVPN güvenli şekilde kapatılıyor..."})
 	s.scheduleExit(w)
 }
 

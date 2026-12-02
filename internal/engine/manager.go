@@ -3,6 +3,7 @@ package engine
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"os"
 	"os/exec"
@@ -10,6 +11,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"ozevpn/internal/config"
@@ -82,6 +84,7 @@ type EngineState struct {
 }
 
 type Manager struct {
+	opSeq            atomic.Uint64 // bumped by every Start/Stop call (see OpSeq)
 	mu               sync.Mutex
 	snapMu           sync.RWMutex
 	lastSnap         EngineState
@@ -120,6 +123,7 @@ type Manager struct {
 	torPort          int
 	warpPort         int
 	stopWatch        chan struct{}
+	routeCfg         config.Config // config the running sing-box was built from (Start/ReloadRouting)
 }
 
 func NewManager(baseDir string, wc *warp.Client) *Manager {
@@ -147,12 +151,41 @@ func (m *Manager) CleanupStaleOnBoot() {
 	if localApp := strings.TrimSpace(os.Getenv("LOCALAPPDATA")); localApp != "" {
 		KillOzeVPNRuntimeChildren(filepath.Join(localApp, "OzeVPN", "runtime"))
 	}
+	// Program Files installs extract next to the exe ({app}\runtime\<hash>); older hashes left
+	// running by a crash would otherwise survive an update.
+	if exe, err := os.Executable(); err == nil {
+		KillOzeVPNRuntimeChildren(filepath.Join(filepath.Dir(exe), "runtime") + string(os.PathSeparator))
+	}
 	if sb := m.findBin("sing-box.exe"); sb != "" {
 		KillProcessByExactPath(sb)
 	}
 	if tor := m.findBin(filepath.Join("tor", "tor", "tor.exe")); tor != "" {
 		KillProcessByExactPath(tor)
 	}
+	if m.isAdmin {
+		// Rules for runtime folders of older versions; wait for embedded's prune to delete them.
+		go func() {
+			time.Sleep(time.Minute)
+			RemoveStaleRuntimeFirewallRules()
+		}()
+	}
+}
+
+// helperBinPaths lists the extracted Tor helpers that must reach the network directly.
+func (m *Manager) helperBinPaths() []string {
+	var paths []string
+	for _, rel := range []string{
+		filepath.Join("tor", "tor", "tor.exe"),
+		filepath.Join("tor", "tor", "pluggable_transports", "lyrebird.exe"),
+	} {
+		if p := m.findBin(rel); p != "" {
+			if abs, err := filepath.Abs(p); err == nil {
+				p = abs
+			}
+			paths = append(paths, p)
+		}
+	}
+	return paths
 }
 
 func (m *Manager) findBin(rel string) string {
@@ -245,6 +278,7 @@ type exitPrepResult struct {
 }
 
 func (m *Manager) Start(cfg config.Config) ([]string, error) {
+	m.opSeq.Add(1)
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
@@ -284,6 +318,10 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 	}
 
 	admin := IsAdmin()
+	if admin {
+		// Before anything runs sing-box: the WARP endpoint probe below starts it too.
+		ensureSingBoxAllowRule(sbBin)
+	}
 	if err := m.enableKillSwitchIfNeeded(cfg, admin, sbBin, torBin, addLog); err != nil {
 		return logs, m.failStartLocked(err.Error())
 	}
@@ -292,15 +330,16 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 	telemetryAddr := pickLoopbackTelemetryAddr()
 	telemetrySecret := generateTelemetrySecret()
 	cfgBytes, err := BuildSingBoxConfig(cfg, BuildOptions{
-		WarpAvailable:   prep.warpAvailable,
-		WarpWG:          prep.nativeWG,
-		TorAvailable:    prep.torAvailable,
-		IsAdmin:         admin,
-		MixedPort:       m.mixedPort,
-		WarpPort:        m.warpPort,
-		TorPort:         m.torPort,
-		TelemetryAddr:   telemetryAddr,
-		TelemetrySecret: telemetrySecret,
+		WarpAvailable:      prep.warpAvailable,
+		WarpWG:             prep.nativeWG,
+		TorAvailable:       prep.torAvailable,
+		IsAdmin:            admin,
+		MixedPort:          m.mixedPort,
+		WarpPort:           m.warpPort,
+		TorPort:            m.torPort,
+		TelemetryAddr:      telemetryAddr,
+		TelemetrySecret:    telemetrySecret,
+		DirectProcessPaths: m.helperBinPaths(),
 	})
 	if err != nil {
 		return logs, m.failStartLocked(err.Error())
@@ -359,10 +398,22 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 	m.lastNetSig = currentNetSignature()
 	m.startedAt = time.Now()
 	m.stopWatch = make(chan struct{})
+	m.routeCfg = cfg
 	go m.watchdogLoop(m.stopWatch, sbBin, sbCfgPath)
+	if wantsTor(cfg) && !prep.torAvailable && torBin != "" {
+		addLog("Avrupa Çıkış Motoru (Tor) bağlantıdan sonra arka planda yeniden denenecek.")
+		go m.lateTorLoop(m.stopWatch)
+	}
 
 	addLog("OzeVPN v6 (sing-box + DoH + 4K Hız Bypass + Hız Kalkanı) aktif!")
 	return logs, nil
+}
+
+// wantsTor reports whether the profile uses Tor. An explicit exit country always needs Tor,
+// whatever the profile (except a custom server).
+func wantsTor(cfg config.Config) bool {
+	useCustom := strings.TrimSpace(cfg.CustomServer) != "" && cfg.EngineProfile == "custom"
+	return !useCustom && (cfg.EngineProfile == "tor_eu" || cfg.EngineProfile == "hybrid_eu" || cfg.TorExitCountry != "")
 }
 
 func (m *Manager) failStartLocked(msg string) error {
@@ -374,7 +425,7 @@ func (m *Manager) failStartLocked(msg string) error {
 
 func describeCaptureLayer(admin, hasNativeWG bool, mixedPort int) string {
 	if !admin {
-		return fmt.Sprintf("Tarayıcı/Proxy Korumalı (127.0.0.1:%d — UDP için Oyun TUN)", mixedPort)
+		return fmt.Sprintf("Tarayıcı/Proxy Korumalı (127.0.0.1:%d — oyunlar ve UDP için tüm sistem modu gerekir)", mixedPort)
 	}
 	if hasNativeWG {
 		return fmt.Sprintf("Tam Sistem TUN (IPv4+IPv6+UDP WireGuard) + Proxy (127.0.0.1:%d)", mixedPort)
@@ -387,7 +438,7 @@ func (m *Manager) enableKillSwitchIfNeeded(cfg config.Config, admin bool, sbBin,
 		return nil
 	}
 	if !admin {
-		addLog("Bilgi: Kill Switch (WFP kilidi) yalnız Yönetici (Oyun TUN) modunda aktiftir.")
+		addLog("Bilgi: Kill Switch yalnız tüm sistem (yönetici) modunda çalışır.")
 		return nil
 	}
 	allowedBins := []string{sbBin}
@@ -427,8 +478,7 @@ func (m *Manager) prepareExitsLocked(cfg config.Config, sbBin, torBin string, ad
 	useTorOnly := cfg.EngineProfile == "tor_eu"
 	useWarpOnly := cfg.EngineProfile == "warp_fast"
 	needWarp := (cfg.EngineProfile == "hybrid_eu" || useWarpOnly) && !useCustom && !useTorOnly
-	// An explicit exit country always needs Tor, whatever the profile (except a custom server).
-	needTor := !useCustom && (useTorOnly || cfg.EngineProfile == "hybrid_eu" || cfg.TorExitCountry != "")
+	needTor := wantsTor(cfg)
 
 	var wg sync.WaitGroup
 	warpDoneCh := make(chan bool, 1)
@@ -501,7 +551,7 @@ func (m *Manager) prepareWarpExit(cfg config.Config, sbBin string, addLog func(s
 }
 
 func (m *Manager) tryNativeWarpWG(sbBin string, addLog func(string)) *warp.NativeWGProfile {
-	addLog("Yerleşik Cloudflare WARP WireGuard (Tam TCP + UDP Oyun Tüneli) hazırlanıyor...")
+	addLog("Yerleşik Cloudflare WARP WireGuard (TCP + UDP, oyunlar dahil) hazırlanıyor...")
 	profPath := warp.DefaultWGProfilePath(m.baseDir)
 	_, hadCached := os.Stat(profPath)
 	prof, wgErr := warp.EnsureNativeWGProfile(profPath)
@@ -582,6 +632,9 @@ func (m *Manager) launchSingBoxLocked(sbBin string, cfgBytes []byte) (string, er
 	if err != nil {
 		return "", fmt.Errorf("sing-box log dosyası açılamadı: %w", err)
 	}
+	if m.isAdmin {
+		ensureSingBoxAllowRule(sbBin)
+	}
 	cmd := exec.Command(sbBin, "run", "-c", sbCfgPath)
 	procutil.HideWindow(cmd)
 	cmd.Stdout = sbLogFile
@@ -592,6 +645,9 @@ func (m *Manager) launchSingBoxLocked(sbBin string, cfgBytes []byte) (string, er
 	}
 	m.sbCmd = cmd
 	m.sbLogFile = sbLogFile
+	if m.isAdmin {
+		unblockSingBoxInbound(sbBin)
+	}
 
 	doneCh := make(chan error, 1)
 	go func(c *exec.Cmd, f *cappedFileWriter) {
@@ -721,6 +777,64 @@ func (m *Manager) watchdogLoop(stopCh chan struct{}, sbBin, sbCfgPath string) {
 }
 
 func (m *Manager) startTorLocked(torBin string, useBridge bool, warpReadyCh <-chan bool) error {
+	cmd, logPath, exitedCh, err := m.spawnTorLocked(torBin, useBridge)
+	if err != nil {
+		return err
+	}
+
+	killStalledTor := func() {
+		if m.torCmd == cmd && cmd.Process != nil {
+			_ = cmd.Process.Kill()
+			m.torCmd = nil
+		}
+	}
+
+	deadline := time.Now().Add(25 * time.Second)
+	ticker := time.NewTicker(250 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case exitErr := <-exitedCh:
+			m.torCmd = nil
+			return fmt.Errorf("tor erken kapandı (%v)", exitErr)
+		case warpOK := <-warpReadyCh:
+			warpReadyCh = nil
+			// When fast WARP WireGuard is already ready in hybrid_eu mode, cap remaining Tor wait to 4s
+			// so Connect finishes in ~2-5s instead of hanging 25s when direct Tor is ISP-throttled.
+			// lateTorLoop keeps trying in the background afterwards.
+			if warpOK {
+				shortDeadline := time.Now().Add(4 * time.Second)
+				if shortDeadline.Before(deadline) {
+					deadline = shortDeadline
+				}
+			} else {
+				// WARP failed, so Tor is the only exit: a cold start on a slow network (fresh
+				// boot, empty descriptor cache) gets longer than the usual 25s before giving up.
+				deadline = deadline.Add(torSoleExitExtra)
+			}
+		case <-ticker.C:
+			if torBootstrapped(logPath) {
+				return nil
+			}
+			if time.Now().After(deadline) {
+				killStalledTor()
+				return errors.New("tor zaman aşımına uğradı (hızlı WARP WireGuard ile devam ediliyor; Tor arka planda yeniden denenecek)")
+			}
+		}
+	}
+}
+
+// torSoleExitExtra extends Tor's Connect-time bootstrap budget when WARP is unavailable.
+const torSoleExitExtra = 35 * time.Second
+
+func torBootstrapped(logPath string) bool {
+	data, err := os.ReadFile(logPath)
+	return err == nil && strings.Contains(string(data), "Bootstrapped 100%")
+}
+
+// spawnTorLocked writes torrc and starts Tor without waiting for it. exitedCh receives the
+// exit status once the process ends. The log is truncated, so bootstrap state is per process.
+func (m *Manager) spawnTorLocked(torBin string, useBridge bool) (*exec.Cmd, string, <-chan error, error) {
 	torDir := filepath.Dir(torBin)
 	torRoot := filepath.Dir(torDir)
 	dataDir := filepath.Join(m.baseDir, "bin", "tor_data")
@@ -754,12 +868,12 @@ func (m *Manager) startTorLocked(torBin string, useBridge bool, warpReadyCh <-ch
 	}
 
 	if err := secfs.WritePrivateFile(torrcPath, []byte(sb.String())); err != nil {
-		return err
+		return nil, "", nil, err
 	}
 
 	logFile, err := newCappedFileWriter(logPath, defaultMaxLogBytes)
 	if err != nil {
-		return err
+		return nil, "", nil, err
 	}
 	cmd := exec.Command(torBin, "-f", torrcPath)
 	procutil.HideWindow(cmd)
@@ -767,7 +881,7 @@ func (m *Manager) startTorLocked(torBin string, useBridge bool, warpReadyCh <-ch
 	cmd.Stderr = logFile
 	if err := cmd.Start(); err != nil {
 		_ = logFile.Close()
-		return err
+		return nil, "", nil, err
 	}
 	m.torCmd = cmd
 	m.torLogFile = logFile
@@ -777,39 +891,84 @@ func (m *Manager) startTorLocked(torBin string, useBridge bool, warpReadyCh <-ch
 		_ = f.Close()
 		exitedCh <- err
 	}(cmd, logFile)
+	return cmd, logPath, exitedCh, nil
+}
 
-	killStalledTor := func() {
-		if m.torCmd == cmd && cmd.Process != nil {
-			_ = cmd.Process.Kill()
-			m.torCmd = nil
+// lateTorWaits are the pauses before each background Tor attempt after Connect gave up on it.
+var lateTorWaits = []time.Duration{10 * time.Second, 2 * time.Minute, 10 * time.Minute}
+
+const lateTorBootstrap = 90 * time.Second
+
+// lateTorLoop retries Tor in the background when Connect continued without it (hybrid_eu cuts
+// Tor's bootstrap to 4 s once WARP is up, which a throttled connection rarely makes). The
+// bootstrap wait runs without m.mu, so the panel, Disconnect and the watchdog stay responsive.
+// On success the routing is rebuilt once, moving the EU sites (and a chosen exit country) to Tor.
+func (m *Manager) lateTorLoop(stopCh chan struct{}) {
+	for _, wait := range lateTorWaits {
+		select {
+		case <-stopCh:
+			return
+		case <-time.After(wait):
 		}
-	}
+		m.mu.Lock()
+		if !m.running || m.stopWatch != stopCh || procAlive(m.torCmd) || m.torBinPath == "" {
+			m.mu.Unlock()
+			return
+		}
+		cmd, logPath, exitedCh, err := m.spawnTorLocked(m.torBinPath, m.torBridge)
+		m.mu.Unlock()
+		if err != nil {
+			slog.Warn("tor_late_start_failed", "err", err)
+			continue
+		}
 
-	deadline := time.Now().Add(25 * time.Second)
-	ticker := time.NewTicker(250 * time.Millisecond)
+		ok := waitTorBootstrap(logPath, exitedCh, stopCh, lateTorBootstrap)
+
+		m.mu.Lock()
+		if !m.running || m.stopWatch != stopCh || m.torCmd != cmd {
+			// Disconnected, reconnected or Tor replaced (new identity) meanwhile: not ours anymore.
+			m.mu.Unlock()
+			return
+		}
+		if !ok {
+			if cmd.Process != nil {
+				_ = cmd.Process.Kill()
+			}
+			m.torCmd = nil
+			m.mu.Unlock()
+			slog.Info("tor_late_start_timeout")
+			continue
+		}
+		m.torNeeded = true
+		m.torRestarts++
+		_, rErr := m.reloadRoutingLocked(m.routeCfg)
+		m.mu.Unlock()
+		if rErr != nil {
+			slog.Warn("tor_late_reload_failed", "err", rErr)
+		} else {
+			slog.Info("tor_late_start_ok")
+		}
+		return
+	}
+}
+
+// waitTorBootstrap waits for "Bootstrapped 100%" without holding any lock.
+func waitTorBootstrap(logPath string, exitedCh <-chan error, stopCh <-chan struct{}, limit time.Duration) bool {
+	deadline := time.NewTimer(limit)
+	defer deadline.Stop()
+	ticker := time.NewTicker(500 * time.Millisecond)
 	defer ticker.Stop()
 	for {
 		select {
-		case exitErr := <-exitedCh:
-			m.torCmd = nil
-			return fmt.Errorf("tor erken kapandı (%v)", exitErr)
-		case warpOK := <-warpReadyCh:
-			warpReadyCh = nil
-			// When fast WARP WireGuard is already ready in hybrid_eu mode, cap remaining Tor wait to 4s
-			// so Connect finishes in ~2-5s instead of hanging 25s when direct Tor is ISP-throttled.
-			if warpOK {
-				shortDeadline := time.Now().Add(4 * time.Second)
-				if shortDeadline.Before(deadline) {
-					deadline = shortDeadline
-				}
-			}
+		case <-stopCh:
+			return false
+		case <-exitedCh:
+			return false
+		case <-deadline.C:
+			return false
 		case <-ticker.C:
-			if data, err := os.ReadFile(logPath); err == nil && strings.Contains(string(data), "Bootstrapped 100%") {
-				return nil
-			}
-			if time.Now().After(deadline) {
-				killStalledTor()
-				return errors.New("tor zaman aşımına uğradı (hızlı WARP WireGuard ile devam ediliyor; Tor için Köprü Modu açılabilir)")
+			if torBootstrapped(logPath) {
+				return true
 			}
 		}
 	}
@@ -884,7 +1043,10 @@ func (m *Manager) applyExitCountryLocked(cfg config.Config) (string, error) {
 func (m *Manager) ReloadRouting(cfg config.Config) (string, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	return m.reloadRoutingLocked(cfg)
+}
 
+func (m *Manager) reloadRoutingLocked(cfg config.Config) (string, error) {
 	if !m.running {
 		return "Ayarlar kaydedildi (bağlandığında uygulanacak).", nil
 	}
@@ -904,15 +1066,16 @@ func (m *Manager) ReloadRouting(cfg config.Config) (string, error) {
 		telemetrySecret = generateTelemetrySecret()
 	}
 	cfgBytes, err := BuildSingBoxConfig(cfg, BuildOptions{
-		WarpAvailable:   m.warpWG != nil || m.warpClient.Status().State == "Connected",
-		WarpWG:          m.warpWG,
-		TorAvailable:    procAlive(m.torCmd),
-		IsAdmin:         IsAdmin(),
-		MixedPort:       m.mixedPort,
-		WarpPort:        m.warpPort,
-		TorPort:         m.torPort,
-		TelemetryAddr:   telemetryAddr,
-		TelemetrySecret: telemetrySecret,
+		WarpAvailable:      m.warpWG != nil || m.warpClient.Status().State == "Connected",
+		WarpWG:             m.warpWG,
+		TorAvailable:       procAlive(m.torCmd),
+		IsAdmin:            IsAdmin(),
+		MixedPort:          m.mixedPort,
+		WarpPort:           m.warpPort,
+		TorPort:            m.torPort,
+		TelemetryAddr:      telemetryAddr,
+		TelemetrySecret:    telemetrySecret,
+		DirectProcessPaths: m.helperBinPaths(),
 	})
 	if err != nil {
 		return "", err
@@ -937,6 +1100,9 @@ func (m *Manager) ReloadRouting(cfg config.Config) (string, error) {
 	sbLogFile, err := newCappedFileWriter(filepath.Join(m.baseDir, "bin", "sing-box.log"), defaultMaxLogBytes)
 	if err != nil {
 		return "", err
+	}
+	if m.isAdmin {
+		ensureSingBoxAllowRule(sbBin)
 	}
 	cmd := exec.Command(sbBin, "run", "-c", sbCfgPath)
 	procutil.HideWindow(cmd)
@@ -967,10 +1133,16 @@ func (m *Manager) ReloadRouting(cfg config.Config) (string, error) {
 		_ = c.Wait()
 		_ = f.Close()
 	}(cmd, sbLogFile)
+	m.routeCfg = cfg
 	return countryMsg + "Kurallar kesintisiz yenilendi (Hot-Reload <1 sn)!", nil
 }
 
+// OpSeq changes whenever Start or Stop is called, so a background retry can tell whether the
+// user (or anything else) acted on the engine since its own attempt.
+func (m *Manager) OpSeq() uint64 { return m.opSeq.Load() }
+
 func (m *Manager) Stop() {
+	m.opSeq.Add(1)
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.stopLocked()

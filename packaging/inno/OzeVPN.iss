@@ -102,6 +102,11 @@ Filename: "{app}\OzeVPN.exe"; Parameters: "-uninstall"; Flags: runhidden waitunt
 ; Program Files (internal/embedded). Drop older versions' copies; the app re-extracts on start.
 ; PrepareToInstall has already closed the running instance at this point.
 Type: filesandordirs; Name: "{app}\runtime"
+; Versions before the installer (portable OzeVPN.exe, "Yerleşik Mod") made per-user shortcuts and
+; a per-user copy of the exe. The installer's own shortcuts replace them; settings stay.
+Type: files; Name: "{userdesktop}\OzeVPN.lnk"
+Type: files; Name: "{userprograms}\OzeVPN.lnk"
+Type: files; Name: "{localappdata}\OzeVPN\ozevpn.exe"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\runtime"
