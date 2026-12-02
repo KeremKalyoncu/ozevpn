@@ -46,6 +46,32 @@ func withFakeReleaseAPI(t *testing.T, tag string) *int {
 	return hits
 }
 
+// The REST API answers 403 once its per-IP limit is used up (shared Tor/WARP exits); the check
+// then falls back to the releases/latest redirect.
+func TestFetchLatestReleaseFallsBackOnRateLimit(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api", func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, `{"message":"API rate limit exceeded"}`, http.StatusForbidden)
+	})
+	var ts *httptest.Server
+	mux.HandleFunc("/KeremKalyoncu/ozevpn/releases/latest", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, ts.URL+"/KeremKalyoncu/ozevpn/releases/tag/v6.2.9", http.StatusFound)
+	})
+	ts = httptest.NewServer(mux)
+	t.Cleanup(ts.Close)
+	prevAPI, prevPage, prevVer := latestReleaseAPIURL, latestReleasePageURL, AppVersion
+	latestReleaseAPIURL, latestReleasePageURL, AppVersion = ts.URL+"/api", ts.URL+"/KeremKalyoncu/ozevpn/releases/latest", "v6.2.2"
+	t.Cleanup(func() { latestReleaseAPIURL, latestReleasePageURL, AppVersion = prevAPI, prevPage, prevVer })
+
+	res, err := fetchLatestRelease(context.Background())
+	if err != nil {
+		t.Fatalf("fallback failed: %v", err)
+	}
+	if res.Latest != "v6.2.9" || !res.UpdateAvailable || !strings.HasSuffix(res.ReleaseURL, "/releases/tag/v6.2.9") {
+		t.Fatalf("unexpected result %+v", res)
+	}
+}
+
 func newTestStore(t *testing.T) *config.Store {
 	t.Helper()
 	st, err := config.NewStore(filepath.Join(t.TempDir(), "ozevpn.json"))

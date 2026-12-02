@@ -31,6 +31,7 @@ const (
 type Options struct {
 	Client      *http.Client
 	APIURL      string // GitHub "latest release" API URL
+	LatestURL   string // optional releases/latest page, used when the API refuses (rate limit)
 	AssetPrefix string // every asset URL must start with this
 	Current     string // running version, e.g. v6.2.3
 	ExePath     string // path of the running executable to replace
@@ -218,6 +219,11 @@ func fetchRelease(ctx context.Context, o Options) (string, map[string]string, er
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
+		if o.LatestURL != "" {
+			if tag, rErr := LatestTagViaRedirect(ctx, o.Client, o.LatestURL, o.UserAgent); rErr == nil {
+				return tag, releaseAssetsFor(o.AssetPrefix, tag), nil
+			}
+		}
 		return "", nil, fmt.Errorf("GitHub yanıtı HTTP %d", resp.StatusCode)
 	}
 	var rel struct {
