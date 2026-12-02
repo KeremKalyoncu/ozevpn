@@ -200,11 +200,18 @@ func main() {
 	}
 
 	sessionToken := server.LoadOrCreateSessionToken(tokenPath, *takeover)
-	if !*takeover {
-		// Leftovers of a finished (or rolled back) one-click update; in-use files are skipped.
-		if exe, err := os.Executable(); err == nil {
+	if exe, err := os.Executable(); err == nil {
+		go installer.SyncSetupVersion(exe, server.AppVersion)
+		if !*takeover {
+			// Leftovers of a finished (or rolled back) one-click update; in-use files are skipped.
 			updater.CleanupLeftovers(exe)
-			go installer.SyncSetupVersion(exe, server.AppVersion)
+		} else {
+			// After a one-click update the previous instance keeps exe.old for a possible
+			// rollback until its handoff window (75s) ends; tidy up once that is over.
+			go func() {
+				time.Sleep(3 * time.Minute)
+				updater.CleanupLeftovers(exe)
+			}()
 		}
 	}
 	authURL := baseURL + "/auth?t=" + sessionToken
