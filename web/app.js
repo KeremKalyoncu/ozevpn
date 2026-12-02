@@ -572,10 +572,10 @@ function renderInstall() {
 if (!installStatus) return;
 const elev = !!installStatus.elevated_task_enabled;
 if (elev) {
-els.installBadge.textContent = 'Oto Yönetici';
+els.installBadge.textContent = 'Otomatik başlar';
 els.installBadge.classList.add('ok');
-els.residentTitle.textContent = 'Otomatik Yönetici Başlangıç: Aktif';
-els.residentSub.textContent = 'Windows her açıldığında UAC sormadan tam Oyun TUN + Kill Switch ile otomatik başlar.';
+els.residentTitle.textContent = 'Açılışta otomatik başlar: Açık';
+els.residentSub.textContent = 'Windows her açıldığında onay sormadan tüm sistem modunda başlar ve bağlanır.';
 els.toggleResidentBtn.textContent = 'Aç/Kapa Yap';
 } else if (installStatus.resident_enabled) {
 els.installBadge.textContent = 'Yerleşik';
@@ -592,17 +592,17 @@ els.toggleResidentBtn.textContent = 'Yerleşik Yap';
 }
 if (els.setupAdminTaskBtn && els.adminTaskTitle && els.adminTaskSub) {
 if (elev) {
-els.adminTaskTitle.textContent = "Otomatik Yönetici: Aktif (UAC'siz)";
-els.adminTaskSub.textContent = 'Windows her açılışta UAC sormadan tam Oyun TUN + Kill Switch ile otomatik başlar.';
+els.adminTaskTitle.textContent = 'Açılışta otomatik başlat: Açık';
+els.adminTaskSub.textContent = 'Windows her açılışta onay sormadan tüm sistem modunda başlar ve bağlanır.';
 els.setupAdminTaskBtn.textContent = 'Aktif';
 els.setupAdminTaskBtn.className = 'btn secondary sm nowrap tun-active';
 els.setupAdminTaskBtn.disabled = true;
 } else {
 const isAdm = !!(engineStatus && engineStatus.is_admin);
-els.adminTaskTitle.textContent = "Otomatik Yönetici (UAC'siz Oyun TUN)";
+els.adminTaskTitle.textContent = 'Açılışta otomatik başlat';
 els.adminTaskSub.textContent = isAdm
 ? 'Şu an Yönetici modundasın — tek tıkla her açılışta otomatik (UAC\'siz) başlasın.'
-: '1 kez Yönetici onayı ile her açılışta UAC sormadan tam Oyun TUN olarak başlar.';
+: 'Bir kez yönetici onayı ver; sonra her açılışta sormadan tüm sistem modunda başlar.';
 els.setupAdminTaskBtn.textContent = isAdm ? 'Görevi Kur' : '1 Kez Kur';
 els.setupAdminTaskBtn.className = 'btn primary sm nowrap';
 els.setupAdminTaskBtn.disabled = false;
@@ -637,7 +637,7 @@ els.nodeDeviceVal.textContent = engineStatus.kill_switch_active ? 'Kill Switch' 
 }
 const layerShort = engineStatus.is_admin ? 'ozevpn0 TUN' : 'Proxy :10808';
 if (els.protoBadge) {
-els.protoBadge.textContent = engineStatus.is_admin ? 'Tüm sistem' : 'Tarayıcı';
+els.protoBadge.textContent = scope().badge;
 els.protoBadge.title = engineStatus.capture_layer || layerShort;
 }
 if (els.nodeLayerVal) {
@@ -684,7 +684,7 @@ if (els.copyLanBtn) els.copyLanBtn.disabled = !(isConn && addr);
 }
 if (isConn) {
 els.statusText.textContent = 'Bağlı';
-els.statusSub.textContent = engineStatus.is_admin ? 'Tüm trafiğin şifreli tünelden geçiyor' : 'Tarayıcı trafiğin şifreli tünelden geçiyor';
+els.statusSub.textContent = scope().sub;
 } else if (isConnIng) {
 els.statusText.textContent = 'Bağlanıyor...';
 els.statusSub.textContent = 'Güvenli bağlantı kuruluyor...';
@@ -697,12 +697,12 @@ els.statusSub.textContent = engineStatus.last_error
 if (els.relaunchAdminBtn) {
 const labelSpan = els.relaunchAdminBtn.querySelector('.btn-label');
 if (engineStatus.is_admin) {
-if (labelSpan) labelSpan.textContent = 'TUN Aktif';
+if (labelSpan) labelSpan.textContent = 'Tüm sistem açık';
 els.relaunchAdminBtn.classList.add('tun-active');
 els.relaunchAdminBtn.disabled = true;
-els.relaunchAdminBtn.title = 'Yönetici (Oyun TUN) modu zaten aktif';
+els.relaunchAdminBtn.title = 'Tüm sistem modu açık: tüm uygulamalar ve oyunlar tünelden geçiyor';
 } else {
-if (labelSpan) labelSpan.textContent = 'Oyun TUN';
+if (labelSpan) labelSpan.textContent = 'Tüm sisteme aç';
 els.relaunchAdminBtn.classList.remove('tun-active');
 els.relaunchAdminBtn.disabled = false;
 els.relaunchAdminBtn.title = 'Roblox masaüstü ve oyun UDP trafiği için Yönetici (TUN) modunda aç';
@@ -731,6 +731,14 @@ traceAt = Date.now();
 void refreshExitTrace();
 }
 // One plain-language summary: a verdict line plus Bağlantı / Konum / Kill Switch / Kapsam rows.
+// What the tunnel covers, by mode and admin rights (hero sub-line, Kapsam badge and row).
+function scope() {
+const m = (appConfig && appConfig.mode) || 'full', a = !!(engineStatus && engineStatus.is_admin);
+if (m === 'pac') return { badge: 'Seçili siteler', sub: 'Seçtiğin siteler şifreli tünelden geçiyor', row: 'Yalnızca seçtiğin siteler tünelden geçer; diğerleri normal internetten' };
+if (!a) return { badge: 'Tarayıcı', sub: 'Tarayıcı trafiğin şifreli tünelden geçiyor', row: 'Yalnızca tarayıcı ve proxy kullanan uygulamalar (oyunlar için yönetici modu)' };
+if (m === 'smart') return { badge: 'Tüm sistem', sub: 'Trafiğin şifreli tünelden geçiyor (TR siteleri direkt)', row: 'Tüm uygulamalar tünelden geçer; e-Devlet ve TR bankalar direkt' };
+return { badge: 'Tüm sistem', sub: 'Tüm trafiğin şifreli tünelden geçiyor', row: 'Tüm uygulamalar ve oyunlar tünelden geçer' };
+}
 function renderHealth() {
 if (!els.healthList || !engineStatus) return;
 const s = engineStatus, st = (s.state || '').toLowerCase(), on = st === 'connected';
@@ -742,13 +750,16 @@ const rows = [on ? ['ok', 'Bağlantı', 'Açık — trafiğin şifreli tünelden
 : ['off', 'Bağlantı', 'Kapalı — internetin normal, koruma yok']];
 if (on) {
 const L = 'Sitelerin gördüğü konum';
-if (appConfig && appConfig.disable_startup_net_probe) rows.push(['off', L, 'Otomatik ölçüm kapalı (Siteler & Test sekmesinden ölçebilirsin)']);
+if (appConfig && appConfig.mode === 'pac') rows.push(['off', L, "Seçtiğin siteler gerçek IP'ni görmez; diğer siteler görür"]);
+else if (appConfig && appConfig.disable_startup_net_probe) rows.push(['off', L, 'Otomatik ölçüm kapalı (Siteler & Test sekmesinden ölçebilirsin)']);
 else if (cc && !s.tor_alive) rows.push(['wait', L, `${regionName(cc)} çıkışı hazırlanıyor (Tor, 1 dakikaya kadar sürebilir)`]);
 else if (!t || !t.loc) { rows.push(['wait', L, 'Ölçülüyor...']); maybeTrace(false); }
 else {
 const where = regionName(t.loc) + (t.via_tor ? ' (Tor)' : '');
 const match = !cc || (t.via_tor && t.loc.toLowerCase() === cc);
-if (match) rows.push(['ok', L, cc ? `${where} — seçtiğin ülke, doğrulandı` : `${where} — gerçek IP'n gizli`]);
+// Neither Tor nor WARP and no own server: the measurement left without the tunnel.
+if (!t.via_tor && t.warp === 'off' && (appConfig && appConfig.engine_profile) !== 'custom') rows.push(['bad', L, `${where} — gerçek IP'n görünüyor, tünel devrede değil`]);
+else if (match) rows.push(['ok', L, cc ? `${where} — seçtiğin ülke, doğrulandı` : `${where} — gerçek IP'n gizli`]);
 else if (traceAt < torSince + 15000) { rows.push(['wait', L, 'Seçtiğin ülke kontrol ediliyor...']); maybeTrace(false); }
 else rows.push(['bad', L, `${where} — seçtiğin ${regionName(cc)} değil; web hızlı tünelden çıkıyor`]);
 }
@@ -758,8 +769,7 @@ rows.push(s.kill_switch_active ? ['ok', 'Kill Switch', 'Açık — tünel kopars
 : ksOn && on ? ['bad', 'Kill Switch', 'Açık ama devrede değil — yönetici modu gerekiyor']
 : ksOn ? ['off', 'Kill Switch', 'Bağlanınca devreye girer']
 : ['off', 'Kill Switch', 'Kapalı — tünel koparsa trafik korumasız sürer']);
-rows.push([on ? (s.is_admin ? 'ok' : 'off') : 'off', 'Kapsam', s.is_admin ? 'Tüm uygulamalar ve oyunlar tünelden geçer'
-: 'Yalnızca tarayıcı ve proxy kullanan uygulamalar (oyunlar için yönetici modu)']);
+rows.push([on && s.is_admin && appConfig && appConfig.mode !== 'pac' ? 'ok' : 'off', 'Kapsam', scope().row]);
 els.healthList.replaceChildren(...rows.map(([l, k, v]) => {
 const li = document.createElement('li');
 li.dataset.l = l;
@@ -1116,7 +1126,7 @@ renderInstall();
 (res.logs || []).forEach(addLog);
 closeModal(els.wizardOverlay);
 if (res.relaunching_admin) {
-await waitForAdminTakeover('Otomatik Yönetici (Oyun TUN) görevi kuruldu ve bağlanılıyor!');
+await waitForAdminTakeover('Açılışta otomatik başlatma kuruldu, bağlanılıyor!');
 } else {
 await refreshStatus(true);
 showToast('Kurulum tamamlandı ve OzeVPN başlatıldı.', 'ok', 'wizard');
@@ -1256,7 +1266,7 @@ if (els.killSwitchToggle) {
 els.killSwitchToggle.addEventListener('change', async () => {
 const nextVal = els.killSwitchToggle.checked;
 els.killSwitchToggle.disabled = true;
-await commitConfig((cfg) => { cfg.kill_switch = nextVal; }, `Kill Switch: ${nextVal ? 'Açık (Oyun TUN bağlantısında aktif)' : 'Kapalı'}`);
+await commitConfig((cfg) => { cfg.kill_switch = nextVal; }, `Kill Switch: ${nextVal ? 'Açık (tüm sistem modunda çalışır)' : 'Kapalı'}`);
 els.killSwitchToggle.disabled = false;
 });
 }
@@ -1520,7 +1530,7 @@ els.emergencyResetBtn.disabled = false;
 async function waitForAdminTakeover(successToast) {
 relaunchingAdmin = true;
 setOfflineState(false);
-els.statusSub.textContent = 'Yönetici (Oyun TUN) servisi devralıyor, lütfen bekle...';
+els.statusSub.textContent = 'Tüm sistem moduna geçiliyor, lütfen bekle...';
 let switched = false;
 for (let i = 0; i < 32; i++) {
 await new Promise(r => setTimeout(r, 500));
@@ -1540,7 +1550,7 @@ try { installStatus = await api('/api/install/status', {}, 5000); } catch {}
 if (switched) {
 renderStatus();
 renderInstall();
-const msg = successToast || 'Yönetici (Oyun TUN) modu aktif!';
+const msg = successToast || 'Tüm sistem modu açık!';
 addLog(msg);
 showToast(msg, 'ok', 'admin-tun');
 } else {
@@ -1557,7 +1567,7 @@ if (els.setupAdminTaskBtn) els.setupAdminTaskBtn.disabled = true;
 const lbl = els.relaunchAdminBtn ? els.relaunchAdminBtn.querySelector('.btn-label') : null;
 if (lbl) lbl.textContent = 'UAC Bekleniyor...';
 setOfflineState(false);
-addLog('Yönetici (Oyun TUN) izni isteniyor — Windows UAC penceresinden "Evet" onayla...');
+addLog('Yönetici izni isteniyor — Windows penceresinde "Evet"e bas...');
 try {
 await api('/api/relaunch-admin', {
 method: 'POST',
@@ -1566,8 +1576,8 @@ body: JSON.stringify({ install_task: !!installTask, autoconnect: false }),
 if (lbl) lbl.textContent = 'TUN Geçiliyor...';
 addLog('Yönetici onayı alındı — yeni TUN servisinin portu devralması bekleniyor...');
 await waitForAdminTakeover(installTask
-? 'Otomatik Yönetici (UAC\'siz Oyun TUN) kuruldu!'
-: 'Oyun TUN (Yönetici) modu hazır!');
+? 'Açılışta otomatik başlatma kuruldu!'
+: 'Tüm sistem modu hazır!');
 } catch (err) {
 relaunchingAdmin = false;
 addLog('Yönetici başlatma iptal edildi: ' + err.message);
@@ -1601,9 +1611,9 @@ appConfig = res.config;
 installStatus = res.install;
 renderInstall();
 (res.logs || []).forEach(addLog);
-showToast("Otomatik Yönetici (UAC'siz Oyun TUN) aktif edildi!", 'ok', 'admin-task');
+showToast('Açılışta otomatik başlatma açıldı!', 'ok', 'admin-task');
 } catch (err) {
-addLog('Otomatik Yönetici görevi kurulamadı: ' + err.message);
+addLog('Açılışta otomatik başlatma kurulamadı: ' + err.message);
 showToast('Görev kurulamadı: ' + err.message, 'error');
 renderInstall();
 }

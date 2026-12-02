@@ -50,9 +50,9 @@
 </div>
 </div>
 <div class="topbar-actions">
-<button id="relaunchAdminBtn" type="button" class="btn secondary sm" title="Oyun UDP trafiği ve Kill Switch için Yönetici (Oyun TUN) modunda aç">
+<button id="relaunchAdminBtn" type="button" class="btn secondary sm" title="Tüm uygulamaları ve oyunları tünelden geçirmek (ve Kill Switch) için yönetici olarak aç">
 <svg class="ico" aria-hidden="true"><use href="#ico-gamepad"/></svg>
-<span class="btn-label">Oyun TUN</span>
+<span class="btn-label">Tüm sisteme aç</span>
 </button>
 <button id="themeToggleBtn" type="button" class="btn icon-btn" title="Açık / Koyu tema değiştir" aria-label="Temayı değiştir" aria-pressed="false">
 <svg class="ico" id="themeIcon" aria-hidden="true"><use href="#ico-sun"/></svg>
@@ -195,15 +195,15 @@
 </label>
 <label class="switch-row">
 <span class="switch-copy">
-<span class="switch-title">Kill Switch (Oyun TUN)</span>
+<span class="switch-title">Kill Switch</span>
 <span class="switch-desc">Tünel koparsa interneti keser, gerçek IP'n sızmaz (yönetici modu gerekir).</span>
 </span>
 <input type="checkbox" class="switch-input" role="switch" id="killSwitchToggle" />
 </label>
 <div class="switch-row">
 <span class="switch-copy">
-<span class="switch-title" id="adminTaskTitle">Otomatik Yönetici (UAC'siz Oyun TUN)</span>
-<span class="switch-desc" id="adminTaskSub">1 kez Yönetici onayı ile her açılışta UAC sormadan tam Oyun TUN olarak başlar.</span>
+<span class="switch-title" id="adminTaskTitle">Açılışta otomatik başlat</span>
+<span class="switch-desc" id="adminTaskSub">Bir kez yönetici onayı ver; sonra her açılışta sormadan tüm sistem modunda başlar.</span>
 </span>
 <button id="setupAdminTaskBtn" type="button" class="btn primary sm nowrap">1 Kez Kur</button>
 </div>
@@ -461,15 +461,15 @@
 <div class="wizard-card" tabindex="-1">
 <div class="wizard-badge">OzeVPN v6.2 · Anadolu Vaşağı Kurulumu</div>
 <h2 id="wizardTitle">Nasıl Çalışsın?</h2>
-<p id="wizardDesc" class="wizard-desc">Tek seferlik tercihini seç — istersen 1 kez Yönetici onayı ver, sonraki her açılışta UAC sormadan tam Oyun TUN ile otomatik başlasın.</p>
+<p id="wizardDesc" class="wizard-desc">Tek seferlik tercihini seç — istersen bir kez yönetici onayı ver, sonraki her açılışta sormadan tüm sistem modunda başlasın.</p>
 <div class="wizard-section-title" id="wizInstallLabel">1. Çalışma &amp; Yönetici İzni</div>
 <div class="wizard-choice-grid" id="wizardInstallChoices" role="group" aria-labelledby="wizInstallLabel">
 <button type="button" class="wizard-choice active" data-install="resident_admin" aria-pressed="true">
 <div class="choice-head">
-<span>Otomatik Yönetici (Oyun TUN)</span>
+<span>Açılışta otomatik başlat (tüm sistem)</span>
 <span class="tag ok">Önerilen</span>
 </div>
-<p>1 kez Yönetici onayı ister. Sonraki her Windows açılışında sormadan tam Oyun TUN + Kill Switch ile hazır başlar.</p>
+<p>Bir kez yönetici onayı ister. Sonra her Windows açılışında sormadan tüm sistem modunda başlar ve bağlanır.</p>
 </button>
 <button type="button" class="wizard-choice" data-install="on_demand" aria-pressed="false">
 <div class="choice-head">
