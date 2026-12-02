@@ -182,7 +182,8 @@ func (s *apiServer) serveIndexHTML(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	html := string(data)
+	// The version shown in the title and header badge always matches the running binary.
+	html := strings.ReplaceAll(string(data), "__OZEVPN_VERSION__", AppVersion)
 	for _, p := range cacheBustedAssets {
 		for _, attr := range []string{`src="`, `href="`} {
 			html = strings.Replace(html, attr+p+`"`, attr+p+"?v="+s.assetVersion+`"`, 1)

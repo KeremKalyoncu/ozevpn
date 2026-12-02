@@ -1015,7 +1015,7 @@ if (els.cockpitHero) els.cockpitHero.dataset.state = 'connecting';
 if (els.routeSchematic) els.routeSchematic.dataset.state = 'connecting';
 els.statusText.textContent = 'Bağlanıyor...';
 els.statusSub.textContent = 'Anadolu Vaşağı en hızlı WARP sunucusunu seçiyor...';
-addLog('OzeVPN v6.2 (sing-box Hibrit Motor) başlatılıyor...');
+addLog('OzeVPN (sing-box Hibrit Motor) başlatılıyor...');
 const res = await api('/api/connect', { method: 'POST' }, 60000);
 (res.logs || []).forEach(addLog);
 connectedNow = true;

@@ -423,6 +423,9 @@ func TestSessionTokenBlocksUnauthenticatedLocalCallsAndBootstrapsUI(t *testing.T
 	if recUI.Code != http.StatusOK || !strings.Contains(recUI.Body.String(), `meta name="ozevpn-token" content="`+tok+`"`) {
 		t.Fatalf("expected 200 with injected meta token, got %d", recUI.Code)
 	}
+	if body := recUI.Body.String(); strings.Contains(body, "__OZEVPN_VERSION__") || !strings.Contains(body, `<span class="ver mono">`+AppVersion+`</span>`) {
+		t.Fatalf("panel must show the running version %s and no placeholder", AppVersion)
+	}
 
 	reqCookieOnlyPost := localReq(http.MethodPost, "/api/config", `{"ad_block_speed":false}`)
 	reqCookieOnlyPost.AddCookie(cookies[0])
