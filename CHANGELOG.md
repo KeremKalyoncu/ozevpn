@@ -4,15 +4,23 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+## [6.2.4] - 2026-12-02
+
 ### Added
 - **Kurulum programı (`OzeVPN-Setup.exe`):** Klasik Windows kurulum sihirbazı (Inno Setup 6.7.4, CI'da SHA-256 ve Authenticode doğrulanarak indirilir). Klasör seçimi, masaüstü ve Başlat menüsü kısayolu, *Windows açılınca başlat* seçeneği ve *Ayarlar → Uygulamalar*'dan kaldırma. Kurulum, çalışan OzeVPN'i yeni `-quit` komutuyla güvenli kapatır (proxy ve Kill Switch temizlenir); kaldırıcı `-uninstall` ile başlangıç görevini, proxy'yi, Kill Switch'i ve yerel verileri de siler. Setup CI'da Sigstore ile imzalanır, `OzeVPN-Setup.exe.sha256` ile yayımlanır. Tek tık güncelleme kurulu sürümde de çalışır; *Uygulamalar*'daki sürüm numarası güncellemeden sonra kendiliğinden yenilenir. Tek dosyalık `OzeVPN.exe` de yayımlanmaya devam eder.
 - **Ana ekranda durum özeti:** "Her şey yolunda — korunuyorsun" ya da tam olarak neyin sorunlu olduğunu söyleyen tek satır, altında sade dille Bağlantı, Sitelerin gördüğü konum, Kill Switch ve Kapsam. Seçilen çıkış ülkesi gerçekten o ülkeden çıkıyorsa "doğrulandı" yazar, çıkmıyorsa uyarır.
 
 ### Changed
+- Yönetici modu metinleri sadeleşti: "Oyun TUN" yerine *Tüm sisteme aç / Tüm sistem modu*, "Otomatik Yönetici (UAC'siz)" yerine *Açılışta otomatik başlat*, Kill Switch başlığından "(Oyun TUN)" kalktı.
 - **Görev çubuğunda Edge logosu yerine OzeVPN:** Panel penceresi artık kendi uygulama kimliğini (`KeremKalyoncu.OzeVPN`) ve exe'nin yüksek çözünürlüklü ikonunu taşır; bulanık favicon ve Edge gruplaması kalktı, sabitlenince Edge değil OzeVPN açılır.
 - Panel metinleri sadeleşti: "Bağlı — Tam Sistem TUN (UDP)" yerine "Bağlı / Tüm trafiğin şifreli tünelden geçiyor"; Çıkış kutusu ülke adını gösterir; "Katman: ozevpn0 TUN" yerine "Kapsam: Tüm sistem / Tarayıcı". Teknik ayrıntılar *Günlük* sekmesinde kalır.
 
 ### Fixed
+- **Tor bağlantı anında yetişmezse hiç açılmaması:** Hibrit modda WARP hazır olunca Tor birkaç saniye sonra kesiliyor ve bir daha denenmiyordu; Avrupa siteleri WARP'tan çıkıyordu. Artık Tor arka planda (10 sn, 2 dk, 10 dk sonra) yeniden denenir, açılınca yönlendirme bağlantı kopmadan yenilenir. Tor ve köprüsü tünelin dışından çıkar, böylece yeniden başlayan Tor kendi üzerinden bağlanmaya çalışmaz.
+- **Açılışta ağ geç gelince bağlantısız kalma:** Windows açılırken otomatik bağlanma tek denemeydi. Artık 15 sn, 30 sn, 1 dk ve 2 dk sonra yeniden denenir; kullanıcı arada bağlanır ya da keserse durur. WARP kurulamazsa tek çıkış olan Tor'a 25 yerine 60 sn tanınır.
+- **"sing-box ağ erişimi istiyor" güvenlik duvarı sorusu:** Her sürümde yeni klasöre açılan sing-box için Windows soru soruyor, "İptal" denirse yazdığı engelleme kuralı tam sistem modunda TCP'yi bozuyordu. Uygulama artık izin kuralını ilk dinlemeden önce kendisi ekler, varsa engelleme kurallarını kaldırır.
+- **Eski çalışma zamanı klasörlerinin birikmesi:** Her sürüm `runtime\<özet>` altına ~150 MB açıyor ve silinmiyordu. Kullanılmayan eski klasörler ve onlara ait güvenlik duvarı kuralları açılışta temizlenir; kaldırıcı da kuralları siler.
+- **GitHub API sınırına takılan güncelleme kontrolü:** Ortak Tor/WARP çıkış IP'lerinde API 403 dönünce kontrol ve tek tık güncelleme başarısız oluyordu. Artık `releases/latest` yönlendirmesinden etiket okunur; imzalı manifest doğrulaması aynen geçerlidir.
 - **Otomatik bağlanınca çıkış konumunun hiç ölçülmemesi:** Görev/tepsi ile bağlanıldığında panelde *Çıkış* "—" olarak kalıyordu; artık her bağlanışta ve çıkış ülkesi değişince ölçülür.
 
 ## [6.2.3] - 2026-12-01
