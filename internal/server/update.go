@@ -68,8 +68,12 @@ func parseSemVerParts(v string) [3]int {
 	return out
 }
 
-// latestReleaseAPIURL is a variable only so tests can point it at an httptest server.
-var latestReleaseAPIURL = latestReleaseAPI
+// latestReleaseAPIURL and latestReleasePageURL are variables only so tests can point them at an
+// httptest server.
+var (
+	latestReleaseAPIURL  = latestReleaseAPI
+	latestReleasePageURL = updater.DefaultLatestPageURL
+)
 
 // cachedUpdate holds the most recent successful check (manual or automatic) so the panel can
 // show "update available" on open without issuing a network request of its own.
@@ -119,7 +123,20 @@ func fetchLatestRelease(ctx context.Context) (updateCheckResult, error) {
 
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 	if err != nil || resp.StatusCode != http.StatusOK {
-		return updateCheckResult{}, fmt.Errorf("GitHub sürüm bilgisi alınamadı (HTTP %d)", resp.StatusCode)
+		// 403/429: the API's per-IP limit, easily used up on shared Tor/WARP exit IPs.
+		tag, rErr := updater.LatestTagViaRedirect(ctx, client, latestReleasePageURL, "OzeVPN-UpdateCheck/"+AppVersion)
+		if rErr != nil {
+			return updateCheckResult{}, fmt.Errorf("GitHub sürüm bilgisi alınamadı (HTTP %d)", resp.StatusCode)
+		}
+		res := updateCheckResult{
+			Current:         AppVersion,
+			Latest:          tag,
+			UpdateAvailable: compareSemVer(AppVersion, tag) < 0,
+			ReleaseURL:      strings.TrimSuffix(latestReleasePageURL, "/latest") + "/tag/" + tag,
+			InstallCmd:      installOneLiner,
+		}
+		storeCachedUpdate(res)
+		return res, nil
 	}
 	var gh struct {
 		TagName     string `json:"tag_name"`
@@ -282,6 +299,7 @@ func (s *apiServer) handleUpdateApply(w http.ResponseWriter, r *http.Request) {
 	slog.Info("audit_action", "action", "update_apply_start", "current", AppVersion)
 	st, err := updater.Stage(ctx, updater.Options{
 		APIURL:      latestReleaseAPIURL,
+		LatestURL:   latestReleasePageURL,
 		AssetPrefix: updateAssetPrefix,
 		Current:     AppVersion,
 		ExePath:     exe,
