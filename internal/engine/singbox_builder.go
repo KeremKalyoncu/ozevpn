@@ -82,6 +82,10 @@ type BuildOptions struct {
 	TorPort         int
 	TelemetryAddr   string
 	TelemetrySecret string
+	// DirectProcessPaths are OzeVPN's own exit helpers (tor.exe, lyrebird.exe). In TUN mode their
+	// connections must bypass the tunnel: a Tor restarted while connected (new identity, watchdog)
+	// would otherwise dial its relays through tor-eu, i.e. through itself, and never bootstrap.
+	DirectProcessPaths []string
 }
 
 type exitConfig struct {
@@ -276,6 +280,9 @@ func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfi
 	rules := []map[string]any{
 		{"action": "sniff"},
 		{"protocol": "dns", "action": "hijack-dns"},
+	}
+	if opts.IsAdmin && len(opts.DirectProcessPaths) > 0 {
+		rules = append(rules, map[string]any{"process_path": opts.DirectProcessPaths, "outbound": "direct"})
 	}
 	if cfg.BlockLAN {
 		rules = append(rules, map[string]any{"ip_is_private": true, "action": "reject"})

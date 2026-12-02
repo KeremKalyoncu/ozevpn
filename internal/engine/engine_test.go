@@ -396,6 +396,10 @@ func TestBuildSingBoxConfigFullMatrixOfficialSchemaCheck(t *testing.T) {
 						MixedPort:     10808,
 						WarpPort:      40000,
 						TorPort:       9055,
+						DirectProcessPaths: []string{
+							`C:\Program Files\OzeVPN\runtime\0123456789ab\bin\tor\tor\tor.exe`,
+							`C:\Program Files\OzeVPN\runtime\0123456789ab\bin\tor\tor\pluggable_transports\lyrebird.exe`,
+						},
 					}
 					if prof != "tor_eu" {
 						opts.WarpWG = wgProf
@@ -413,6 +417,39 @@ func TestBuildSingBoxConfigFullMatrixOfficialSchemaCheck(t *testing.T) {
 					}
 				}
 			}
+		}
+	}
+}
+
+// A Tor restarted while the TUN is up must not be routed into tor-eu (itself).
+func TestTorHelpersBypassTunnel(t *testing.T) {
+	cfg := config.DefaultConfig()
+	cfg.EngineProfile = "tor_eu"
+	tor := `C:\x\runtime\0123456789ab\bin\tor\tor\tor.exe`
+	for _, admin := range []bool{true, false} {
+		b, err := BuildSingBoxConfig(cfg, BuildOptions{TorAvailable: true, IsAdmin: admin, MixedPort: 10808, TorPort: 9055, DirectProcessPaths: []string{tor}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var doc struct {
+			Route struct {
+				Rules []map[string]any `json:"rules"`
+			} `json:"route"`
+		}
+		if err := json.Unmarshal(b, &doc); err != nil {
+			t.Fatal(err)
+		}
+		found := -1
+		for i, r := range doc.Route.Rules {
+			if pp, ok := r["process_path"].([]any); ok && len(pp) == 1 && pp[0] == tor && r["outbound"] == "direct" {
+				found = i
+			}
+		}
+		if admin && found != 2 {
+			t.Fatalf("admin: tor direct rule at %d, want 2 (right after sniff + hijack-dns): %s", found, b)
+		}
+		if !admin && found != -1 {
+			t.Fatal("proxy-only mode has no TUN; process rule must not be emitted")
 		}
 	}
 }
