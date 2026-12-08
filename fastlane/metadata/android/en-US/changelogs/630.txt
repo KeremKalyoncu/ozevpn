@@ -1,0 +1,5 @@
+v6.3.0 — Memory & Battery Optimization Release
+
+- Android: Capped sing-box Go runtime memory (GOMEMLIMIT=24MiB, GOGC=50) for lower background RAM footprint.
+- Android: Throttled live VPN notification updates (>= 6s, change-only) to eliminate idle SystemUI wakeups.
+- Desktop & Core: Always-admin TUN, native Windows APIs, Per-App (.exe) split tunneling, Lazy Tor, Hysteria2/TUIC/VLESS mux, configurable MTU, modular ES Web UI with TR/EN i18n.

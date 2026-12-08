@@ -225,7 +225,7 @@ private fun TopBrandHeader(snapshot: TunnelSnapshot, accentColor: Color) {
                         border = BorderStroke(1.dp, LynxEmerald.copy(alpha = 0.45f)),
                     ) {
                         Text(
-                            text = "v6.2",
+                            text = "v6.3",
                             color = LynxEmeraldBright,
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.SemiBold,

@@ -17,12 +17,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"ozevpn/internal/config"
 	"ozevpn/internal/updater"
 )
 
 // AppVersion is the current OzeVPN semantic version (overrideable via -ldflags).
-var AppVersion = "v6.2.5"
+var AppVersion = "v6.3.0"
 
 const (
 	latestReleaseAPI = "https://api.github.com/repos/KeremKalyoncu/ozevpn/releases/latest"
@@ -205,7 +204,7 @@ const (
 
 // autoUpdateTick runs one automatic check unless the user disabled it, and calls notify at most
 // once per newly seen version. It returns the version that has now been announced.
-func autoUpdateTick(ctx context.Context, store *config.Store, notified string, notify func(latest, releaseURL string)) string {
+func autoUpdateTick(ctx context.Context, store ConfigStore, notified string, notify func(latest, releaseURL string)) string {
 	if store == nil || store.Get().DisableUpdateCheck {
 		return notified
 	}
@@ -227,7 +226,7 @@ func autoUpdateTick(ctx context.Context, store *config.Store, notified string, n
 // StartAutoUpdateCheck checks GitHub Releases shortly after startup and then once a day, unless
 // disable_update_check is set. It only reads the public latest-release tag and runs for the
 // lifetime of the process.
-func StartAutoUpdateCheck(ctx context.Context, store *config.Store, notify func(latest, releaseURL string)) {
+func StartAutoUpdateCheck(ctx context.Context, store ConfigStore, notify func(latest, releaseURL string)) {
 	go func() {
 		timer := time.NewTimer(autoUpdateFirstDelay)
 		defer timer.Stop()

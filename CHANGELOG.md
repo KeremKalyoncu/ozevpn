@@ -4,6 +4,48 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+## [6.3.0] - 2026-12-08
+
+### Added
+- **Lazy / On-Demand Tor (`internal/engine/lazy_tor.go`):** Standart `hybrid_eu` modunda (ülke seçili değilken) `tor.exe` bağlantı anında başlatılmaz; ilk AB-kilitli site isteğinde otomatik uyanır ve 15 dk kullanılmazsa kapanarak ~45–90 MB RAM tasarrufu sağlar.
+- **Modern Taşıma Katmanı (`Hysteria2`, `TUIC`, VLESS `mux`/`tfo`, Ayarlanabilir MTU):** Özel sunucu ayrıştırıcısı artık `hysteria2://` (Salamander obfs dahil), `tuic://` (BBR/CUBIC tıkanıklık kontrolü) ve VLESS için opsiyonel `?mux=1|h2mux|smux` + `?tfo=1` destekler; *Ağ & Gelişmiş* altında WireGuard/TUN MTU (`1280/1360/1400/1420`) seçilebilir.
+- **Uygulama bazlı tünel hariç tutma (Per-App Split Tunneling):** *Siteler & Test → Uygulamalar (.exe)* sekmesinden belirtilen Windows uygulamaları (`obs64.exe`, `steam.exe`, `epicgameslauncher.exe`, `qbittorrent.exe` hızlı ekle düğmeleri dahil) `sing-box` `process_name` kuralıyla doğrudan yerel hattan çıkar; ekleme/silme anında hot-reload ile uygulanır.
+- **Tam Türkçe / İngilizce (TR/EN) arayüz:** Üst çubuktaki `TR / EN` anahtarıyla tüm panel anında çevrilir ve tercih `localStorage`'da saklanır (`i18n.js`, `i18n_tr.js`, `i18n_en.js`).
+- **Otomatik Web UI, Motor & Kontrol Düzlemi Testleri:** Sıfır npm bağımlılıklı `node --test tools/webtest/web.test.mjs` paketi (`.github/workflows/ci.yml` kapısına bağlı), `FuzzCleanAppName`, `internal/engine/manager_unit_test.go` (`WarpController` / `KillSwitchController` fail-closed testleri) ve `internal/server/server_unit_test.go` + `web_assets_test.go`.
+
+### Changed
+- **Bellek Tavanları (`GOMEMLIMIT` + `GOGC`) & Android Pil Tasarrufu:** `OzeVPN.exe` (`32 MiB` soft cap), Windows alt süreci `sing-box.exe` (`GOMEMLIMIT=48MiB`, `GOGC=50`) ve Android `libsingbox.so` (`GOMEMLIMIT=24MiB`, `GOGC=50`) düşük bellek ayak iziyle çalışacak şekilde sınırlandı. Android'de canlı hız bildirimi artık boşta/değişmediğinde SystemUI'yı her 3 saniyede bir uyandırmaz (`>= 6 sn` ve yalnız içerik değiştiğinde güncellenir). Yönetici modunda gereksiz "Tüm sistem açık" üst çubuk düğmesi gizlenir.
+- **Yazılım Mimarisi & SOLID İyileştirmeleri (Sıfır Bağımlılık Korunarak):**
+  - `internal/engine/manager.go` tek sorumluluk ilkesine göre `manager.go`, `exits.go`, `tor.go`, `watchdog.go` ve `domains.go` olarak bölündü; dış WARP/Kill Switch bağımlılıkları `WarpController` ve `KillSwitchController` (`internal/engine/interfaces.go`) arkasına alındı.
+  - `internal/server` paketi `ConfigStore` ve `TunnelEngine` arayüzleri (`interfaces.go`) üzerinden soyutlandı.
+  - Monolitik `web/app.js` (1.845 satır), derleme aracı gerektirmeyen yerel ES modüllerine (`web/js/*.js`) ayrıldı; `/js/*.js` dosyaları `ETag` + `Cache-Control: no-cache` ile sunulur.
+- **Windows uygulaması artık yalnız yönetici olarak çalışır; onay bir kez sorulur.** Proxy (tarayıcı) modu kalktı: OzeVPN her zaman tüm sistemi (oyun UDP, Discord, Kill Switch) TUN ile korur. Yönetici olmadan açılan `OzeVPN.exe` önce çalışan örneği gösterir. Yoksa yeni `\OzeVPN Launch` Görev Zamanlayıcı görevini çalıştırır. Görev de yoksa bir kez UAC sorar; *Hayır* denirse uyarı gösterip kapanır. `OzeVPN-Setup.exe` bu görevi kurulum sırasında kurar, bu yüzden Setup kullanıcılarına hiç soru sorulmaz. Eski sürümlerin `HKCU\...\Run` başlangıç kaydı kendiliğinden açılış görevine taşınır.
+- **Kurulum sihirbazı:** "Standart Aç / Kapa (İzinsiz, proxy modu)" seçeneği yerine *Sadece ben açınca* seçeneği geldi: Windows açılışında başlamaz, açıldığında yine sormadan tüm sistem modunda çalışır.
+- **Arka plan işlemleri tek çatı altında:** sing-box ve Tor (WARP yoklaması dahil) bir Windows *Job Object*'e bağlanır; OzeVPN kapanır, çöker ya da Görev Yöneticisi'nden sonlandırılırsa onlar da anında kapanır, sahipsiz işlem kalmaz. Yönetici kontrolü (`net session`), sistem proxy'si (`reg.exe`), DNS temizleme (`ipconfig`), dosya izinleri (`icacls`), UAC (`PowerShell Start-Process`) ve açılıştaki eski işlem temizliği (4× PowerShell `Get-CimInstance`) artık doğrudan Windows API ile yapılır. Arka planda gizli işlem açılmadığı için açılış hızlanır ve antivirüslerin "gizli PowerShell" alarmları azalır.
+- Görevler normal işlem önceliğiyle çalışır (eski `schtasks` görevi VPN'i *normalin altı* önceliğinde başlatıyordu); pilde başlamama ve 72 saat sonra durdurulma ayarları PowerShell yerine görev tanımında.
+- Güvenlik duvarı kural taramaları (engelleme kuralı kaldırma ve eski sürüm kurallarının temizliği) her bağlantıda ya da her açılışta değil, her motor sürümü için bir kez yapılır.
+- **Ağ bilgisi (modem, ağ geçidi, DNS, IPv6) ~5 sn süren PowerShell `Get-NetIPConfiguration` yerine Windows API ile okunur (~20 ms).** Panelin ilk açılışında bu kutu artık beklemez. OzeVPN'in kendi TUN bağdaştırıcısı atlanır, aynı DNS sunucusu iki kez listelenmez.
+- **Panel daha hafif:** Panel penceresi senkronizasyon, çeviri, bileşen güncellemesi, arka plan ağ trafiği, ping ve "geri yükle" balonu kapalı olarak açılır.
+- Kurulum durumu (Görev Zamanlayıcı sorgusu) bir dakika önbelleğe alınır; panel her baktığında `schtasks.exe` başlatılmaz. Görev eklenince ya da silinince önbellek hemen temizlenir.
+
+### Fixed
+- **Setup ile kurulumdan sonra ilk bağlantının "sing-box bulunamadı" hatası vermesi:** Kurulum sonunda açılan OzeVPN yönetici değildi ve motor dosyalarını `Program Files\OzeVPN\runtime` altına açamıyordu. Setup artık motoru kurulum sırasında açar; uygulama da hep yönetici çalışır.
+- **7777 portu başka bir programdaysa (ör. Terraria sunucusu) OzeVPN'in hiç açılmaması:** Tek kopya kontrolü portun açık olmasına bakıyordu; OzeVPN oturum anahtarlı adresi o programa açıp kapanıyordu. Artık tek kopya bir *named mutex* ile, porttaki programın OzeVPN olup olmadığı `/api/healthz` ile doğrulanır. Port başka bir programdaysa 7778–7799 arasında boş bir porta geçilir ve kaydedilir.
+- **Yönetici algılamanın "Sunucu" (LanmanServer) servisi kapalı sistemlerde yanılması:** `net session` yerine işlem belirtecinin yükseltilmiş olup olmadığına bakılır.
+- **Tepsiden "Paneli aç" her seferinde yeni pencere açıyordu:** Panel zaten açıksa artık yeni pencere açılmaz; mevcut pencere (simge durumundaysa geri getirilerek) öne alınır. Pencere henüz açılırken gelen ikinci tık da yeni pencere açmaz. İkinci kez çalıştırılan `OzeVPN.exe`, kısayol ve görev de aynı pencereyi öne getirir.
+- **Tepsi simgesine çift tıklayınca iki panel açılması:** Çift tık hem *bırakma* hem *çift tık* olayı üretiyordu ve ikisi de panel açıyordu. Artık yalnız tek tık (bırakma) paneli açar.
+- **Çıkış yapınca panel penceresinin ölü halde açık kalması:** *Çıkış* (tepsi ya da panel) panel penceresini de kapatır.
+- **Sistem proxy değişikliğini açık tarayıcıların geç görmesi:** Proxy değişince WinINET'e `INTERNET_OPTION_SETTINGS_CHANGED` / `REFRESH` bildirimi gönderilir.
+
+### Security
+- **Panel penceresi yöneticisiz açılır:** OzeVPN yönetici olarak çalışsa da Edge/Chrome panel penceresi Explorer'ın belirteciyle normal kullanıcı yetkisinde başlatılır. Kullanıcı başına kurulu Chrome (`%LOCALAPPDATA%`) hiçbir zaman yönetici olarak çalıştırılmaz.
+- **Çalışma klasöründen `.\bin\sing-box.exe` aranmaz:** Motor dosyaları yalnız doğrulanmış çalışma zamanı klasöründe aranır; yönetici süreç başlatıldığı klasördeki bir exe'yi çalıştırmaz.
+- **Yönetici süreç kullanıcı klasöründen ikili çalıştırmaz:** Yönetici olarak çalışan taşınabilir exe motoru `%LOCALAPPDATA%` yerine `Program Files\OzeVPN\runtime` altına açar. Görevler yalnız Program Files'taki exe'yi başlatır. Görev XML'i `%TEMP%` yerine bu korumalı klasöre yazılır; böylece okunmadan önce yetkisiz bir süreç tarafından değiştirilemez. Windows dışı DLL'ler System32'den mutlak yolla yüklenir.
+- Açılıştaki eski işlem temizliği yalnız aynı Windows oturumundaki işlemlere dokunur (hızlı kullanıcı değiştirmede başka kullanıcının OzeVPN'i etkilenmez).
+
+### CI
+- Release iş akışına **gerçek kurulum testi** eklendi: `OzeVPN-Setup.exe` sessiz kurulur. Test, motorun `{app}\runtime` altına SHA-256 doğrulamalı açıldığını, iki zamanlanmış görevin oluştuğunu, kurulu exe'nin motoru bulduğunu (`healthz.ready`) ve kaldırmanın exe ile görevleri sildiğini doğrular.
+
 ## [6.2.5] - 2026-12-02
 
 ### Fixed

@@ -65,7 +65,7 @@
   <!-- Typography -->
   <text x="196" y="98" fill="#f8fafc" font-family="'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif" font-size="52" font-weight="800" letter-spacing="-1.4">OzeVPN</text>
   <rect x="404" y="64" width="66" height="28" rx="14" fill="#0c2638" stroke="#0ea5e9" stroke-opacity="0.55" stroke-width="1"/>
-  <text x="437" y="82" text-anchor="middle" fill="#38bdf8" font-family="'Cascadia Mono', Consolas, monospace" font-size="13" font-weight="700">v6.2</text>
+  <text x="437" y="82" text-anchor="middle" fill="#38bdf8" font-family="'Cascadia Mono', Consolas, monospace" font-size="13" font-weight="700">v6.3</text>
 
   <text x="198" y="132" fill="#cbd5e1" font-family="'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif" font-size="17" font-weight="500">Anadolu Vaşağı · Öz'den gelen saf, izsiz hibrit tünel</text>
   <text x="198" y="160" fill="#94a3b8" font-family="'Cascadia Mono', Consolas, monospace" font-size="12.5">0 External Deps · WARP RTT Racer · Tor EU · GPL-3.0</text>

@@ -1,0 +1,5 @@
+v6.3.0 — Bellek ve Pil Optimizasyonu Sürümü
+
+- Android: sing-box çekirdeği için bellek tavanı (GOMEMLIMIT=24MiB, GOGC=50) eklendi; arka plan RAM tüketimi azaltıldı.
+- Android: Canlı hız bildirimi yalnızca içerik değiştiğinde (>= 6 sn) güncellenerek boşta SystemUI uyanmaları önlendi.
+- Masaüstü & Çekirdek: Yönetici TUN, yerel Windows API, uygulama (.exe) hariç tutma, Lazy Tor, Hysteria2/TUIC/VLESS mux, MTU seçici ve TR/EN modüler arayüz.
