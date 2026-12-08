@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-<a href="#mainContent" class="skip-link">Ana içeriğe geç</a>
+<a href="#mainContent" class="skip-link" data-i18n="app.skipLink">Ana içeriğe geç</a>
 <svg class="svg-sprite" aria-hidden="true" focusable="false">
 <symbol id="ico-shield" viewBox="0 0 24 24"><path d="M5 3.5l1.5 2.7 3 2.5q2.5-1 5 0l3-2.5L19 3.5l-.8 3.7.8 4.3 2 3.8-2.6 1.5.7 2.2-3.6 1.5-1.2-2.5q-2.3 1-4.6 0l-1.2 2.5-3.6-1.5.7-2.2L3 15.3l2-3.8.8-4.3z"/><path d="M7.8 12.6l3 1-.9 1.6-1.9-.9zm8.4 0l-3 1 .9 1.6 1.9-.9z"/></symbol>
 <symbol id="ico-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></symbol>
@@ -50,9 +50,12 @@
 </div>
 </div>
 <div class="topbar-actions">
-<button id="relaunchAdminBtn" type="button" class="btn secondary sm" title="Tüm uygulamaları ve oyunları tünelden geçirmek (ve Kill Switch) için yönetici olarak aç">
+<button id="relaunchAdminBtn" type="button" class="btn secondary sm" data-i18n-title="topbar.adminClosedTitle" title="Tüm uygulamaları ve oyunları tünelden geçirmek (ve Kill Switch) için yönetici olarak aç">
 <svg class="ico" aria-hidden="true"><use href="#ico-gamepad"/></svg>
-<span class="btn-label">Tüm sisteme aç</span>
+<span class="btn-label" data-i18n="topbar.adminClosed">Tüm sisteme aç</span>
+</button>
+<button id="langToggleBtn" type="button" class="btn secondary sm mono" data-i18n-title="topbar.langTitle" data-i18n-aria="topbar.langTitle" title="Switch language to English" aria-label="Switch language to English">
+<span id="langLabel">TR</span>
 </button>
 <button id="themeToggleBtn" type="button" class="btn icon-btn" title="Açık / Koyu tema değiştir" aria-label="Temayı değiştir" aria-pressed="false">
 <svg class="ico" id="themeIcon" aria-hidden="true"><use href="#ico-sun"/></svg>
@@ -60,55 +63,55 @@
 <div class="menu-wrap" id="toolsMenuWrap">
 <button id="toolsMenuBtn" type="button" class="btn secondary sm" aria-haspopup="menu" aria-expanded="false" aria-controls="toolsMenu">
 <svg class="ico" aria-hidden="true"><use href="#ico-menu"/></svg>
-<span>Araçlar</span>
+<span data-i18n="topbar.tools">Araçlar</span>
 <svg class="ico ico-xs" aria-hidden="true"><use href="#ico-chevron"/></svg>
 </button>
 <div id="toolsMenu" class="dropdown-menu hidden" role="menu" aria-labelledby="toolsMenuBtn">
 <button id="newIpBtn" type="button" class="menu-item" role="menuitem">
 <svg class="ico" aria-hidden="true"><use href="#ico-refresh"/></svg>
-<span>Yeni Avrupa IP</span>
+<span data-i18n="tools.newIp">Yeni Avrupa IP</span>
 </button>
 <button id="openWizardBtn" type="button" class="menu-item" role="menuitem">
 <svg class="ico" aria-hidden="true"><use href="#ico-wand"/></svg>
-<span>Kurulum Sihirbazı</span>
+<span data-i18n="tools.wizard">Kurulum Sihirbazı</span>
 </button>
 <button id="copyDiagBtn" type="button" class="menu-item" role="menuitem">
 <svg class="ico" aria-hidden="true"><use href="#ico-terminal"/></svg>
-<span>Tanılama Kopyala</span>
+<span data-i18n="tools.copyDiag">Tanılama Kopyala</span>
 </button>
 <button id="checkUpdateBtn" type="button" class="menu-item" role="menuitem">
 <svg class="ico" aria-hidden="true"><use href="#ico-refresh"/></svg>
-<span id="checkUpdateLabel">Güncelleme Kontrol Et</span>
+<span id="checkUpdateLabel" data-i18n="tools.checkUpdate">Güncelleme Kontrol Et</span>
 </button>
 <div class="menu-sep" role="separator"></div>
 <button id="emergencyResetBtn" type="button" class="menu-item" role="menuitem">
 <svg class="ico" aria-hidden="true"><use href="#ico-lifebuoy"/></svg>
-<span>Proxy Sıfırla (Acil)</span>
+<span data-i18n="tools.emergencyReset">Proxy Sıfırla (Acil)</span>
 </button>
 <button id="quitAppBtn" type="button" class="menu-item danger" role="menuitem">
 <svg class="ico" aria-hidden="true"><use href="#ico-logout"/></svg>
-<span>OzeVPN'i Kapat</span>
+<span data-i18n="tools.quit">OzeVPN'i Kapat</span>
 </button>
 </div>
 </div>
 </div>
 </header>
-<nav class="nav-tabs" role="tablist" aria-label="Ana Görünümler">
+<nav class="nav-tabs" role="tablist" data-i18n-aria="nav.aria" aria-label="Ana Görünümler">
 <button type="button" class="nav-tab active" id="navBtn-home" role="tab" aria-selected="true" aria-controls="view-home" tabindex="0" data-view="home">
 <svg class="ico" aria-hidden="true"><use href="#ico-shield"/></svg>
-<span>Bağlantı</span>
+<span data-i18n="nav.home">Bağlantı</span>
 </button>
 <button type="button" class="nav-tab" id="navBtn-sites" role="tab" aria-selected="false" aria-controls="view-sites" tabindex="-1" data-view="sites">
 <svg class="ico" aria-hidden="true"><use href="#ico-globe"/></svg>
-<span>Siteler &amp; Test</span>
+<span data-i18n="nav.sites">Siteler &amp; Test</span>
 </button>
 <button type="button" class="nav-tab" id="navBtn-network" role="tab" aria-selected="false" aria-controls="view-network" tabindex="-1" data-view="network">
 <svg class="ico" aria-hidden="true"><use href="#ico-sliders"/></svg>
-<span>Ağ &amp; Gelişmiş</span>
+<span data-i18n="nav.network">Ağ &amp; Gelişmiş</span>
 </button>
 <button type="button" class="nav-tab" id="navBtn-logs" role="tab" aria-selected="false" aria-controls="view-logs" tabindex="-1" data-view="logs">
 <svg class="ico" aria-hidden="true"><use href="#ico-terminal"/></svg>
-<span>Günlük</span>
+<span data-i18n="nav.logs">Günlük</span>
 </button>
 </nav>
 <noscript>
@@ -117,102 +120,102 @@
 <div id="offlineBanner" class="offline-banner hidden" role="alert">
 <div class="offline-copy">
 <svg class="ico" aria-hidden="true"><use href="#ico-alert"/></svg>
-<span id="offlineBannerText">OzeVPN arka plan servisine ulaşılamıyor. Uygulama kapatılmış olabilir.</span>
+<span id="offlineBannerText" data-i18n="offline.banner">OzeVPN arka plan servisine ulaşılamıyor. Uygulama kapatılmış olabilir.</span>
 </div>
-<button id="retryConnBtn" type="button" class="btn secondary sm">Yeniden Dene</button>
+<button id="retryConnBtn" type="button" class="btn secondary sm" data-i18n="offline.retry">Yeniden Dene</button>
 </div>
 <main id="mainContent" class="main-shell" tabindex="-1">
 <section class="view-panel active" id="view-home" role="tabpanel" aria-labelledby="navBtn-home" tabindex="0">
 <div class="panel lynx-hero" id="cockpitHero" data-state="disconnected">
 <div class="hero-stage">
-<button id="powerBtn" type="button" class="power-btn disconnected" aria-label="Bağlan" aria-pressed="false" title="Bağlan / Kes (Alt+C)">
+<button id="powerBtn" type="button" class="power-btn disconnected" aria-label="Bağlan" aria-pressed="false" data-i18n-title="status.powerTitle" title="Bağlan / Kes (Alt+C)">
 <span class="power-ring" aria-hidden="true"></span>
 <img class="lynx-hero-img" src="/brand.png" alt="" width="86" height="86" />
 </button>
 <div class="power-meta" role="status" aria-live="polite" aria-atomic="true">
 <div class="status-line">
-<h2 id="statusText" class="status-title">Bağlı Değil</h2>
+<h2 id="statusText" class="status-title" data-i18n="status.disconnected">Bağlı Değil</h2>
 <span id="uptimeBadge" class="uptime-badge mono hidden">00:00</span>
 </div>
-<p id="statusSub" class="status-sub">Hazır — Tek tıkla engelsiz ve düşük pingli bağlantıya geç</p>
+<p id="statusSub" class="status-sub" data-i18n="status.readySub">Hazır — Tek tıkla engelsiz ve düşük pingli bağlantıya geç</p>
 </div>
 </div>
 <div class="hero-metrics">
 <div class="metric-pill">
-<span class="metric-label">Çıkış</span>
+<span class="metric-label" data-i18n="metrics.exit">Çıkış</span>
 <span class="metric-val mono" id="coloBadge">—</span>
 </div>
 <div class="metric-pill">
-<span class="metric-label">Kapsam</span>
+<span class="metric-label" data-i18n="metrics.scope">Kapsam</span>
 <span class="metric-val mono" id="protoBadge">Proxy</span>
 </div>
 <div class="metric-pill metric-wide">
-<span class="metric-label">Canlı Trafik</span>
+<span class="metric-label" data-i18n="metrics.traffic">Canlı Trafik</span>
 <span class="metric-val mono" id="liveTrafficVal">—</span>
 </div>
-<button id="maskIpBtn" type="button" class="btn ghost sm" aria-pressed="false" title="Ekran paylaşımı için IP ve modem bilgilerini gizle">
+<button id="maskIpBtn" type="button" class="btn ghost sm" aria-pressed="false" data-i18n-title="metrics.maskTitle" title="Ekran paylaşımı için IP ve modem bilgilerini gizle">
 <svg class="ico" id="maskIpIcon" aria-hidden="true"><use href="#ico-eye"/></svg>
-<span id="maskIpLabel">IP Gizle</span>
+<span id="maskIpLabel" data-i18n="metrics.maskHide">IP Gizle</span>
 </button>
 </div>
 <div class="control-box exit-row">
-<label for="exitCountrySelect">Çıkış Konumu</label>
-<select id="exitCountrySelect" aria-describedby="exitCountryHint"><option value="">Otomatik (Önerilen)</option></select>
-<p id="exitCountryHint" class="exit-hint">Web sitelerinin seni hangi ülkeden göreceği. Otomatik en hızlısı.</p>
+<label for="exitCountrySelect" data-i18n="exit.label">Çıkış Konumu</label>
+<select id="exitCountrySelect" aria-describedby="exitCountryHint"><option value="" data-i18n="exit.auto">Otomatik (Önerilen)</option></select>
+<p id="exitCountryHint" class="exit-hint" data-i18n="exit.hintDefault">Web sitelerinin seni hangi ülkeden göreceği. Otomatik en hızlısı.</p>
 </div>
 </div>
 <div class="panel health-card" role="status" aria-live="polite">
-<p class="health-verdict" id="healthVerdict" data-l="off">Durum kontrol ediliyor…</p>
+<p class="health-verdict" id="healthVerdict" data-l="off" data-i18n="health.checking">Durum kontrol ediliyor…</p>
 <ul class="health-list" id="healthList"></ul>
 </div>
 <div class="panel">
 <div class="panel-head">
-<h2 class="panel-title" id="modeGroupLabel">Bağlantı Modu</h2>
-<span class="panel-meta">Anlık geçiş</span>
+<h2 class="panel-title" id="modeGroupLabel" data-i18n="mode.title">Bağlantı Modu</h2>
+<span class="panel-meta" data-i18n="mode.meta">Anlık geçiş</span>
 </div>
 <div class="mode-seg" id="modeGrid" role="group" aria-labelledby="modeGroupLabel">
 <button type="button" class="mode-row active" data-mode="full" aria-pressed="true">
 <svg class="ico" aria-hidden="true"><use href="#ico-globe"/></svg>
-<span>Tam Koruma</span>
+<span data-i18n="mode.full">Tam Koruma</span>
 </button>
 <button type="button" class="mode-row" data-mode="smart" aria-pressed="false">
 <svg class="ico" aria-hidden="true"><use href="#ico-zap"/></svg>
-<span>Hibrit TR</span>
+<span data-i18n="mode.smart">Hibrit TR</span>
 </button>
 <button type="button" class="mode-row" data-mode="pac" aria-pressed="false">
 <svg class="ico" aria-hidden="true"><use href="#ico-target"/></svg>
-<span>Seçili Siteler</span>
+<span data-i18n="mode.pac">Seçili Siteler</span>
 </button>
 </div>
-<p class="mode-hint" id="modeHintText">Tüm engelli siteler ve servisler ek ayar yapmadan şifreli tünelden açılır.</p>
+<p class="mode-hint" id="modeHintText" data-i18n="mode.hintFull">Tüm engelli siteler ve servisler ek ayar yapmadan şifreli tünelden açılır.</p>
 <div class="hairline-list" aria-label="Hızlı Koruma Ayarları">
 <label class="switch-row">
 <span class="switch-copy">
-<span class="switch-title">Reklam &amp; Takipçi Kalkanı</span>
-<span class="switch-desc">28 ağır reklam ve izleyici ağını DNS katmanında engeller.</span>
+<span class="switch-title" data-i18n="quick.adblockTitle">Reklam &amp; Takipçi Kalkanı</span>
+<span class="switch-desc" data-i18n="quick.adblockDesc">28 ağır reklam ve izleyici ağını DNS katmanında engeller.</span>
 </span>
 <input type="checkbox" class="switch-input" role="switch" id="adBlockToggle" checked />
 </label>
 <label class="switch-row">
 <span class="switch-copy">
-<span class="switch-title">Kill Switch</span>
-<span class="switch-desc">Tünel koparsa interneti keser, gerçek IP'n sızmaz (yönetici modu gerekir).</span>
+<span class="switch-title" data-i18n="quick.ksTitle">Kill Switch</span>
+<span class="switch-desc" data-i18n="quick.ksDesc">Tünel koparsa interneti keser, gerçek IP'n sızmaz (yönetici modu gerekir).</span>
 </span>
 <input type="checkbox" class="switch-input" role="switch" id="killSwitchToggle" />
 </label>
 <div class="switch-row">
 <span class="switch-copy">
-<span class="switch-title" id="adminTaskTitle">Açılışta otomatik başlat</span>
-<span class="switch-desc" id="adminTaskSub">Bir kez yönetici onayı ver; sonra her açılışta sormadan tüm sistem modunda başlar.</span>
+<span class="switch-title" id="adminTaskTitle" data-i18n="quick.adminTaskTitle">Açılışta otomatik başlat</span>
+<span class="switch-desc" id="adminTaskSub" data-i18n="quick.adminTaskDesc">Bir kez yönetici onayı ver; sonra her açılışta sormadan tüm sistem modunda başlar.</span>
 </span>
-<button id="setupAdminTaskBtn" type="button" class="btn primary sm nowrap">1 Kez Kur</button>
+<button id="setupAdminTaskBtn" type="button" class="btn primary sm nowrap" data-i18n="quick.adminBtnSetup">1 Kez Kur</button>
 </div>
 </div>
 <div class="quick-bar">
-<span class="shortcut-hint mono">Alt+C Bağlan · Alt+T Test</span>
+<span class="shortcut-hint mono" data-i18n="quick.shortcuts">Alt+C Bağlan · Alt+T Test</span>
 <button id="quickTestJumpBtn" type="button" class="btn ghost sm">
 <svg class="ico" aria-hidden="true"><use href="#ico-activity"/></svg>
-<span>Hız &amp; Erişim Testi →</span>
+<span data-i18n="quick.jumpTest">Hız &amp; Erişim Testi →</span>
 </button>
 </div>
 </div>
@@ -221,35 +224,35 @@
 <div class="panel">
 <div class="card-header">
 <div class="card-header-copy">
-<h2 class="panel-title">Canlı Erişim, Hız &amp; Site Kurtarıcı</h2>
-<p class="muted-text" id="traceSummary" role="status" aria-live="polite">Çıkış IP, indirme hızı ve 6 hedefin erişim gecikmesini tek tıkla ölç.</p>
+<h2 class="panel-title" data-i18n="sites.title">Canlı Erişim, Hız &amp; Site Kurtarıcı</h2>
+<p class="muted-text" id="traceSummary" role="status" aria-live="polite" data-i18n="sites.traceDefault">Çıkış IP, indirme hızı ve 6 hedefin erişim gecikmesini tek tıkla ölç.</p>
 </div>
 <div class="btn-group">
 <button id="speedBtn" type="button" class="btn secondary sm">
 <svg class="ico" aria-hidden="true"><use href="#ico-activity"/></svg>
-<span>Hız Ölç</span>
+<span data-i18n="sites.speedBtn">Hız Ölç</span>
 </button>
 <button id="probeBtn" type="button" class="btn primary sm">
 <svg class="ico" aria-hidden="true"><use href="#ico-zap"/></svg>
-<span>Test Et</span>
+<span data-i18n="sites.probeBtn">Test Et</span>
 </button>
 </div>
 </div>
 <div class="speed-strip hidden" id="speedStrip" aria-label="Hız testi ölçümleri">
-<div class="speed-cell"><span class="tele-label">İndirme</span><span class="speed-val mono" id="speedMbps">—</span></div>
-<div class="speed-cell"><span class="tele-label">Gecikme</span><span class="speed-val mono" id="speedPing">—</span></div>
-<div class="speed-cell"><span class="tele-label">Jitter</span><span class="speed-val mono" id="speedJitter">—</span></div>
-<div class="speed-cell"><span class="tele-label">Hat</span><span class="speed-val mono" id="speedPath">—</span></div>
+<div class="speed-cell"><span class="tele-label" data-i18n="sites.speedDown">İndirme</span><span class="speed-val mono" id="speedMbps">—</span></div>
+<div class="speed-cell"><span class="tele-label" data-i18n="sites.speedPing">Gecikme</span><span class="speed-val mono" id="speedPing">—</span></div>
+<div class="speed-cell"><span class="tele-label" data-i18n="sites.speedJitter">Jitter</span><span class="speed-val mono" id="speedJitter">—</span></div>
+<div class="speed-cell"><span class="tele-label" data-i18n="sites.speedPath">Hat</span><span class="speed-val mono" id="speedPath">—</span></div>
 </div>
 <div class="probe-grid" id="probeGrid">
-<div class="probe-empty">Gerçek erişim gecikmelerini görmek için <strong>Test Et</strong> veya <strong>Hız Ölç</strong> butonuna bas.</div>
+<div class="probe-empty" data-i18n="sites.probeEmpty">Gerçek erişim gecikmelerini görmek için Test Et veya Hız Ölç butonuna bas.</div>
 </div>
 <div class="field-group rescue-row">
-<label class="field-label" for="rescueInput">Site Kurtarıcı — açılmayan siteyi test et veya Avrupa çıkışına al (kısayol: <kbd>/</kbd>)</label>
+<label class="field-label" for="rescueInput" data-i18n="sites.rescueLabel">Site Kurtarıcı — açılmayan siteyi test et veya Avrupa çıkışına al (kısayol: /)</label>
 <div class="add-row">
-<input id="rescueInput" type="text" class="mono" spellcheck="false" autocomplete="off" aria-describedby="rescueResult" placeholder="wattpad.com veya roblox.com" />
-<button id="rescueTestBtn" type="button" class="btn secondary">Kontrol Et</button>
-<button id="rescueAddBtn" type="button" class="btn primary">Avrupa'ya Al</button>
+<input id="rescueInput" type="text" class="mono" spellcheck="false" autocomplete="off" aria-describedby="rescueResult" data-i18n-placeholder="sites.rescuePlaceholder" placeholder="wattpad.com veya roblox.com" />
+<button id="rescueTestBtn" type="button" class="btn secondary" data-i18n="sites.rescueTest">Kontrol Et</button>
+<button id="rescueAddBtn" type="button" class="btn primary" data-i18n="sites.rescueAdd">Avrupa'ya Al</button>
 </div>
 </div>
 <div id="rescueResult" class="rescue-result muted-small" role="status" aria-live="polite"></div>
@@ -258,91 +261,114 @@
 <div class="tabs" role="tablist" aria-label="Site Yönlendirme Listeleri">
 <button type="button" class="tab active" id="tabBtn-bypass" role="tab" aria-selected="true" aria-controls="tab-bypass" tabindex="0" data-tab="bypass">
 <svg class="ico" aria-hidden="true"><use href="#ico-zap"/></svg>
-<span>Direkt Geç (TR)</span>
+<span data-i18n="sites.tabBypass">Direkt Geç (TR)</span>
 </button>
 <button type="button" class="tab" id="tabBtn-tunnel" role="tab" aria-selected="false" aria-controls="tab-tunnel" tabindex="-1" data-tab="tunnel">
 <svg class="ico" aria-hidden="true"><use href="#ico-globe"/></svg>
-<span>Tünele Al (PAC &amp; Avrupa)</span>
+<span data-i18n="sites.tabTunnel">Tünele Al (PAC &amp; Avrupa)</span>
+</button>
+<button type="button" class="tab" id="tabBtn-apps" role="tab" aria-selected="false" aria-controls="tab-apps" tabindex="-1" data-tab="apps">
+<svg class="ico" aria-hidden="true"><use href="#ico-laptop"/></svg>
+<span data-i18n="sites.tabApps">Uygulamalar (.exe)</span>
 </button>
 </div>
 <div class="tab-panel active" id="tab-bypass" role="tabpanel" aria-labelledby="tabBtn-bypass" tabindex="0">
-<p class="muted-text">Hibrit modda bu siteler tünele <strong>girmez</strong>, doğrudan yerel internet hızında açılır.</p>
+<p class="muted-text" data-i18n="sites.bypassDesc">Hibrit modda bu siteler tünele girmez, doğrudan yerel internet hızında açılır.</p>
 <div id="bypassPresets" class="hairline-list preset-list"></div>
 <div class="field-group">
-<label class="field-label" for="customBypassInput">Direkt geçecek özel site ekle</label>
+<label class="field-label" for="customBypassInput" data-i18n="sites.bypassLabel">Direkt geçecek özel site ekle</label>
 <div class="add-row">
-<input id="customBypassInput" type="text" class="mono" spellcheck="false" autocomplete="off" aria-describedby="bypassErr" placeholder="yemeksepeti.com veya bankam.com.tr" />
-<button id="addBypassBtn" type="button" class="btn primary">Ekle</button>
+<input id="customBypassInput" type="text" class="mono" spellcheck="false" autocomplete="off" aria-describedby="bypassErr" data-i18n-placeholder="sites.bypassPlaceholder" placeholder="yemeksepeti.com veya bankam.com.tr" />
+<button id="addBypassBtn" type="button" class="btn primary" data-i18n="sites.addBtn">Ekle</button>
 </div>
 <div id="bypassErr" class="inline-error hidden" role="alert"></div>
 </div>
 <div id="customBypassChips" class="chip-list"></div>
 </div>
 <div class="tab-panel" id="tab-tunnel" role="tabpanel" aria-labelledby="tabBtn-tunnel" tabindex="0" hidden>
-<p class="muted-text">Seçili Siteler (PAC) modunda veya Site Kurtarıcı ile tünele alınan alan adları.</p>
+<p class="muted-text" data-i18n="sites.tunnelDesc">Seçili Siteler (PAC) modunda veya Site Kurtarıcı ile tünele alınan alan adları.</p>
 <div id="tunnelPresets" class="hairline-list preset-list"></div>
 <div class="field-group">
-<label class="field-label" for="customTunnelInput">Özel olarak tünele alınacak site ekle</label>
+<label class="field-label" for="customTunnelInput" data-i18n="sites.tunnelLabel">Özel olarak tünele alınacak site ekle</label>
 <div class="add-row">
-<input id="customTunnelInput" type="text" class="mono" spellcheck="false" autocomplete="off" aria-describedby="tunnelErr" placeholder="reddit.com veya engellisite.com" />
-<button id="addTunnelBtn" type="button" class="btn primary">Ekle</button>
+<input id="customTunnelInput" type="text" class="mono" spellcheck="false" autocomplete="off" aria-describedby="tunnelErr" data-i18n-placeholder="sites.tunnelPlaceholder" placeholder="reddit.com veya engellisite.com" />
+<button id="addTunnelBtn" type="button" class="btn primary" data-i18n="sites.addBtn">Ekle</button>
 </div>
 <div id="tunnelErr" class="inline-error hidden" role="alert"></div>
 </div>
 <div id="customTunnelChips" class="chip-list"></div>
+</div>
+<div class="tab-panel" id="tab-apps" role="tabpanel" aria-labelledby="tabBtn-apps" tabindex="0" hidden>
+<p class="muted-text" data-i18n="sites.appsDesc">Tam Koruma ve Hibrit modlarında bu Windows uygulamaları VPN tüneline girmez, doğrudan normal internetinden çıkar (örn: obs64.exe, steam.exe).</p>
+<div class="chip-list" id="quickBypassApps" aria-label="Hızlı ekle">
+<span class="muted-small" data-i18n="sites.appsQuickLabel">Hızlı Ekle:</span>
+<button type="button" class="btn secondary sm mono" data-app="obs64.exe">+ obs64.exe</button>
+<button type="button" class="btn secondary sm mono" data-app="steam.exe">+ steam.exe</button>
+<button type="button" class="btn secondary sm mono" data-app="epicgameslauncher.exe">+ epicgameslauncher.exe</button>
+<button type="button" class="btn secondary sm mono" data-app="qbittorrent.exe">+ qbittorrent.exe</button>
+</div>
+<div class="field-group">
+<label class="field-label" for="customBypassAppInput" data-i18n="sites.appsLabel">Tünelden hariç tutulacak uygulama ekle (.exe)</label>
+<div class="add-row">
+<input id="customBypassAppInput" type="text" class="mono" spellcheck="false" autocomplete="off" aria-describedby="bypassAppErr" data-i18n-placeholder="sites.appsPlaceholder" placeholder="obs64.exe veya steam.exe" />
+<button id="addBypassAppBtn" type="button" class="btn primary" data-i18n="sites.addBtn">Ekle</button>
+</div>
+<div id="bypassAppErr" class="inline-error hidden" role="alert"></div>
+</div>
+<div id="customBypassAppChips" class="chip-list"></div>
 </div>
 </div>
 </section>
 <section class="view-panel" id="view-network" role="tabpanel" aria-labelledby="navBtn-network" tabindex="0" hidden>
 <div class="panel">
 <div class="panel-head">
-<h2 class="panel-title">Başlangıç, Paylaşım &amp; Gizlilik</h2>
-<span class="panel-meta">Windows &amp; Yerel Ağ</span>
+<h2 class="panel-title" data-i18n="net.startTitle">Başlangıç, Paylaşım &amp; Gizlilik</h2>
+<span class="panel-meta" data-i18n="net.startMeta">Windows &amp; Yerel Ağ</span>
 </div>
 <div class="hairline-list">
 <div class="switch-row">
 <span class="switch-copy">
-<span class="switch-title" id="residentTitle">Yerleşik Başlangıç: Kapalı</span>
-<span class="switch-desc" id="residentSub">Aç/Kapa modunda — sadece sen açınca çalışır.</span>
+<span class="switch-title" id="residentTitle" data-i18n="net.residentOff">Yerleşik Başlangıç: Kapalı</span>
+<span class="switch-desc" id="residentSub" data-i18n="net.residentOffSub">Aç/Kapa modunda — sadece sen açınca çalışır.</span>
 </span>
-<button id="toggleResidentBtn" type="button" class="btn secondary sm nowrap">Yerleşik Yap</button>
+<button id="toggleResidentBtn" type="button" class="btn secondary sm nowrap" data-i18n="net.makeResident">Yerleşik Yap</button>
 </div>
 <label class="switch-row">
 <span class="switch-copy">
-<span class="switch-title">Ev Ağıyla Paylaş (Telefon / TV)</span>
-<span class="switch-desc">Aynı Wi-Fi'deki telefon/TV'yi bu PC üzerinden engelsiz çıkarır.</span>
+<span class="switch-title" data-i18n="net.shareLanTitle">Ev Ağıyla Paylaş (Telefon / TV)</span>
+<span class="switch-desc" data-i18n="net.shareLanDesc">Aynı Wi-Fi'deki telefon/TV'yi bu PC üzerinden engelsiz çıkarır.</span>
 </span>
 <input type="checkbox" class="switch-input" role="switch" id="shareLanToggle" />
 </label>
 <div id="lanShareBar" class="lan-share-bar hidden">
 <span class="mono" id="lanShareAddr">—</span>
-<button id="copyLanBtn" type="button" class="btn secondary sm nowrap">Kopyala</button>
+<button id="copyLanBtn" type="button" class="btn secondary sm nowrap" data-i18n="net.copyBtn">Kopyala</button>
 </div>
 <label class="switch-row">
 <span class="switch-copy">
-<span class="switch-title">Tor Snowflake Köprü Modu</span>
-<span class="switch-desc">Okul veya işyeri güvenlik duvarı doğrudan Tor'u engelliyorsa aç.</span>
+<span class="switch-title" data-i18n="net.torBridgeTitle">Tor Snowflake Köprü Modu</span>
+<span class="switch-desc" data-i18n="net.torBridgeDesc">Okul veya işyeri güvenlik duvarı doğrudan Tor'u engelliyorsa aç.</span>
 </span>
 <input type="checkbox" class="switch-input" role="switch" id="torBridgeToggle" />
 </label>
 <label class="switch-row">
 <span class="switch-copy">
-<span class="switch-title">Yerel Ağı (LAN) İzole Et</span>
-<span class="switch-desc">Halka açık Wi-Fi'da özel ağ (<code class="mono">192.168.x.x</code>) erişimini keser.</span>
+<span class="switch-title" data-i18n="net.blockLanTitle">Yerel Ağı (LAN) İzole Et</span>
+<span class="switch-desc" data-i18n="net.blockLanDesc">Halka açık Wi-Fi'da özel ağ (192.168.x.x) erişimini keser.</span>
 </span>
 <input type="checkbox" class="switch-input" role="switch" id="blockLanToggle" />
 </label>
 <label class="switch-row">
 <span class="switch-copy">
-<span class="switch-title">Harici Başlangıç Sorgusunu Kapat</span>
-<span class="switch-desc">Açılışta otomatik ülke sorgusu gönderilmez.</span>
+<span class="switch-title" data-i18n="net.disableProbeTitle">Harici Başlangıç Sorgusunu Kapat</span>
+<span class="switch-desc" data-i18n="net.disableProbeDesc">Açılışta otomatik ülke sorgusu gönderilmez.</span>
 </span>
 <input type="checkbox" class="switch-input" role="switch" id="disableNetProbeToggle" />
 </label>
 <label class="switch-row">
 <span class="switch-copy">
-<span class="switch-title">Otomatik Güncelleme Kontrolü</span>
-<span class="switch-desc">Günde bir kez GitHub'da yeni sürüm var mı bakar, varsa bildirir. Yalnız sürüm etiketi okunur.</span>
+<span class="switch-title" data-i18n="net.autoUpdateTitle">Otomatik Güncelleme Kontrolü</span>
+<span class="switch-desc" data-i18n="net.autoUpdateDesc">Günde bir kez GitHub'da yeni sürüm var mı bakar, varsa bildirir. Yalnız sürüm etiketi okunur.</span>
 </span>
 <input type="checkbox" class="switch-input" role="switch" id="autoUpdateToggle" />
 </label>
@@ -350,34 +376,43 @@
 </div>
 <div class="panel">
 <div class="panel-head">
-<h2 class="panel-title">Çıkış Motoru &amp; Protokol</h2>
+<h2 class="panel-title" data-i18n="net.engineTitle">Çıkış Motoru &amp; Protokol</h2>
 <span class="panel-meta mono">sing-box</span>
 </div>
 <div class="control-stack">
 <div class="control-box">
-<label for="engineProfileSelect">Çıkış Motoru</label>
+<label for="engineProfileSelect" data-i18n="net.engineLabel">Çıkış Motoru</label>
 <select id="engineProfileSelect">
-<option value="hybrid_eu">Hibrit: WARP WireGuard + Avrupa Tor</option>
-<option value="tor_eu">Saf Avrupa Tor (0 Kurulum)</option>
-<option value="warp_fast">Sadece WARP WireGuard (En Düşük Ping)</option>
-<option value="custom">Özel Sunucu (VLESS / WireGuard / VPS)</option>
+<option value="hybrid_eu" data-i18n="net.profHybrid">Hibrit: WARP WireGuard + Avrupa Tor</option>
+<option value="tor_eu" data-i18n="net.profTor">Saf Avrupa Tor (0 Kurulum)</option>
+<option value="warp_fast" data-i18n="net.profWarp">Sadece WARP WireGuard (En Düşük Ping)</option>
+<option value="custom" data-i18n="net.profCustom">Özel Sunucu (VLESS / Hysteria2 / TUIC / WireGuard)</option>
 </select>
 </div>
 <div class="control-box">
-<label for="protocolSelect">WARP Protokolü</label>
+<label for="protocolSelect" data-i18n="net.protoLabel">WARP Protokolü</label>
 <select id="protocolSelect">
-<option value="Auto">Otomatik (Yerleşik WireGuard → MASQUE)</option>
-<option value="WireGuard">WireGuard (Tam TCP + UDP Oyun)</option>
-<option value="MASQUE">MASQUE (HTTP/3 Yedek Proxy)</option>
+<option value="Auto" data-i18n="net.protoAuto">Otomatik (Yerleşik WireGuard → MASQUE)</option>
+<option value="WireGuard" data-i18n="net.protoWg">WireGuard (Tam TCP + UDP Oyun)</option>
+<option value="MASQUE" data-i18n="net.protoMasque">MASQUE (HTTP/3 Yedek Proxy)</option>
+</select>
+</div>
+<div class="control-box">
+<label for="wgMtuSelect" data-i18n="net.mtuLabel">WireGuard / TUN MTU</label>
+<select id="wgMtuSelect">
+<option value="0" data-i18n="net.mtuAuto">Otomatik 1280 (CGNAT / PPPoE Güvenli)</option>
+<option value="1360" data-i18n="net.mtu1360">Dengeli 1360</option>
+<option value="1400" data-i18n="net.mtu1400">Fiber 1400</option>
+<option value="1420" data-i18n="net.mtu1420">Maksimum 1420</option>
 </select>
 </div>
 </div>
 <div id="customServerBox" class="field-group hidden">
-<label class="field-label" for="customServerInput">Özel Sunucu Bağlantısı (VLESS+TLS/Reality veya WireGuard .conf)</label>
+<label class="field-label" for="customServerInput" data-i18n="net.customLabel">Özel Sunucu Bağlantısı (VLESS, Hysteria2, TUIC veya WireGuard .conf)</label>
 <div class="add-row">
-<input id="customServerInput" type="text" class="mono" spellcheck="false" autocomplete="off" aria-describedby="customServerErr" placeholder="vless:// veya WireGuard .conf yapıştır" />
-<button id="saveServerBtn" type="button" class="btn primary">Kaydet</button>
-<button id="clearServerBtn" type="button" class="btn secondary hidden" title="Kayıtlı özel sunucu anahtarını sil">Temizle</button>
+<input id="customServerInput" type="text" class="mono" spellcheck="false" autocomplete="off" aria-describedby="customServerErr" data-i18n-placeholder="net.customPlaceholder" placeholder="vless://, hysteria2://, tuic:// veya WireGuard .conf" />
+<button id="saveServerBtn" type="button" class="btn primary" data-i18n="net.saveBtn">Kaydet</button>
+<button id="clearServerBtn" type="button" class="btn secondary hidden" data-i18n="net.clearBtn" data-i18n-title="net.clearTitle" title="Kayıtlı özel sunucu anahtarını sil">Temizle</button>
 </div>
 <div id="customServerErr" class="inline-error hidden" role="alert"></div>
 </div>
@@ -385,13 +420,13 @@
 <div class="panel">
 <div class="router-box">
 <div class="panel-head">
-<h2 class="panel-title">OpenWrt Router &amp; Ortak Avrupa VPS</h2>
-<span class="panel-meta">Tüm Ev</span>
+<h2 class="panel-title" data-i18n="net.routerTitle">OpenWrt Router &amp; Ortak Avrupa VPS</h2>
+<span class="panel-meta" data-i18n="net.routerMeta">Tüm Ev</span>
 </div>
-<p class="muted-text">Evdeki tüm cihazların (PC, telefon, TV, konsol) tek merkezden engelsiz çalışması için <code class="mono">sing-box</code> ayarını indirip OpenWrt router'a yükleyebilirsin.</p>
+<p class="muted-text" data-i18n="net.routerDesc">Evdeki tüm cihazların (PC, telefon, TV, konsol) tek merkezden engelsiz çalışması için sing-box ayarını indirip OpenWrt router'a yükleyebilirsin.</p>
 <div class="router-actions">
-<a href="/api/export/openwrt" download="sing-box-openwrt.json" class="btn primary sm">sing-box-openwrt.json İndir</a>
-<a href="/proxy.pac" target="_blank" rel="noopener noreferrer" class="btn secondary sm">Aktif PAC Dosyasını Gör<span class="sr-only"> (yeni sekmede açılır)</span></a>
+<a href="/api/export/openwrt" download="sing-box-openwrt.json" class="btn primary sm" data-i18n="net.routerDownload">sing-box-openwrt.json İndir</a>
+<a href="/proxy.pac" target="_blank" rel="noopener noreferrer" class="btn secondary sm"><span data-i18n="net.routerPac">Aktif PAC Dosyasını Gör</span><span class="sr-only"> (yeni sekmede açılır)</span></a>
 </div>
 <div class="hint-box mono">router/openwrt-setup.sh · router/README.md · vps/setup-vps.sh</div>
 </div>
@@ -400,37 +435,37 @@
 <section class="view-panel" id="view-logs" role="tabpanel" aria-labelledby="navBtn-logs" tabindex="0" hidden>
 <div class="panel">
 <div class="panel-head">
-<h2 class="panel-title">Canlı Tünel Akışı &amp; Ağ Telemetrisi</h2>
+<h2 class="panel-title" data-i18n="logs.title">Canlı Tünel Akışı &amp; Ağ Telemetrisi</h2>
 <span class="panel-meta mono">127.0.0.1</span>
 </div>
 <div class="route-schematic" id="routeSchematic" data-state="disconnected" aria-label="Canlı tünel akış şeması">
 <div class="route-node" id="nodeDevice">
 <span class="node-icon" aria-hidden="true"><svg class="ico"><use href="#ico-laptop"/></svg></span>
-<span class="node-label">Cihaz</span>
-<span class="node-val mono" id="nodeDeviceVal">Yerel</span>
+<span class="node-label" data-i18n="logs.device">Cihaz</span>
+<span class="node-val mono" id="nodeDeviceVal" data-i18n="logs.deviceLocal">Yerel</span>
 </div>
 <div class="route-link" aria-hidden="true"><span class="route-pulse"></span></div>
 <div class="route-node" id="nodeLayer">
 <span class="node-icon" aria-hidden="true"><svg class="ico"><use href="#ico-layers"/></svg></span>
-<span class="node-label">Katman</span>
+<span class="node-label" data-i18n="logs.layer">Katman</span>
 <span class="node-val mono" id="nodeLayerVal">Proxy</span>
 </div>
 <div class="route-link" aria-hidden="true"><span class="route-pulse"></span></div>
 <div class="route-node" id="nodeTunnel">
 <span class="node-icon" aria-hidden="true"><svg class="ico"><use href="#ico-shield"/></svg></span>
-<span class="node-label">Tünel</span>
-<span class="node-val mono" id="nodeTunnelVal">Beklemede</span>
+<span class="node-label" data-i18n="logs.tunnel">Tünel</span>
+<span class="node-val mono" id="nodeTunnelVal" data-i18n="logs.waiting">Beklemede</span>
 </div>
 <div class="route-link" aria-hidden="true"><span class="route-pulse"></span></div>
 <div class="route-node" id="nodeExit">
 <span class="node-icon" aria-hidden="true"><svg class="ico"><use href="#ico-globe"/></svg></span>
-<span class="node-label">Çıkış</span>
+<span class="node-label" data-i18n="logs.exit">Çıkış</span>
 <span class="node-val mono" id="nodeExitVal">—</span>
 </div>
 </div>
 <div class="tele-grid">
-<div class="tele-item"><span class="tele-label">Ağ &amp; Modem</span><span class="tele-val mono" id="modemHint">Taranıyor...</span></div>
-<div class="tele-item"><span class="tele-label">Aktif DNS</span><span class="tele-val mono" id="dnsInfo">—</span></div>
+<div class="tele-item"><span class="tele-label" data-i18n="logs.netModem">Ağ &amp; Modem</span><span class="tele-val mono" id="modemHint" data-i18n="logs.scanning">Taranıyor...</span></div>
+<div class="tele-item"><span class="tele-label" data-i18n="logs.dns">Aktif DNS</span><span class="tele-val mono" id="dnsInfo">—</span></div>
 <div class="tele-item"><span class="tele-label">IPv6</span><span class="tele-val mono" id="ipv6Info">—</span></div>
 </div>
 </div>
@@ -438,82 +473,82 @@
 <div class="panel-head tight">
 <span class="panel-title-sm">
 <svg class="ico" aria-hidden="true"><use href="#ico-terminal"/></svg>
-<span>Sistem Günlüğü</span>
+<span data-i18n="logs.sysLogs">Sistem Günlüğü</span>
 </span>
 <div class="btn-group">
-<button id="logCopyDiagBtn" type="button" class="btn secondary sm">Tanılama Kopyala</button>
-<button id="logCheckUpdateBtn" type="button" class="btn secondary sm">Güncelleme Kontrol</button>
+<button id="logCopyDiagBtn" type="button" class="btn secondary sm" data-i18n="logs.copyDiag">Tanılama Kopyala</button>
+<button id="logCheckUpdateBtn" type="button" class="btn secondary sm" data-i18n="logs.checkUpdate">Güncelleme Kontrol</button>
 </div>
 </div>
 <div class="log-box mono" id="logBox" role="log" aria-live="polite" aria-relevant="additions" aria-label="Bağlantı ve sistem günlüğü">
-<div class="log-line">OzeVPN __OZEVPN_VERSION__ (Anadolu Vaşağı) hazır.</div>
+<div class="log-line" data-i18n="logs.readyLine">OzeVPN __OZEVPN_VERSION__ (Anadolu Vaşağı) hazır.</div>
 </div>
 </div>
 </section>
 </main>
 <footer class="app-footer">
-<span>%100 Yerel (<code class="mono">127.0.0.1</code>) · Sıfır Telemetri · <code class="mono">sing-box</code> (GPL-3.0) &amp; <code class="mono">Tor</code> (BSD-3)</span>
+<span data-i18n="footer.local">%100 Yerel (127.0.0.1) · Sıfır Telemetri · sing-box (GPL-3.0) &amp; Tor (BSD-3)</span>
 <span><code class="mono">SECURITY.md</code> · <code class="mono">THIRD_PARTY_LICENSES.md</code></span>
 </footer>
 </div>
 <div id="toastStack" class="toast-stack" role="region" aria-label="Bildirimler" aria-live="polite" aria-atomic="false"></div>
 <div id="wizardOverlay" class="wizard-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="wizardTitle" aria-describedby="wizardDesc">
 <div class="wizard-card" tabindex="-1">
-<div class="wizard-badge">OzeVPN __OZEVPN_VERSION__ · Anadolu Vaşağı Kurulumu</div>
-<h2 id="wizardTitle">Nasıl Çalışsın?</h2>
-<p id="wizardDesc" class="wizard-desc">Tek seferlik tercihini seç — istersen bir kez yönetici onayı ver, sonraki her açılışta sormadan tüm sistem modunda başlasın.</p>
-<div class="wizard-section-title" id="wizInstallLabel">1. Çalışma &amp; Yönetici İzni</div>
+<div class="wizard-badge" data-i18n="wizard.badge">OzeVPN __OZEVPN_VERSION__ · Anadolu Vaşağı Kurulumu</div>
+<h2 id="wizardTitle" data-i18n="wizard.title">Nasıl Çalışsın?</h2>
+<p id="wizardDesc" class="wizard-desc" data-i18n="wizard.desc">OzeVPN tüm sistemi (oyunlar, uygulamalar, Kill Switch) koruyabilmek için yönetici izniyle çalışır. İzin bir kez verildi, bir daha sorulmaz. Şimdi nasıl açılacağını seç.</p>
+<div class="wizard-section-title" id="wizInstallLabel" data-i18n="wizard.sec1">1. Açılış</div>
 <div class="wizard-choice-grid" id="wizardInstallChoices" role="group" aria-labelledby="wizInstallLabel">
 <button type="button" class="wizard-choice active" data-install="resident_admin" aria-pressed="true">
 <div class="choice-head">
-<span>Açılışta otomatik başlat (tüm sistem)</span>
-<span class="tag ok">Önerilen</span>
+<span data-i18n="wizard.optAutoTitle">Açılışta otomatik başlat</span>
+<span class="tag ok" data-i18n="wizard.optAutoTag">Önerilen</span>
 </div>
-<p>Bir kez yönetici onayı ister. Sonra her Windows açılışında sormadan tüm sistem modunda başlar ve bağlanır.</p>
+<p data-i18n="wizard.optAutoDesc">Windows'a giriş yaptığında sormadan başlar ve bağlanır.</p>
 </button>
 <button type="button" class="wizard-choice" data-install="on_demand" aria-pressed="false">
 <div class="choice-head">
-<span>Standart Aç / Kapa</span>
-<span class="tag">İzinsiz</span>
+<span data-i18n="wizard.optManualTitle">Sadece ben açınca</span>
+<span class="tag" data-i18n="wizard.optManualTag">Elle</span>
 </div>
-<p>Yönetici izni istemez. Yalnızca sen açıp bağlandığında tarayıcı/proxy modunda çalışır.</p>
+<p data-i18n="wizard.optManualDesc">Windows açılışında başlamaz. Açtığında yine sormadan tüm sistem modunda çalışır.</p>
 </button>
 </div>
-<div class="wizard-section-title" id="wizModeLabel">2. Engelsiz İnternet Kapsamı</div>
+<div class="wizard-section-title" id="wizModeLabel" data-i18n="wizard.sec2">2. Engelsiz İnternet Kapsamı</div>
 <div class="wizard-choice-grid" id="wizardModeChoices" role="group" aria-labelledby="wizModeLabel">
 <button type="button" class="wizard-choice active" data-mode="full" aria-pressed="true">
 <div class="choice-head">
-<span>Tam Koruma</span>
-<span class="tag ok">Önerilen</span>
+<span data-i18n="wizard.optFullTitle">Tam Koruma</span>
+<span class="tag ok" data-i18n="wizard.optAutoTag">Önerilen</span>
 </div>
-<p>Tüm engelli siteler ve servisler ek ayar yapmadan şifreli tünelden açılır.</p>
+<p data-i18n="wizard.optFullDesc">Tüm engelli siteler ve servisler ek ayar yapmadan şifreli tünelden açılır.</p>
 </button>
 <button type="button" class="wizard-choice" data-mode="smart" aria-pressed="false">
 <div class="choice-head">
-<span>Hibrit + TR Hız Koruması</span>
-<span class="tag">Hibrit</span>
+<span data-i18n="wizard.optSmartTitle">Hibrit + TR Hız Koruması</span>
+<span class="tag" data-i18n="wizard.optSmartTag">Hibrit</span>
 </div>
-<p>e-Devlet, TR bankalar ve oyun indirmeleri direkt hatta kalır; kalanı tünelden akar.</p>
+<p data-i18n="wizard.optSmartDesc">e-Devlet, TR bankalar ve oyun indirmeleri direkt hatta kalır; kalanı tünelden akar.</p>
 </button>
 </div>
 <div id="wizardError" class="inline-error hidden" role="alert"></div>
 <div class="wizard-footer">
-<button id="wizardSkipBtn" type="button" class="btn secondary">Şimdilik Geç</button>
-<button id="wizardFinishBtn" type="button" class="btn primary big">Kurulumu Tamamla ve Başlat</button>
+<button id="wizardSkipBtn" type="button" class="btn secondary" data-i18n="wizard.skip">Şimdilik Geç</button>
+<button id="wizardFinishBtn" type="button" class="btn primary big" data-i18n="wizard.finish">Kurulumu Tamamla ve Başlat</button>
 </div>
 </div>
 </div>
 <div id="confirmOverlay" class="wizard-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
 <div class="wizard-card confirm-card" tabindex="-1">
-<div class="wizard-badge danger">Onay Gerekli</div>
-<h2 id="confirmTitle">İşlemi Onayla</h2>
+<div class="wizard-badge danger" data-i18n="confirm.badge">Onay Gerekli</div>
+<h2 id="confirmTitle" data-i18n="confirm.title">İşlemi Onayla</h2>
 <p id="confirmDesc" class="wizard-desc"></p>
 <div class="wizard-footer">
-<button id="confirmCancelBtn" type="button" class="btn secondary">Vazgeç</button>
-<button id="confirmOkBtn" type="button" class="btn danger">Onayla</button>
+<button id="confirmCancelBtn" type="button" class="btn secondary" data-i18n="confirm.cancel">Vazgeç</button>
+<button id="confirmOkBtn" type="button" class="btn danger" data-i18n="confirm.ok">Onayla</button>
 </div>
 </div>
 </div>
-<script src="/app.js"></script>
+<script type="module" src="/js/main.js"></script>
 </body>
 </html>

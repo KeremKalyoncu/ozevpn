@@ -23,6 +23,7 @@ import (
 
 	"ozevpn/internal/procutil"
 	"ozevpn/internal/secfs"
+	"ozevpn/internal/winapi"
 )
 
 // NativeWGProfile holds credentials for a zero-dependency native Cloudflare WARP WireGuard
@@ -494,6 +495,7 @@ func runSingleProcessRace(sbBin, tmpDir string, prof *NativeWGProfile, candidate
 	if err := cmd.Start(); err != nil {
 		return ProbeResult{}, err
 	}
+	_ = winapi.BindToParent(cmd) // a crash mid-probe must not leave this sing-box running
 	defer func() {
 		if cmd.Process != nil {
 			_ = cmd.Process.Kill()

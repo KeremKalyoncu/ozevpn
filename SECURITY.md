@@ -23,7 +23,7 @@ OzeVPN yalnızca yerel cihazda (`127.0.0.1:7777`) çalışan, bulut sunucusu ve 
    Get-NetFirewallRule -DisplayName 'OzeVPN-KS-*' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
    ipconfig /flushdns
    ```
-3. Tam kaldırma için: `OzeVPN.exe -uninstall` (veya manuel: `reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v OzeVPN /f`).
+3. Tam kaldırma için: `OzeVPN.exe -uninstall` (veya manuel: `schtasks /Delete /TN "OzeVPN" /F`, `schtasks /Delete /TN "OzeVPN Launch" /F` ve eski sürümler için `reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v OzeVPN /f`).
 
 ## 3. İkili Güncelleme & Rollback Koruma Prosedürü
 1. Yeni resmi sürümleri yalnızca `SagerNet/sing-box` veya `dist.torproject.org` üzerinden GPG/SHA256 doğrulayarak indir.

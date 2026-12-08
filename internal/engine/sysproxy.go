@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"ozevpn/internal/procutil"
+	"ozevpn/internal/winapi"
 )
 
 var (
@@ -59,14 +60,12 @@ func isLoopbackHostname(h string) bool {
 	return h == "127.0.0.1" || h == "localhost" || h == "::1"
 }
 
-// IsAdmin checks whether the current process has Administrator privileges on Windows.
+// IsAdmin reports whether this process runs elevated (full administrator token) on Windows.
 func IsAdmin() bool {
 	if runtime.GOOS != "windows" {
 		return false
 	}
-	cmd := exec.Command(procutil.System32("net.exe"), "session")
-	procutil.HideWindow(cmd)
-	return cmd.Run() == nil
+	return winapi.IsElevated()
 }
 
 func runHidden(name string, args ...string) *exec.Cmd {
@@ -83,27 +82,25 @@ func runHidden(name string, args ...string) *exec.Cmd {
 	return cmd
 }
 
+const internetSettingsKey = `Software\Microsoft\Windows\CurrentVersion\Internet Settings`
+
 // EnableSystemProxy configures Windows WinINET HTTP/HTTPS proxy to 127.0.0.1:<port>
-// with local LAN bypasses so browsers and proxy-aware apps work without Admin rights.
+// with local LAN bypasses, and tells running apps about the change right away.
 func EnableSystemProxy(port int) error {
 	if runtime.GOOS != "windows" {
 		return nil
 	}
-	regKey := `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`
-	cmds := [][]string{
-		{"reg", "add", regKey, "/v", "ProxyEnable", "/t", "REG_DWORD", "/d", "1", "/f"},
-		{"reg", "add", regKey, "/v", "ProxyServer", "/t", "REG_SZ", "/d", fmt.Sprintf("127.0.0.1:%d", port), "/f"},
-		{"reg", "add", regKey, "/v", "ProxyOverride", "/t", "REG_SZ", "/d", "localhost;127.*;10.*;172.16.*;192.168.*;<local>", "/f"},
+	if err := winapi.SetString(winapi.CurrentUser, internetSettingsKey, "ProxyServer", fmt.Sprintf("127.0.0.1:%d", port)); err != nil {
+		return err
 	}
-	for _, args := range cmds {
-		cmd := runHidden(args[0], args[1:]...)
-		var stderr bytes.Buffer
-		cmd.Stderr = &stderr
-		if err := cmd.Run(); err != nil {
-			return fmt.Errorf("%w: %s", err, strings.TrimSpace(stderr.String()))
-		}
+	if err := winapi.SetString(winapi.CurrentUser, internetSettingsKey, "ProxyOverride", "localhost;127.*;10.*;172.16.*;192.168.*;<local>"); err != nil {
+		return err
 	}
-	_ = runHidden("reg", "delete", regKey, "/v", "AutoConfigURL", "/f").Run()
+	if err := winapi.SetDWORD(winapi.CurrentUser, internetSettingsKey, "ProxyEnable", 1); err != nil {
+		return err
+	}
+	_ = winapi.DeleteValue(winapi.CurrentUser, internetSettingsKey, "AutoConfigURL")
+	winapi.InternetSettingsChanged()
 	return nil
 }
 
@@ -113,7 +110,7 @@ func FlushDNSCache() {
 	if runtime.GOOS != "windows" {
 		return
 	}
-	_ = runHidden("ipconfig", "/flushdns").Run()
+	winapi.FlushDNS()
 }
 
 // DisableSystemProxy restores Windows WinINET proxy settings to direct.
@@ -121,9 +118,9 @@ func DisableSystemProxy() error {
 	if runtime.GOOS != "windows" {
 		return nil
 	}
-	regKey := `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`
-	_ = runHidden("reg", "add", regKey, "/v", "ProxyEnable", "/t", "REG_DWORD", "/d", "0", "/f").Run()
-	_ = runHidden("reg", "delete", regKey, "/v", "AutoConfigURL", "/f").Run()
+	_ = winapi.SetDWORD(winapi.CurrentUser, internetSettingsKey, "ProxyEnable", 0)
+	_ = winapi.DeleteValue(winapi.CurrentUser, internetSettingsKey, "AutoConfigURL")
+	winapi.InternetSettingsChanged()
 	return nil
 }
 
@@ -132,16 +129,11 @@ func IsSystemProxyPointingTo(port int) bool {
 	if runtime.GOOS != "windows" {
 		return false
 	}
-	regKey := `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`
-	outEnable, err := runHidden("reg", "query", regKey, "/v", "ProxyEnable").Output()
-	if err != nil || !strings.Contains(strings.ToLower(string(outEnable)), "0x1") {
+	if v, ok := winapi.DWORD(winapi.CurrentUser, internetSettingsKey, "ProxyEnable"); !ok || v != 1 {
 		return false
 	}
-	outSrv, err := runHidden("reg", "query", regKey, "/v", "ProxyServer").Output()
-	if err != nil {
-		return false
-	}
-	return strings.Contains(string(outSrv), fmt.Sprintf("127.0.0.1:%d", port))
+	srv, ok := winapi.String(winapi.CurrentUser, internetSettingsKey, "ProxyServer")
+	return ok && strings.Contains(srv, fmt.Sprintf("127.0.0.1:%d", port))
 }
 
 // RelaunchAsAdmin triggers a Windows UAC elevation prompt to restart ozevpn.exe with TUN privileges.
@@ -156,57 +148,54 @@ func RelaunchAsAdmin(listenAddr string, extraArgs ...string) error {
 	if err != nil {
 		return err
 	}
-	escExe := strings.ReplaceAll(exe, "'", "''")
-	args := []string{"'-no-browser'", "'-takeover'"}
-	if strings.TrimSpace(listenAddr) != "" {
-		escAddr := strings.ReplaceAll(strings.TrimSpace(listenAddr), "'", "''")
-		args = append(args, "'-addr'", "'"+escAddr+"'")
+	args := []string{"-no-browser", "-takeover"}
+	if addr := strings.TrimSpace(listenAddr); addr != "" {
+		args = append(args, "-addr", addr)
 	}
 	for _, a := range extraArgs {
 		switch a {
 		case "-install-admin-task", "-autoconnect":
-			args = append(args, "'"+a+"'")
+			args = append(args, a)
 		}
 	}
-	ps := fmt.Sprintf(`Start-Process -FilePath '%s' -ArgumentList %s -Verb RunAs`, escExe, strings.Join(args, ","))
-	return runPS(ps)
+	return winapi.RunAsAdmin(exe, args)
+}
+
+// runtimeChildPattern matches only the binaries OzeVPN extracts from its embedded runtime
+// (<root>\runtime\<12 hex>\bin\...), wherever the app is installed. It is also used as a
+// PowerShell -match pattern for firewall rules (fwrules.go).
+const runtimeChildPattern = `\\runtime\\[0-9a-f]{12}\\bin\\(sing-box\.exe|tor\\tor\\tor\.exe|tor\\tor\\pluggable_transports\\lyrebird\.exe)$`
+
+var runtimeChildRe = regexp.MustCompile(`(?i)` + runtimeChildPattern)
+
+// killRuntimeProcesses ends sing-box/Tor/lyrebird processes of this Windows session for which
+// match returns true. Another signed-in user's OzeVPN (fast user switching) is left alone.
+func killRuntimeProcesses(match func(path string) bool) {
+	if runtime.GOOS != "windows" {
+		return
+	}
+	session := winapi.CurrentSession()
+	for _, p := range winapi.ProcessesNamed("sing-box.exe", "tor.exe", "lyrebird.exe") {
+		if p.Path != "" && p.Session == session && p.PID != uint32(os.Getpid()) && match(p.Path) {
+			_ = winapi.Terminate(p.PID)
+		}
+	}
 }
 
 // KillProcessByExactPath terminates only stale child processes whose executable path
 // matches exactExePath (never touches unrelated user processes).
 func KillProcessByExactPath(exactExePath string) {
-	if runtime.GOOS != "windows" || strings.TrimSpace(exactExePath) == "" {
+	if strings.TrimSpace(exactExePath) == "" {
 		return
 	}
-	ps := fmt.Sprintf(`Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -eq '%s' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`,
-		strings.ReplaceAll(exactExePath, "'", "''"))
-	_ = runPS(ps)
+	killRuntimeProcesses(func(p string) bool { return strings.EqualFold(p, exactExePath) })
 }
-
-// KillOzeVPNRuntimeChildren terminates stale sing-box.exe or tor.exe processes left over
-// under OzeVPN's runtime directory (including across EXE version hash upgrades).
-func KillOzeVPNRuntimeChildren(runtimeRoot string) {
-	if runtime.GOOS != "windows" || strings.TrimSpace(runtimeRoot) == "" {
-		return
-	}
-	esc := strings.ReplaceAll(runtimeRoot, "'", "''")
-	ps := fmt.Sprintf(`Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith('%s', [System.StringComparison]::OrdinalIgnoreCase) -and ($_.Name -ieq 'sing-box.exe' -or $_.Name -ieq 'tor.exe') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`, esc)
-	_ = runPS(ps)
-}
-
-// runtimeChildPattern matches only the binaries OzeVPN extracts from its embedded runtime
-// (<root>\runtime\<12 hex>\bin\...), wherever the app is installed.
-const runtimeChildPattern = `\\runtime\\[0-9a-f]{12}\\bin\\(sing-box\.exe|tor\\tor\\tor\.exe|tor\\tor\\pluggable_transports\\lyrebird\.exe)$`
 
 // KillRuntimeOrphans terminates sing-box/Tor processes started from any OzeVPN runtime
-// directory. Only for the installer paths (-quit, -uninstall), after the running instance has
-// exited: a crashed or force-killed instance leaves them behind, and they lock {app}\runtime.
+// directory (left behind by an instance that did not exit normally; with the job object in
+// place this is only a fallback). Used at startup and by the installer paths (-quit, -uninstall).
 func KillRuntimeOrphans() {
-	if runtime.GOOS != "windows" {
-		return
-	}
-	ps := fmt.Sprintf(`Get-CimInstance Win32_Process -Filter "Name='sing-box.exe' OR Name='tor.exe' OR Name='lyrebird.exe'" | Where-Object { $_.ExecutablePath -match '%s' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`, runtimeChildPattern)
-	_ = runPS(ps)
+	killRuntimeProcesses(runtimeChildRe.MatchString)
 }
 
 func runPS(script string) error {
@@ -220,8 +209,28 @@ func runPS(script string) error {
 	return nil
 }
 
-// ParseCustomOutbound converts a user-provided vless://, socks5://, WireGuard .conf,
-// or raw sing-box JSON outbound into a sing-box outbound map.
+func parseSecurePortAndSNI(u *url.URL, host string, defaultPort int) (int, url.Values, string, error) {
+	port := defaultPort
+	if u.Port() != "" {
+		p, err := strconv.Atoi(u.Port())
+		if err != nil || p < 1 || p > 65535 {
+			return 0, nil, "", fmt.Errorf("geçersiz port: %s", u.Port())
+		}
+		port = p
+	}
+	q := u.Query()
+	if q.Get("allowInsecure") == "1" || strings.EqualFold(q.Get("insecure"), "1") || strings.EqualFold(q.Get("insecure"), "true") {
+		return 0, nil, "", fmt.Errorf("güvenlik politikası: TLS sertifika doğrulamasını kapatan insecure/allowInsecure parametresi reddedildi")
+	}
+	sni := strings.TrimSpace(q.Get("sni"))
+	if sni == "" {
+		sni = host
+	}
+	return port, q, sni, nil
+}
+
+// ParseCustomOutbound converts a user-provided vless://, hysteria2://, tuic://, local socks5://,
+// WireGuard .conf, or raw sing-box JSON outbound into a sing-box outbound map.
 func ParseCustomOutbound(rawURI string) (map[string]any, error) {
 	rawURI = strings.TrimSpace(rawURI)
 	if rawURI == "" {
@@ -254,25 +263,13 @@ func ParseCustomOutbound(rawURI string) (map[string]any, error) {
 		if host == "" || uuid == "" {
 			return nil, fmt.Errorf("vless linkinde sunucu adresi ve UUID zorunludur")
 		}
-		port := 443
-		if u.Port() != "" {
-			p, err := strconv.Atoi(u.Port())
-			if err != nil || p < 1 || p > 65535 {
-				return nil, fmt.Errorf("geçersiz port: %s", u.Port())
-			}
-			port = p
-		}
-		q := u.Query()
-		if q.Get("allowInsecure") == "1" || strings.EqualFold(q.Get("insecure"), "1") || strings.EqualFold(q.Get("insecure"), "true") {
-			return nil, fmt.Errorf("güvenlik politikası: VLESS TLS sertifika doğrulamasını kapatan insecure/allowInsecure parametresi reddedildi")
+		port, q, sni, err := parseSecurePortAndSNI(u, host, 443)
+		if err != nil {
+			return nil, err
 		}
 		sec := strings.ToLower(strings.TrimSpace(q.Get("security")))
 		if sec != "tls" && sec != "reality" {
 			return nil, fmt.Errorf("güvenlik politikası: şifresiz VLESS bağlantıları reddedilir (security=tls veya security=reality zorunludur)")
-		}
-		sni := strings.TrimSpace(q.Get("sni"))
-		if sni == "" {
-			sni = host
 		}
 		out := map[string]any{
 			"type":        "vless",
@@ -313,7 +310,105 @@ func ParseCustomOutbound(rawURI string) (map[string]any, error) {
 				"path": q.Get("path"),
 			}
 		}
+		if mux := strings.ToLower(strings.TrimSpace(q.Get("mux"))); mux == "1" || mux == "true" || mux == "h2mux" || mux == "smux" {
+			proto := "h2mux"
+			if mux == "smux" {
+				proto = "smux"
+			}
+			out["multiplex"] = map[string]any{
+				"enabled":         true,
+				"protocol":        proto,
+				"max_connections": 4,
+				"min_streams":     4,
+				"padding":         true,
+			}
+		}
+		if q.Get("tfo") == "1" || strings.EqualFold(q.Get("tfo"), "true") {
+			out["tcp_fast_open"] = true
+		}
 		return out, nil
+
+	case "hysteria2", "hy2":
+		password := u.User.Username()
+		host := u.Hostname()
+		if host == "" || password == "" {
+			return nil, fmt.Errorf("hysteria2 linkinde sunucu adresi ve parola zorunludur")
+		}
+		port, q, sni, err := parseSecurePortAndSNI(u, host, 443)
+		if err != nil {
+			return nil, err
+		}
+		out := map[string]any{
+			"type":        "hysteria2",
+			"tag":         "custom-out",
+			"server":      host,
+			"server_port": port,
+			"password":    password,
+			"tls": map[string]any{
+				"enabled":     true,
+				"insecure":    false,
+				"server_name": sni,
+			},
+		}
+		if obfs := strings.ToLower(strings.TrimSpace(q.Get("obfs"))); obfs == "salamander" {
+			obfsPw := strings.TrimSpace(q.Get("obfs-password"))
+			if obfsPw == "" {
+				return nil, fmt.Errorf("hysteria2 salamander obfs için obfs-password zorunludur")
+			}
+			out["obfs"] = map[string]any{
+				"type":     "salamander",
+				"password": obfsPw,
+			}
+		}
+		if up, err := strconv.Atoi(strings.TrimSpace(q.Get("upmbps"))); err == nil && up > 0 && up <= 10000 {
+			out["up_mbps"] = up
+		}
+		if dn, err := strconv.Atoi(strings.TrimSpace(q.Get("downmbps"))); err == nil && dn > 0 && dn <= 10000 {
+			out["down_mbps"] = dn
+		}
+		return out, nil
+
+	case "tuic":
+		uuid := u.User.Username()
+		pw, _ := u.User.Password()
+		host := u.Hostname()
+		if host == "" || uuid == "" || pw == "" {
+			return nil, fmt.Errorf("tuic linkinde sunucu adresi, UUID ve parola zorunludur")
+		}
+		port, q, sni, err := parseSecurePortAndSNI(u, host, 443)
+		if err != nil {
+			return nil, err
+		}
+		cc := strings.ToLower(strings.TrimSpace(q.Get("congestion_control")))
+		if cc != "cubic" && cc != "new_reno" {
+			cc = "bbr"
+		}
+		tlsObj := map[string]any{
+			"enabled":     true,
+			"insecure":    false,
+			"server_name": sni,
+		}
+		if alpn := strings.TrimSpace(q.Get("alpn")); alpn != "" {
+			var parts []string
+			for _, p := range strings.Split(alpn, ",") {
+				if p = strings.TrimSpace(p); p != "" {
+					parts = append(parts, p)
+				}
+			}
+			if len(parts) > 0 {
+				tlsObj["alpn"] = parts
+			}
+		}
+		return map[string]any{
+			"type":               "tuic",
+			"tag":                "custom-out",
+			"server":             host,
+			"server_port":        port,
+			"uuid":               uuid,
+			"password":           pw,
+			"congestion_control": cc,
+			"tls":                tlsObj,
+		}, nil
 
 	case "socks", "socks5":
 		host := u.Hostname()
@@ -358,7 +453,7 @@ func ParseCustomOutbound(rawURI string) (map[string]any, error) {
 				return obj, nil
 			}
 		}
-		return nil, fmt.Errorf("desteklenmeyen format '%s' (vless:// TLS/Reality, yerel socks5://, WireGuard .conf veya izinli sing-box JSON desteklenir)", u.Scheme)
+		return nil, fmt.Errorf("desteklenmeyen format '%s' (vless:// TLS/Reality, hysteria2://, tuic://, yerel socks5://, WireGuard .conf veya izinli sing-box JSON desteklenir)", u.Scheme)
 	}
 }
 

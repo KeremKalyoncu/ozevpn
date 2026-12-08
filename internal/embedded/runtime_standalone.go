@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"ozevpn/internal/secfs"
+	"ozevpn/internal/winapi"
 )
 
 //go:embed runtime.zip
@@ -70,6 +71,16 @@ func selectRuntimeRoot(tag string) (string, bool) {
 				return filepath.Join(filepath.Dir(cleanExe), "runtime", tag), true
 			}
 		}
+	}
+	// OzeVPN runs elevated: an elevated process must not run binaries from a folder the
+	// unelevated user can write (%LOCALAPPDATA%). A portable exe started elevated therefore
+	// extracts under %ProgramFiles%\OzeVPN as well.
+	if winapi.IsElevated() {
+		pf := strings.TrimSpace(os.Getenv("ProgramFiles"))
+		if pf == "" {
+			pf = `C:\Program Files`
+		}
+		return filepath.Join(pf, "OzeVPN", "runtime", tag), true
 	}
 	return filepath.Join(localAppData(), "OzeVPN", "runtime", tag), false
 }

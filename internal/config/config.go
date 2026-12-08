@@ -14,6 +14,7 @@ import (
 
 var (
 	validDomainRe   = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$`)
+	validAppNameRe  = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,122}\.exe$`)
 	protectSecretFn = secfs.ProtectSecret
 )
 
@@ -46,6 +47,7 @@ type Config struct {
 	EngineProfile          string        `json:"engine_profile"` // "hybrid_eu", "tor_eu", "warp_fast", "custom"
 	Mode                   Mode          `json:"mode"`
 	Protocol               string        `json:"protocol"`                   // "Auto", "WireGuard", "MASQUE"
+	WireGuardMTU           int           `json:"wg_mtu,omitempty"`           // 0=1280 (CGNAT-safe default), or 1280/1360/1400/1420
 	DNSFamilies            string        `json:"dns_families"`               // "off", "malware", "full"
 	AdBlockSpeed           bool          `json:"ad_block_speed"`             // DNS-level ad & tracker blocker for faster page loads
 	TorBridge              bool          `json:"tor_bridge"`                 // Use Snowflake pluggable transport if direct Tor is blocked
@@ -62,6 +64,7 @@ type Config struct {
 	ClearCustomServer      bool          `json:"clear_custom_server,omitempty"` // Açık özel sunucu silme isteği (diskte saklanmaz)
 	BypassPresets          []PresetGroup `json:"bypass_presets"`
 	CustomBypass           []string      `json:"custom_bypass"`
+	CustomBypassApps       []string      `json:"custom_bypass_apps,omitempty"`
 	TunnelPresets          []PresetGroup `json:"tunnel_presets"`
 	CustomTunnel           []string      `json:"custom_tunnel"`
 }
@@ -227,6 +230,7 @@ func NewStore(path string) (*Store, error) {
 				}
 			}
 			loaded.ClearCustomServer = false
+			loaded.CustomBypassApps = CleanAppList(loaded.CustomBypassApps)
 			s.cfg = loaded
 			if needsMigrate {
 				_ = s.Save()
@@ -332,6 +336,11 @@ func ValidateConfig(c Config) error {
 	if c.Protocol != "" && c.Protocol != "Auto" && c.Protocol != "WireGuard" && c.Protocol != "MASQUE" {
 		return fmt.Errorf("geçersiz protokol: %s", c.Protocol)
 	}
+	switch c.WireGuardMTU {
+	case 0, 1280, 1360, 1400, 1420:
+	default:
+		return fmt.Errorf("geçersiz WireGuard MTU: %d (izinli: 1280, 1360, 1400, 1420)", c.WireGuardMTU)
+	}
 	if c.DNSFamilies != "" && c.DNSFamilies != "off" && c.DNSFamilies != "malware" && c.DNSFamilies != "full" {
 		return fmt.Errorf("geçersiz DNS filtresi: %s", c.DNSFamilies)
 	}
@@ -341,7 +350,60 @@ func ValidateConfig(c Config) error {
 	if len(c.CustomBypass) > 200 || len(c.CustomTunnel) > 200 {
 		return fmt.Errorf("özel domain listesi en fazla 200 öğe içerebilir")
 	}
+	if len(c.CustomBypassApps) > 100 {
+		return fmt.Errorf("özel uygulama listesi en fazla 100 öğe içerebilir")
+	}
 	return nil
+}
+
+// EffectiveWireGuardMTU returns the configured WireGuard/TUN MTU, defaulting to 1280 for PPPoE/CGNAT safety.
+func (c Config) EffectiveWireGuardMTU() int {
+	switch c.WireGuardMTU {
+	case 1280, 1360, 1400, 1420:
+		return c.WireGuardMTU
+	default:
+		return 1280
+	}
+}
+
+// CleanAppName normalizes a Windows executable name (e.g. "C:\\dir\\OBS64.exe" or "obs64")
+// to a safe lowercase "<name>.exe" basename suitable for sing-box process_name matching.
+func CleanAppName(raw string) string {
+	s := strings.TrimSpace(strings.Trim(raw, `"'`))
+	if s == "" || strings.Contains(s, "..") {
+		return ""
+	}
+	if idx := strings.LastIndexAny(s, `/\`); idx != -1 {
+		s = s[idx+1:]
+	}
+	s = strings.ToLower(strings.TrimSpace(s))
+	if s == "" {
+		return ""
+	}
+	if !strings.HasSuffix(s, ".exe") {
+		s += ".exe"
+	}
+	if len(s) > 128 || !validAppNameRe.MatchString(s) {
+		return ""
+	}
+	return s
+}
+
+// CleanAppList sanitizes and deduplicates a list of executable names, capped at 100 entries.
+func CleanAppList(in []string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, raw := range in {
+		name := CleanAppName(raw)
+		if name != "" && !seen[name] {
+			seen[name] = true
+			out = append(out, name)
+			if len(out) >= 100 {
+				break
+			}
+		}
+	}
+	return out
 }
 
 func (c Config) ActiveBypassDomains() []string {

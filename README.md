@@ -155,7 +155,7 @@ Electron şişkinliği olmadan **saf HTML/CSS/Vanilla JS (`< 120 KB` toplam göm
   <tr>
     <td width="50%" valign="top">
       <b>⚡ Akıllı Hibrit Split & Oyun TUN</b><br/>
-      <code>.gov.tr</code>, bankalar ve Steam/4K CDN'leri tam fiber hızında direkt akar. Standart mod UAC istemez; tek tıkla <b>Oyun TUN</b> (Yönetici) moduna geçip dual-stack <code>IPv4+IPv6</code> TUN + <b>WFP Kill Switch</b> açılır.
+      <code>.gov.tr</code>, bankalar ve Steam/4K CDN'leri tam fiber hızında direkt akar. Uygulama her zaman tüm sistem (yönetici) modunda çalışır: dual-stack <code>IPv4+IPv6</code> TUN + <b>WFP Kill Switch</b>. Yönetici onayı yalnız ilk açılışta bir kez sorulur (<code>OzeVPN-Setup.exe</code> ile kurulumda hiç sorulmaz).
     </td>
     <td width="50%" valign="top">
       <b>🛠️ Özel Sunucu (BYO VPS) & Tek Tık Tanılama</b><br/>
@@ -223,7 +223,7 @@ Türkçe **"Öz"** *(çekirdek, saf, aracısız)* ve el değmemiş doğal geçit
 ### En Kolay Yol — Kurulum Programı (`OzeVPN-Setup.exe`)
 
 1. [GitHub Releases (son sürüm)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) sayfasından `OzeVPN-Setup.exe` dosyasını indirip çalıştırın.
-2. Kurulum klasörünü seçin (varsayılan `C:\Program Files\OzeVPN`), masaüstü kısayolu ve *Windows açılınca başlat* seçeneklerini işaretleyin.
+2. Kurulum klasörünü seçin (varsayılan `C:\Program Files\OzeVPN`), masaüstü kısayolu ve *Windows açılınca başlat* seçeneklerini işaretleyin. Kurulum bitince OzeVPN yönetici izni sormadan açılır; sonraki açılışlarda da sormaz.
 3. Kaldırmak için: *Ayarlar → Uygulamalar → OzeVPN → Kaldır*. Kaldırıcı sistem proxy'sini, Kill Switch'i, başlangıç görevini ve yerel verileri de temizler.
 
 > Kurulum programı CI'da derlenir, Sigstore ile imzalanır ve `OzeVPN-Setup.exe.sha256` ile yayımlanır. Kurulu sürüm, sonraki güncellemeleri panelden tek tıkla alır.
@@ -239,7 +239,7 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 ### Seçenek 2 — Windows Tek Dosya (`.exe`) veya Winget
 
 1. [GitHub Releases (son sürüm)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) sayfasından `OzeVPN.exe` dosyasını indirip çift tıklayın.
-2. Tam sistem / oyun UDP / Kill Switch koruması için üst çubuktan **Oyun TUN** butonuna tıklayın (tek seferlik arka plan yönetici göreviyle bir daha UAC sormaz).
+2. İlk açılışta Windows bir kez yönetici izni sorar (*Evet*). OzeVPN tüm sistemi (oyun UDP, Kill Switch) koruyabilmek için yalnız yönetici izniyle çalışır; izin verilmezse başlamaz. Onaydan sonra bir Görev Zamanlayıcı görevi kurulur ve bir daha sorulmaz.
 3. Aynı Wi-Fi'deki TV/cihazlar için **Ev Ağıyla Paylaş** anahtarını açın.
 4. **Tam Temiz Kaldırma:** `.\OzeVPN.exe -uninstall`
 5. **Winget:** Paket manifestleri [microsoft/winget-pkgs#491333](https://github.com/microsoft/winget-pkgs/pull/491333) üzerinde incelemede (`winget install KeremKalyoncu.OzeVPN`).

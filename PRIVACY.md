@@ -17,8 +17,7 @@
 
 ## 3. Anonimlik ve Sızıntı Sınırları (Dürüst Beyan)
 - OzeVPN bir **sansür aşma ve trafik şifreleme aracıdır**; devlet düzeyi küresel trafik korelasyonuna karşı mutlak anonimlik garantisi vermez.
-- **Standart Mod (Proxy):** Yalnızca Windows WinINET proxy kullanan tarayıcı ve uygulamaları korur; proxy-dışı uygulamalar ve UDP oyun trafiği doğrudan fiziksel hattan çıkar.
-- **Yönetici Modu (Oyun TUN):** Çift yığınlı (`IPv4 + IPv6`) sanal ağ kartı (`ozevpn0`) açar ve **Kill Switch** etkinleştirildiğinde Windows Güvenlik Duvarı üzerinden fail-closed koruma uygular.
+- **Tam Sistem TUN Modu (v6.3+):** Windows uygulaması artık yalnızca yönetici izniyle çift yığınlı (`IPv4 + IPv6`) sanal ağ kartı (`ozevpn0`) açarak tüm sistem trafiğini (tarayıcı, oyun UDP, uygulamalar) tüneller; **Kill Switch** etkinleştirildiğinde WFP/Windows Güvenlik Duvarı üzerinden fail-closed koruma uygular. (Ayrı proxy-only modu v6.3'te kaldırılmıştır; yalnızca geliştirici derlemelerinde fallback olarak bulunabilir.)
 - **Çıkış Sağlayıcıları:** Cloudflare WARP veya üçüncü parti özel sunucu kullanıldığında çıkış trafiği o sağlayıcının politikasına tabidir.
 
 ## 4. Yerel Veri ve Log Saklama (Retention)

@@ -253,8 +253,8 @@ func TestConcurrencyLimitReturns429AndStaticCacheHeaders(t *testing.T) {
 		t.Fatalf("expected 200 with Cache-Control max-age=3600 for /theme.js, got %d %q", recTheme.Code, recTheme.Header().Get("Cache-Control"))
 	}
 
-	// The no-store index must link every hour-cached asset with a content version, so an updated
-	// binary never runs new HTML against a cached old app.js.
+	// The no-store index must link every cached asset with a content version, so an updated
+	// binary never runs new HTML against a cached old /js/main.js.
 	recIdx := httptest.NewRecorder()
 	h.ServeHTTP(recIdx, localReq(http.MethodGet, "/", ""))
 	body := recIdx.Body.String()
@@ -264,7 +264,7 @@ func TestConcurrencyLimitReturns429AndStaticCacheHeaders(t *testing.T) {
 		}
 	}
 	recVer := httptest.NewRecorder()
-	h.ServeHTTP(recVer, localReq(http.MethodGet, "/app.js?v=abc", ""))
+	h.ServeHTTP(recVer, localReq(http.MethodGet, "/js/main.js?v=abc", ""))
 	if recVer.Code != http.StatusOK {
 		t.Fatalf("versioned asset URL must still serve, got %d", recVer.Code)
 	}
@@ -296,18 +296,23 @@ func TestBrandedHTML404AndAPIJSON404AndDefaultFullMode(t *testing.T) {
 }
 
 func TestWebUIBudgetAndAccessibilityContract(t *testing.T) {
-	// 1. Performance budget: total embedded static assets must stay <= 128 KB (raised from 120 KB
-	// in v6.2.4 for the plain-language status card on the home view)
+	// 1. Performance budget: total embedded static assets must stay <= 220 KB (v6.3 adds
+	// ES module split, full TR/EN i18n dictionaries, and per-app split-tunnel UI).
 	var totalBytes int
-	for _, name := range []string{"index.html", "style.css", "app.js", "theme.js", "favicon.svg", "404.html"} {
+	required := []string{
+		"index.html", "style.css", "theme.js", "favicon.svg", "404.html",
+		"js/main.js", "js/actions.js", "js/api.js", "js/helpers.js",
+		"js/i18n.js", "js/i18n_tr.js", "js/i18n_en.js", "js/render.js", "js/state.js", "js/ui.js",
+	}
+	for _, name := range required {
 		b, err := web.FS.ReadFile(name)
 		if err != nil {
 			t.Fatalf("missing embedded web asset %s: %v", name, err)
 		}
 		totalBytes += len(b)
 	}
-	if totalBytes > 128*1024 {
-		t.Fatalf("web asset performance budget exceeded: %d bytes > 128 KB", totalBytes)
+	if totalBytes > 220*1024 {
+		t.Fatalf("web asset performance budget exceeded: %d bytes > 220 KB", totalBytes)
 	}
 
 	// 2. HTML accessibility & UX contract checks
@@ -329,6 +334,7 @@ func TestWebUIBudgetAndAccessibilityContract(t *testing.T) {
 		`for="rescueInput"`,
 		`for="customBypassInput"`,
 		`for="customTunnelInput"`,
+		`for="customBypassAppInput"`,
 	} {
 		if !strings.Contains(html, req) {
 			t.Fatalf("web/index.html missing required a11y/UX contract marker: %s", req)

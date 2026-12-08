@@ -29,4 +29,4 @@
      Get-NetFirewallRule -DisplayName 'OzeVPN-KS-*' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
      ```
 3. **Tam Temiz Kaldırma (Uninstall):**
-   - `OzeVPN.exe -uninstall` — Başlangıç kaydını (`HKCU\...\Run\OzeVPN`), Masaüstü kısayolunu, Windows Sistem Proxy'yi, Kill Switch kurallarını ve `%LOCALAPPDATA%\OzeVPN` çalışma verilerini temizler.
+   - `OzeVPN.exe -uninstall` — Görev Zamanlayıcı görevlerini (`\OzeVPN`, `\OzeVPN Launch`), eski başlangıç kaydını (`HKCU\...\Run\OzeVPN`), Masaüstü kısayolunu, Windows Sistem Proxy'yi, Kill Switch kurallarını ve `%LOCALAPPDATA%\OzeVPN` çalışma verilerini temizler.

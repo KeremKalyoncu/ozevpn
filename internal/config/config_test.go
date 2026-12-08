@@ -52,6 +52,54 @@ func TestValidateConfigRejectsExcessiveListSize(t *testing.T) {
 	if err := ValidateConfig(cfg); err == nil {
 		t.Fatal("expected error for >200 custom tunnel domains")
 	}
+	cfg = DefaultConfig()
+	cfg.CustomBypassApps = make([]string, 101)
+	if err := ValidateConfig(cfg); err == nil {
+		t.Fatal("expected error for >100 custom bypass apps")
+	}
+	cfg = DefaultConfig()
+	cfg.WireGuardMTU = 9000
+	if err := ValidateConfig(cfg); err == nil {
+		t.Fatal("expected error for invalid WireGuardMTU 9000")
+	}
+	for _, validMTU := range []int{0, 1280, 1360, 1400, 1420} {
+		cfg = DefaultConfig()
+		cfg.WireGuardMTU = validMTU
+		if err := ValidateConfig(cfg); err != nil {
+			t.Fatalf("ValidateConfig rejected valid MTU %d: %v", validMTU, err)
+		}
+	}
+	if def := DefaultConfig(); def.EffectiveWireGuardMTU() != 1280 {
+		t.Fatalf("expected default EffectiveWireGuardMTU=1280, got %d", def.EffectiveWireGuardMTU())
+	}
+	cfg.WireGuardMTU = 1360
+	if cfg.EffectiveWireGuardMTU() != 1360 {
+		t.Fatalf("expected EffectiveWireGuardMTU=1360, got %d", cfg.EffectiveWireGuardMTU())
+	}
+}
+
+func TestCleanAppNameAndList(t *testing.T) {
+	cases := map[string]string{
+		"obs64":                          "obs64.exe",
+		"OBS64.EXE":                      "obs64.exe",
+		`"C:\Program Files\App\foo.exe"`: "foo.exe",
+		"/usr/bin/steam":                 "steam.exe",
+		"  discord-ptb.exe  ":            "discord-ptb.exe",
+		"../evil.exe":                    "",
+		"bad app.exe":                    "",
+		"semi;colon.exe":                 "",
+		"":                               "",
+		".exe":                           "",
+	}
+	for in, want := range cases {
+		if got := CleanAppName(in); got != want {
+			t.Errorf("CleanAppName(%q) = %q, want %q", in, got, want)
+		}
+	}
+	list := CleanAppList([]string{"obs64", "OBS64.EXE", `C:\Games\steam.exe`, "bad app", ""})
+	if len(list) != 2 || list[0] != "obs64.exe" || list[1] != "steam.exe" {
+		t.Fatalf("CleanAppList unexpected result: %#v", list)
+	}
 }
 
 func FuzzCleanDomain(f *testing.F) {
@@ -63,6 +111,19 @@ func FuzzCleanDomain(f *testing.F) {
 		out := CleanDomain(input)
 		if out != "" && (out[0] == '-' || len(out) > 253) {
 			t.Fatalf("invalid cleaned domain %q from %q", out, input)
+		}
+	})
+}
+
+func FuzzCleanAppName(f *testing.F) {
+	f.Add("obs64")
+	f.Add(`"C:\Games\steam.exe"`)
+	f.Add("../evil.exe")
+	f.Add("bad app.exe")
+	f.Fuzz(func(t *testing.T, input string) {
+		out := CleanAppName(input)
+		if out != "" && (!strings.HasSuffix(out, ".exe") || len(out) > 128 || strings.ContainsAny(out, "/\\ ")) {
+			t.Fatalf("invalid cleaned app name %q from %q", out, input)
 		}
 	})
 }

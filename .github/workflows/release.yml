@@ -79,7 +79,9 @@ jobs:
             if ($hz.build_commit -ne $sha) { throw "build_commit mismatch: $($hz.build_commit) != $sha" }
             if ($env:GITHUB_REF_TYPE -eq 'tag' -and $hz.version -ne $env:GITHUB_REF_NAME) { throw "AppVersion $($hz.version) != tag $env:GITHUB_REF_NAME (bump internal/server/update.go)" }
             $expected = ((Get-Content .\BINARY_CHECKSUMS.txt | Where-Object { $_ -match 'bin/sing-box\.exe$' }) -split '\s+')[0].ToUpper()
-            $extracted = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'OzeVPN') -Recurse -Filter 'sing-box.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+            # An elevated run (the runner is admin) extracts under Program Files, an unelevated one under %LOCALAPPDATA%.
+            $roots = @((Join-Path $env:ProgramFiles 'OzeVPN\runtime'), (Join-Path $env:LOCALAPPDATA 'OzeVPN\runtime'))
+            $extracted = Get-ChildItem $roots -Recurse -Filter 'sing-box.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
             if (-not $extracted) { throw "Embedded runtime was not extracted" }
             if ((Get-FileHash $extracted.FullName -Algorithm SHA256).Hash -ne $expected) { throw "Extracted sing-box.exe hash mismatch" }
             Write-Output "FULL_EXE_SMOKE_PASS commit=$sha runtime=$($extracted.DirectoryName)"
@@ -113,6 +115,51 @@ jobs:
           $hash = (Get-FileHash dist\OzeVPN-Setup.exe -Algorithm SHA256).Hash.ToUpper()
           Set-Content -Path dist\OzeVPN-Setup.exe.sha256 -Value "$hash  OzeVPN-Setup.exe  # commit=$sha"
           Write-Output "SETUP_READY version=$version sha256=$hash"
+
+      # Installs OzeVPN-Setup.exe the way a user does (silently here) and checks what the first
+      # launch depends on: the runtime extracted under Program Files during setup, both scheduled
+      # tasks, an instance that finds sing-box from {app}, and a clean uninstall.
+      - name: Install test OzeVPN-Setup.exe (Program Files runtime, tasks, healthz, uninstall)
+        shell: pwsh
+        run: |
+          $app = Join-Path $env:ProgramFiles 'OzeVPN'
+          # Leftovers of the smoke test above (its elevated run also registers the launch task).
+          Get-Process -Name OzeVPN -ErrorAction SilentlyContinue | Stop-Process -Force
+          Remove-Item -Recurse -Force $app -ErrorAction SilentlyContinue
+          schtasks /Delete /TN 'OzeVPN Launch' /F 2>$null | Out-Null
+          $p = Start-Process -FilePath '.\dist\OzeVPN-Setup.exe' -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS="startup"' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Setup failed: $($p.ExitCode)" }
+          if (-not (Test-Path (Join-Path $app 'OzeVPN.exe'))) { throw "OzeVPN.exe not installed" }
+          $expected = ((Get-Content .\BINARY_CHECKSUMS.txt | Where-Object { $_ -match 'bin/sing-box\.exe$' }) -split '\s+')[0].ToUpper()
+          $sb = Get-ChildItem (Join-Path $app 'runtime') -Recurse -Filter 'sing-box.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $sb) { throw "Setup did not extract the runtime under {app}\runtime" }
+          if ((Get-FileHash $sb.FullName -Algorithm SHA256).Hash -ne $expected) { throw "Installed sing-box.exe hash mismatch" }
+          foreach ($t in @('OzeVPN Launch', 'OzeVPN')) {
+            schtasks /Query /TN $t | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Scheduled task '$t' missing after setup" }
+          }
+          $proc = Start-Process -FilePath (Join-Path $app 'OzeVPN.exe') -ArgumentList '-no-browser','-no-tray','-silent','-addr','127.0.0.1:17779' -PassThru
+          try {
+            $hz = $null
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep -Milliseconds 500
+              try { $hz = Invoke-RestMethod -Uri 'http://127.0.0.1:17779/api/healthz' -TimeoutSec 3; break } catch {}
+            }
+            if (-not $hz -or $hz.app -ne 'ozevpn') { throw "Installed OzeVPN did not answer healthz" }
+            if (-not $hz.ready) { throw "Installed OzeVPN cannot find sing-box under {app}\runtime" }
+          } finally {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+          }
+          $u = Start-Process -FilePath (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru -Wait
+          if ($u.ExitCode -ne 0) { throw "Uninstall failed: $($u.ExitCode)" }
+          for ($i = 0; $i -lt 20 -and (Test-Path (Join-Path $app 'OzeVPN.exe')); $i++) { Start-Sleep -Milliseconds 500 }
+          if (Test-Path (Join-Path $app 'OzeVPN.exe')) { throw "OzeVPN.exe left behind after uninstall" }
+          foreach ($t in @('OzeVPN Launch', 'OzeVPN')) {
+            schtasks /Query /TN $t 2>$null | Out-Null
+            if ($LASTEXITCODE -eq 0) { throw "Scheduled task '$t' left behind after uninstall" }
+          }
+          Write-Output "SETUP_INSTALL_TEST_PASS runtime=$($sb.DirectoryName)"
 
       - name: Sign release artifacts with Sigstore Cosign (keyless OIDC)
         if: startsWith(github.ref, 'refs/tags/v') && github.event.repository.private == false

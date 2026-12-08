@@ -303,10 +303,15 @@ class OzeVpnService : VpnService() {
             Charsets.UTF_8,
         )
 
-        val sbProc = ProcessBuilder(singBoxBin.absolutePath, "run", "-c", sbCfgFile.absolutePath)
+        val pb = ProcessBuilder(singBoxBin.absolutePath, "run", "-c", sbCfgFile.absolutePath)
             .directory(filesDir)
             .redirectErrorStream(true)
-            .start()
+        pb.environment().apply {
+            // Soft Go heap cap keeps libsingbox.so RSS lean on mobile without starving throughput.
+            put("GOMEMLIMIT", "24MiB")
+            put("GOGC", "50")
+        }
+        val sbProc = pb.start()
         singBoxProcess = sbProc
 
         // Drain process stdout/stderr in background so pipe buffers never block
@@ -416,6 +421,8 @@ class OzeVpnService : VpnService() {
             var prevRx = 0L
             var prevTx = 0L
             var tick = 0
+            var lastNotifTitle = ""
+            var lastNotifBody = ""
             while (isActive) {
                 delay(1000L)
                 val proc = singBoxProcess
@@ -461,16 +468,16 @@ class OzeVpnService : VpnService() {
                 }
 
                 tick++
-                if (tick % 3 == 0) {
+                if (tick % 6 == 0) {
                     val snap = TunnelStateHolder.current()
-                    val nm = getSystemService(NotificationManager::class.java)
-                    nm?.notify(
-                        NOTIF_ID,
-                        buildNotification(
-                            buildNotifTitle(snap.exitColo, snap.rttMs),
-                            "↓ ${formatRate(rxRate)} · ↑ ${formatRate(txRate)}",
-                        ),
-                    )
+                    val title = buildNotifTitle(snap.exitColo, snap.rttMs)
+                    val body = "↓ ${formatRate(rxRate)} · ↑ ${formatRate(txRate)}"
+                    if (title != lastNotifTitle || body != lastNotifBody) {
+                        lastNotifTitle = title
+                        lastNotifBody = body
+                        val nm = getSystemService(NotificationManager::class.java)
+                        nm?.notify(NOTIF_ID, buildNotification(title, body))
+                    }
                 }
             }
         }

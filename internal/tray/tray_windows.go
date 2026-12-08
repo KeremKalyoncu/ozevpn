@@ -65,7 +65,6 @@ const (
 	pbtApmResumeSuspend   = 0x0007
 	pbtApmResumeAutomatic = 0x0012
 	wmLButtonUp           = 0x0202
-	wmLButtonDblClk       = 0x0203
 	wmRButtonUp           = 0x0205
 	wmContextMenu         = 0x007B
 	wmApp                 = 0x8000
@@ -491,7 +490,9 @@ func trayWndProc(hwnd uintptr, uMsg uint32, wParam uintptr, lParam uintptr) uint
 			return 1
 		case wmTrayCallback:
 			switch uint32(lParam & 0xFFFF) {
-			case wmLButtonUp, wmLButtonDblClk:
+			case wmLButtonUp:
+				// A double click also delivers WM_LBUTTONUP; reacting to WM_LBUTTONDBLCLK as
+				// well opened the panel twice. The panel opener focuses an open window anyway.
 				if t.opts.OnOpenPanel != nil {
 					go t.opts.OnOpenPanel()
 				}

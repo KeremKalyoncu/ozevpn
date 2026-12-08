@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -15,6 +16,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync/atomic"
 	"syscall"
@@ -32,6 +34,7 @@ import (
 	"ozevpn/internal/tray"
 	"ozevpn/internal/updater"
 	"ozevpn/internal/warp"
+	"ozevpn/internal/winapi"
 )
 
 var (
@@ -68,36 +71,6 @@ func resolveAppPaths() (baseDir, cfgPath string) {
 	return baseDir, cfgPath
 }
 
-// handleSingleInstance returns true when an existing instance already holds listenAddr and we should exit.
-func handleSingleInstance(listenAddr, baseURL, tokenPath string, takeover, noBrowser, silent bool) bool {
-	if takeover {
-		for i := 0; i < 48; i++ {
-			conn, err := net.DialTimeout("tcp", listenAddr, 200*time.Millisecond)
-			if err != nil {
-				return false
-			}
-			_ = conn.Close()
-			time.Sleep(250 * time.Millisecond)
-		}
-		return false
-	}
-	conn, err := net.DialTimeout("tcp", listenAddr, 350*time.Millisecond)
-	if err != nil {
-		return false
-	}
-	_ = conn.Close()
-	if !noBrowser && !silent {
-		openURL := baseURL
-		if raw, rErr := os.ReadFile(tokenPath); rErr == nil {
-			if tok := strings.TrimSpace(string(raw)); len(tok) == 64 {
-				openURL = baseURL + "/auth?t=" + tok
-			}
-		}
-		openBrowser(openURL)
-	}
-	return true
-}
-
 func startSystemTray(store *config.Store, eng *engine.Manager, authURL string, gracefulExit func()) *tray.Tray {
 	return tray.Start(tray.Options{
 		GetVisualState: func() (tray.VisualState, string) {
@@ -112,7 +85,7 @@ func startSystemTray(store *config.Store, eng *engine.Manager, authURL string, g
 			}
 		},
 		OnOpenPanel: func() {
-			openBrowser(authURL)
+			showPanel(authURL)
 		},
 		OnToggleConnect: func() {
 			if eng.Status().Running {
@@ -134,6 +107,10 @@ func startSystemTray(store *config.Store, eng *engine.Manager, authURL string, g
 }
 
 func main() {
+	if os.Getenv("GOMEMLIMIT") == "" {
+		// Soft Go heap limit for the control-plane process; keeps idle RAM low without stalling GC.
+		debug.SetMemoryLimit(32 << 20)
+	}
 	noBrowser := flag.Bool("no-browser", false, "Tarayıcıyı otomatik açma")
 	noTray := flag.Bool("no-tray", false, "Sistem tepsisi (System Tray) ikonunu gizle")
 	silent := flag.Bool("silent", false, "Sessiz arka plan modu (tarayıcı açmaz)")
@@ -147,6 +124,7 @@ func main() {
 	unregisterStartup := flag.Bool("unregister-startup", false, "Windows açılışında başlatma kaydını kaldır ve çık (kurulum programı kullanır)")
 	flag.Parse()
 
+	installer.AppVersion = server.AppVersion
 	baseDir, cfgPath := resolveAppPaths()
 	tokenPath := filepath.Join(filepath.Dir(cfgPath), ".ozevpn_token")
 	store, err := config.NewStore(cfgPath)
@@ -186,6 +164,7 @@ func main() {
 		fmt.Println("OzeVPN tamamen temizlendi (başlangıç kaydı, kısayol, proxy, kill-switch ve yerel dosyalar kaldırıldı).")
 		return
 	case *registerStartup:
+		prepareInstall(baseDir)
 		if _, err := installer.EnableResident(); err != nil {
 			log.Printf("Başlangıç kaydı kurulamadı: %v", err)
 			os.Exit(1)
@@ -196,14 +175,49 @@ func main() {
 		})
 		return
 	case *unregisterStartup:
+		prepareInstall(baseDir)
 		_, _ = installer.DisableResident()
 		return
 	}
 
-	baseURL := "http://" + listenAddr // NOSONAR: loopback-only local control panel
-	if handleSingleInstance(listenAddr, baseURL, tokenPath, *takeover, *noBrowser, *silent) {
+	// OzeVPN runs only as administrator. An unelevated start shows the running instance, starts
+	// the elevated one through the launch task, or asks for UAC once (and exits if refused).
+	if requireElevation() {
+		runLauncher(launchOptions{
+			cfgPath:     cfgPath,
+			tokenPath:   tokenPath,
+			addrFlag:    *addrFlag,
+			noBrowser:   *noBrowser,
+			silent:      *silent,
+			autoConnect: *autoConnect,
+			noTray:      *noTray,
+			takeover:    *takeover,
+		})
 		return
 	}
+
+	// Single instance: the mutex, not the port, tells whether OzeVPN already runs (another program
+	// may hold the port). A -takeover start (update, admin relaunch) takes it once the old exits.
+	if *takeover {
+		winapi.TryInstanceMutex(instanceMutexName, true)
+		waitPortReleased(listenAddr)
+	} else if !winapi.TryInstanceMutex(instanceMutexName, false) {
+		showExistingInstance(cfgPath, tokenPath, *addrFlag, *noBrowser || *silent)
+		return
+	} else {
+		addr, err := chooseListenAddr(store, listenAddr, *addrFlag != "")
+		if errors.Is(err, errOtherInstance) {
+			showExistingInstance(cfgPath, tokenPath, *addrFlag, *noBrowser || *silent)
+			return
+		}
+		if err != nil {
+			winapi.MessageBox("OzeVPN", "OzeVPN kontrol paneli başlatılamadı: "+err.Error())
+			log.Fatalf("Dinleme adresi: %v", err)
+		}
+		listenAddr = addr
+	}
+
+	baseURL := "http://" + listenAddr // NOSONAR: loopback-only local control panel
 
 	sessionToken := server.LoadOrCreateSessionToken(tokenPath, *takeover)
 	if exe, err := os.Executable(); err == nil {
@@ -221,6 +235,16 @@ func main() {
 		}
 	}
 	authURL := baseURL + "/auth?t=" + sessionToken
+
+	// -install-admin-task runs EnableElevatedResident below, which ensures the launch task itself.
+	if runtime.GOOS == "windows" && buildCommit != "dev" && winapi.IsElevated() && !*installAdminTask {
+		// Keeps the no-prompt launch task pointing at this binary (first run, moved or updated exe).
+		go func() {
+			if err := installer.EnsureLaunchTask(); err != nil {
+				slog.Warn("launch_task_ensure_failed", "error", err.Error())
+			}
+		}()
+	}
 
 	if *installAdminTask && engine.IsAdmin() {
 		if _, iErr := installer.EnableElevatedResident(); iErr != nil {
@@ -262,6 +286,8 @@ func main() {
 		server.RecordDisconnect()
 		slog.Info("audit_action", "action", "disconnect")
 		eng.Stop()
+		// Do not leave a dead panel window on screen (it could only show "offline").
+		appwin.ClosePanelWindows(uiProfileDir())
 		os.Exit(0)
 	}
 	// One-click update handoff: start the verified new binary with -takeover, step aside while
@@ -355,7 +381,7 @@ func main() {
 	if !*noBrowser && !*silent {
 		go func() {
 			time.Sleep(400 * time.Millisecond)
-			openBrowser(authURL)
+			showPanel(authURL)
 		}()
 	}
 
@@ -488,33 +514,11 @@ func portOpen(addr string) bool {
 
 // openBrowser launches OzeVPN as a dedicated native-feeling desktop app window
 // (no address bar, no tabs) via Edge or Chrome --app mode, falling back to default browser.
+// OzeVPN itself runs elevated, but the window is started as the signed-in user without admin
+// rights: a browser must never run as administrator.
 func openBrowser(targetURL string) {
 	if runtime.GOOS == "windows" {
-		profileDir := uiProfileDir()
-		candidates := []string{
-			`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`,
-			`C:\Program Files\Microsoft\Edge\Application\msedge.exe`,
-			`C:\Program Files\Google\Chrome\Application\chrome.exe`,
-			`C:\Program Files (x86)\Google\Chrome\Application\chrome.exe`,
-		}
-		for _, bin := range candidates {
-			if _, err := os.Stat(bin); err == nil {
-				cmd := exec.Command(bin,
-					"--app="+targetURL,
-					"--window-size=920,760",
-					"--user-data-dir="+profileDir,
-					"--disable-extensions",
-					"--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
-					"--no-first-run",
-					"--no-default-browser-check",
-				)
-				if err := cmd.Start(); err == nil {
-					panelWindows.Kick()
-					return
-				}
-			}
-		}
-		_ = exec.Command(procutil.System32("rundll32.exe"), "url.dll,FileProtocolHandler", targetURL).Start()
+		openPanelWindows(targetURL)
 		return
 	}
 	if runtime.GOOS == "darwin" {
@@ -522,6 +526,72 @@ func openBrowser(targetURL string) {
 		return
 	}
 	_ = exec.Command("/usr/bin/xdg-open", targetURL).Start()
+}
+
+type browserCandidate struct {
+	path string
+	// userWritable marks a per-user install the signed-in user can replace: it is only ever
+	// started unelevated.
+	userWritable bool
+}
+
+func openPanelWindows(targetURL string) {
+	elevated := winapi.IsElevated()
+	start := func(bin string, args []string, userWritable bool) bool {
+		if elevated {
+			err := winapi.StartUnelevated(bin, args)
+			if err == nil {
+				return true
+			}
+			slog.Warn("panel_unelevated_launch_failed", "error", err.Error())
+			if userWritable {
+				return false
+			}
+		}
+		cmd := exec.Command(bin, args...)
+		return cmd.Start() == nil
+	}
+
+	pf := os.Getenv("ProgramFiles")
+	pf86 := os.Getenv("ProgramFiles(x86)")
+	candidates := []browserCandidate{
+		{path: filepath.Join(pf86, `Microsoft\Edge\Application\msedge.exe`)},
+		{path: filepath.Join(pf, `Microsoft\Edge\Application\msedge.exe`)},
+		{path: filepath.Join(pf, `Google\Chrome\Application\chrome.exe`)},
+		{path: filepath.Join(pf86, `Google\Chrome\Application\chrome.exe`)},
+		{path: filepath.Join(os.Getenv("LOCALAPPDATA"), `Google\Chrome\Application\chrome.exe`), userWritable: true},
+	}
+	args := []string{
+		"--app=" + targetURL,
+		"--window-size=920,760",
+		"--user-data-dir=" + uiProfileDir(),
+		"--disable-extensions",
+		"--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+		"--no-first-run",
+		"--no-default-browser-check",
+		// The panel is a single local page: no sync, translate, component
+		// updates, crash bubble or background chatter from its private profile.
+		"--disable-background-networking",
+		"--disable-component-update",
+		"--disable-sync",
+		"--disable-default-apps",
+		"--no-pings",
+		"--hide-crash-restore-bubble",
+		"--disable-features=Translate,MediaRouter,OptimizationHints,AutofillServerCommunication",
+	}
+	for _, c := range candidates {
+		if pfx := filepath.VolumeName(c.path); pfx == "" {
+			continue // an environment variable was empty
+		}
+		if _, err := os.Stat(c.path); err != nil {
+			continue
+		}
+		if start(c.path, args, c.userWritable) {
+			panelWindows.Kick()
+			return
+		}
+	}
+	_ = start(procutil.System32("rundll32.exe"), []string{"url.dll,FileProtocolHandler", targetURL}, false)
 }
 
 // autoConnectRetryWaits are the pauses before each extra autoconnect attempt. At Windows logon

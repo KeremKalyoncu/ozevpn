@@ -181,7 +181,7 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 ### Option 2 — Portable Single-EXE Download or Winget
 
 1. Download `OzeVPN.exe` from [GitHub Releases (latest)](https://github.com/KeremKalyoncu/ozevpn/releases/latest) and double-click.
-2. Click **Oyun TUN** in the top bar for full-system `IPv4+IPv6+UDP` tunneling and WFP Kill Switch.
+2. On first launch Windows asks once for administrator rights (*Yes*). OzeVPN only runs elevated, so it always tunnels the whole system (`IPv4+IPv6+UDP`) with the WFP Kill Switch; if you decline, it does not start. After that a Task Scheduler task starts it without asking again (`OzeVPN-Setup.exe` sets this up during installation, so Setup users are never asked).
 3. Clean uninstall anytime: `.\OzeVPN.exe -uninstall`.
 4. **Winget:** Manifest submitted in [microsoft/winget-pkgs#491333](https://github.com/microsoft/winget-pkgs/pull/491333) (`winget install KeremKalyoncu.OzeVPN`).
 

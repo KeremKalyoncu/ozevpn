@@ -454,6 +454,118 @@ func TestTorHelpersBypassTunnel(t *testing.T) {
 	}
 }
 
+func TestBuildSingBoxConfigCustomBypassApps(t *testing.T) {
+	cfg := config.DefaultConfig()
+	cfg.Mode = config.ModeGlobalUnrestricted
+	cfg.CustomBypassApps = []string{"obs64", `C:\Games\steam.exe`, "bad app.exe"}
+	b, err := BuildSingBoxConfig(cfg, BuildOptions{
+		WarpAvailable: true,
+		TorAvailable:  true,
+		IsAdmin:       true,
+		MixedPort:     10808,
+		WarpPort:      40000,
+		TorPort:       9055,
+	})
+	if err != nil {
+		t.Fatalf("BuildSingBoxConfig failed: %v", err)
+	}
+	var doc struct {
+		Route struct {
+			Rules []map[string]any `json:"rules"`
+		} `json:"route"`
+	}
+	if err := json.Unmarshal(b, &doc); err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, r := range doc.Route.Rules {
+		if r["outbound"] == "direct" {
+			if procs, ok := r["process_name"].([]any); ok && len(procs) == 2 && procs[0] == "obs64.exe" && procs[1] == "steam.exe" {
+				found = true
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("expected direct process_name rule for [obs64.exe steam.exe], got rules: %#v", doc.Route.Rules)
+	}
+
+	// Empty list must not emit a process_name direct rule
+	cfg.CustomBypassApps = nil
+	b2, err := BuildSingBoxConfig(cfg, BuildOptions{
+		WarpAvailable: true,
+		TorAvailable:  true,
+		IsAdmin:       true,
+		MixedPort:     10808,
+		WarpPort:      40000,
+		TorPort:       9055,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b2), `"obs64.exe"`) {
+		t.Fatalf("unexpected bypass app rule when CustomBypassApps is empty")
+	}
+}
+
+func TestParseCustomOutboundHysteria2TuicAndVLESSMux(t *testing.T) {
+	// 1. Hysteria2 with salamander obfs and bandwidth hints
+	hy2, err := ParseCustomOutbound("hysteria2://myPass123@edge.example.com:8443?sni=cdn.example.com&obfs=salamander&obfs-password=obfspw&upmbps=50&downmbps=200")
+	if err != nil {
+		t.Fatalf("ParseCustomOutbound(hysteria2) failed: %v", err)
+	}
+	if hy2["type"] != "hysteria2" || hy2["server_port"] != 8443 || hy2["password"] != "myPass123" || hy2["up_mbps"] != 50 || hy2["down_mbps"] != 200 {
+		t.Fatalf("unexpected hysteria2 outbound: %#v", hy2)
+	}
+	if _, err := ParseCustomOutbound("hy2://pw@edge.example.com:443?insecure=1"); err == nil {
+		t.Fatal("expected insecure=1 rejection for hysteria2")
+	}
+
+	// 2. TUIC with BBR congestion control and ALPN
+	tuic, err := ParseCustomOutbound("tuic://11111111-2222-3333-4444-555555555555:secretPw@tuic.example.com:443?congestion_control=bbr&alpn=h3&sni=tuic.example.com")
+	if err != nil {
+		t.Fatalf("ParseCustomOutbound(tuic) failed: %v", err)
+	}
+	if tuic["type"] != "tuic" || tuic["congestion_control"] != "bbr" || tuic["password"] != "secretPw" {
+		t.Fatalf("unexpected tuic outbound: %#v", tuic)
+	}
+	if _, err := ParseCustomOutbound("tuic://11111111-2222-3333-4444-555555555555:secretPw@tuic.example.com:443?allowInsecure=1"); err == nil {
+		t.Fatal("expected allowInsecure=1 rejection for tuic")
+	}
+
+	// 3. Opt-in VLESS mux & tcp_fast_open
+	vl, err := ParseCustomOutbound("vless://11111111-2222-3333-4444-555555555555@eu.example.com:443?security=tls&mux=h2mux&tfo=1")
+	if err != nil {
+		t.Fatalf("ParseCustomOutbound(vless mux) failed: %v", err)
+	}
+	mux, ok := vl["multiplex"].(map[string]any)
+	if !ok || mux["enabled"] != true || mux["protocol"] != "h2mux" || vl["tcp_fast_open"] != true {
+		t.Fatalf("expected multiplex h2mux + tcp_fast_open, got: %#v", vl)
+	}
+
+	// 4. Custom WireGuardMTU propagates to both warp-fast endpoint and tun-in
+	cfg := config.DefaultConfig()
+	cfg.WireGuardMTU = 1360
+	wgProf := &warp.NativeWGProfile{
+		PrivateKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+		AddressV4:  "172.16.0.2/32",
+		PeerPubKey: "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+		Endpoint:   "162.159.192.1",
+		Port:       2408,
+	}
+	b, err := BuildSingBoxConfig(cfg, BuildOptions{
+		WarpAvailable: true,
+		WarpWG:        wgProf,
+		IsAdmin:       true,
+		MixedPort:     10808,
+	})
+	if err != nil {
+		t.Fatalf("BuildSingBoxConfig(mtu 1360) failed: %v", err)
+	}
+	if !strings.Contains(string(b), `"mtu": 1360`) {
+		t.Fatalf("expected mtu 1360 in built sing-box config:\n%s", string(b))
+	}
+}
+
 func containsStr(s, sub string) bool {
 	return len(s) >= len(sub) && (s == sub || indexStr(s, sub) >= 0)
 }

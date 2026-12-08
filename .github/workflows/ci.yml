@@ -55,12 +55,13 @@ jobs:
           go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
           staticcheck ./...
 
-      - name: Frontend syntax check (Node)
+      - name: Frontend syntax & unit tests (Node)
         shell: pwsh
         run: |
-          node --check web/app.js
+          Get-ChildItem web\js -Filter *.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
           node --check web/theme.js
           node --check docs/site.js
+          node --test tools/webtest/web.test.mjs
 
       - name: Unit, security, race & schema tests
         run: go test -race -v -cover ./...
@@ -68,6 +69,7 @@ jobs:
       - name: Short fuzzing regression gate
         run: |
           go test -fuzz=FuzzCleanDomain -fuzztime=5s ./internal/config
+          go test -fuzz=FuzzCleanAppName -fuzztime=5s ./internal/config
           go test -fuzz=FuzzParseCustomOutbound -fuzztime=5s ./internal/engine
 
       - name: Vulnerability scan (govulncheck)

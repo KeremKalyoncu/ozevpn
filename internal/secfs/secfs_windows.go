@@ -3,18 +3,15 @@
 package secfs
 
 import (
-	"bytes"
 	"encoding/base64"
 	"fmt"
 	"os"
-	"os/exec"
-	"os/user"
 	"path/filepath"
 	"strings"
 	"syscall"
 	"unsafe"
 
-	"ozevpn/internal/procutil"
+	"ozevpn/internal/winapi"
 )
 
 const (
@@ -112,43 +109,10 @@ func IsProtected(stored string) bool {
 	return strings.HasPrefix(stored, dpapiPrefix)
 }
 
-func currentPrincipal() string {
-	if u, err := user.Current(); err == nil && strings.TrimSpace(u.Uid) != "" {
-		return "*" + u.Uid
-	}
-	if u, err := user.Current(); err == nil && strings.TrimSpace(u.Username) != "" {
-		return u.Username
-	}
-	if un := os.Getenv("USERNAME"); un != "" {
-		if dom := os.Getenv("USERDOMAIN"); dom != "" {
-			return dom + `\` + un
-		}
-		return un
-	}
-	return ""
-}
-
 // RestrictFileOwnerOnly strips inherited NTFS permissions and grants Full Control
-// exclusively to the current Windows user, SYSTEM (*S-1-5-18), and Administrators (*S-1-5-32-544).
+// exclusively to the current Windows user, SYSTEM and Administrators.
 func RestrictFileOwnerOnly(path string) error {
-	principal := currentPrincipal()
-	args := []string{
-		path,
-		"/inheritance:r",
-		"/grant:r", "*S-1-5-18:(F)",
-		"/grant:r", "*S-1-5-32-544:(F)",
-	}
-	if principal != "" {
-		args = append(args, "/grant:r", principal+":(F)")
-	}
-	cmd := exec.Command(procutil.System32("icacls.exe"), args...)
-	procutil.HideWindow(cmd)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("icacls başarısız (%s): %w (%s)", path, err, strings.TrimSpace(stderr.String()))
-	}
-	return nil
+	return winapi.RestrictOwnerOnly(path, false)
 }
 
 // RestrictDirOwnerOnly applies owner/SYSTEM/Administrators-only inheritable DACL to a directory.
@@ -156,24 +120,7 @@ func RestrictDirOwnerOnly(dir string) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
-	principal := currentPrincipal()
-	args := []string{
-		dir,
-		"/inheritance:r",
-		"/grant:r", "*S-1-5-18:(OI)(CI)(F)",
-		"/grant:r", "*S-1-5-32-544:(OI)(CI)(F)",
-	}
-	if principal != "" {
-		args = append(args, "/grant:r", principal+":(OI)(CI)(F)")
-	}
-	cmd := exec.Command(procutil.System32("icacls.exe"), args...)
-	procutil.HideWindow(cmd)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("icacls dizin hatası (%s): %w (%s)", dir, err, strings.TrimSpace(stderr.String()))
-	}
-	return nil
+	return winapi.RestrictOwnerOnly(dir, true)
 }
 
 // WritePrivateFile writes sensitive data to disk and locks NTFS permissions to owner+SYSTEM+Admins.

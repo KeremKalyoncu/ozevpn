@@ -34,8 +34,8 @@ type BuildInfo struct {
 
 // Options configures the local HTTP control-plane handler.
 type Options struct {
-	Store        *config.Store
-	Engine       *engine.Manager
+	Store        ConfigStore
+	Engine       TunnelEngine
 	SessionToken string
 	ListenAddr   string
 	OnExit       func()
@@ -46,8 +46,8 @@ type Options struct {
 }
 
 type apiServer struct {
-	store          *config.Store
-	eng            *engine.Manager
+	store          ConfigStore
+	eng            TunnelEngine
 	sessionToken   string
 	listenAddr     string
 	onExit         func()
@@ -61,15 +61,26 @@ type apiServer struct {
 	assetVersion string
 }
 
-// cacheBustedAssets are referenced from index.html and cached for an hour by the browser.
-var cacheBustedAssets = []string{"/theme.js", "/style.css", "/app.js"}
+// cacheBustedAssets are referenced from index.html and cached by the browser.
+var cacheBustedAssets = []string{"/theme.js", "/style.css", "/js/main.js"}
 
 func webAssetVersion(fsys fs.ReadFileFS) string {
 	h := sha256.New()
-	for _, p := range cacheBustedAssets {
-		data, _ := fsys.ReadFile(strings.TrimPrefix(p, "/"))
+	for _, p := range []string{"theme.js", "style.css"} {
+		data, _ := fsys.ReadFile(p)
 		h.Write([]byte(p))
 		h.Write(data)
+	}
+	if entries, err := fs.ReadDir(fsys, "js"); err == nil {
+		for _, ent := range entries {
+			if ent.IsDir() || !strings.HasSuffix(ent.Name(), ".js") {
+				continue
+			}
+			rel := "js/" + ent.Name()
+			data, _ := fsys.ReadFile(rel)
+			h.Write([]byte(rel))
+			h.Write(data)
+		}
 	}
 	return hex.EncodeToString(h.Sum(nil))[:12]
 }
@@ -163,7 +174,15 @@ func (s *apiServer) handleStaticOrIndex(w http.ResponseWriter, r *http.Request) 
 		s.serveNotFound(w, r)
 		return
 	}
-	if strings.HasSuffix(r.URL.Path, ".css") || strings.HasSuffix(r.URL.Path, ".js") || strings.HasSuffix(r.URL.Path, ".svg") {
+	if strings.HasPrefix(r.URL.Path, "/js/") && strings.HasSuffix(r.URL.Path, ".js") {
+		etag := `"` + s.assetVersion + `"`
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("ETag", etag)
+		if inm := strings.TrimSpace(r.Header.Get("If-None-Match")); inm == etag || inm == s.assetVersion {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
+	} else if strings.HasSuffix(r.URL.Path, ".css") || strings.HasSuffix(r.URL.Path, ".js") || strings.HasSuffix(r.URL.Path, ".svg") {
 		w.Header().Set("Cache-Control", "public, max-age=3600")
 	}
 	s.fileSrv.ServeHTTP(w, r)
@@ -250,6 +269,7 @@ func (s *apiServer) handleHealthz(w http.ResponseWriter, r *http.Request) {
 	st := s.eng.Status()
 	writeJSON(w, http.StatusOK, map[string]any{
 		"ok":            true,
+		"app":           "ozevpn", // lets a launcher tell OzeVPN from another program on the port
 		"ready":         st.SingBoxReady,
 		"running":       st.Running,
 		"singbox_alive": st.SingBoxAlive,
@@ -414,6 +434,7 @@ func (s *apiServer) handleConfigUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 	incoming.CustomBypass = cleanSlice(incoming.CustomBypass)
 	incoming.CustomTunnel = cleanSlice(incoming.CustomTunnel)
+	incoming.CustomBypassApps = config.CleanAppList(incoming.CustomBypassApps)
 	if err := s.store.Update(func(c *config.Config) {
 		applyIncomingConfig(c, incoming)
 	}); err != nil {
@@ -447,6 +468,9 @@ func applyIncomingConfig(c *config.Config, incoming config.Config) {
 	if incoming.Protocol != "" {
 		c.Protocol = incoming.Protocol
 	}
+	if incoming.WireGuardMTU == 0 || incoming.WireGuardMTU == 1280 || incoming.WireGuardMTU == 1360 || incoming.WireGuardMTU == 1400 || incoming.WireGuardMTU == 1420 {
+		c.WireGuardMTU = incoming.WireGuardMTU
+	}
 	if incoming.DNSFamilies != "" {
 		c.DNSFamilies = incoming.DNSFamilies
 	}
@@ -466,6 +490,7 @@ func applyIncomingConfig(c *config.Config, incoming config.Config) {
 		c.TunnelPresets = incoming.TunnelPresets
 	}
 	c.CustomBypass = incoming.CustomBypass
+	c.CustomBypassApps = incoming.CustomBypassApps
 	c.CustomTunnel = incoming.CustomTunnel
 }
 

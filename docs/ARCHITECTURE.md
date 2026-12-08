@@ -8,9 +8,10 @@
 - **Karar:** Tüm trafik yerel `sing-box 1.14+` çekirdeğinden geçer; TR resmi (`.gov.tr`/`.edu.tr`), bankalar ve engelsiz 4K video/indirme CDN'leri `direct` çıkar; Roblox, Discord ve genel internet yerleşik Cloudflare WARP WireGuard (`warp-fast`, tam TCP+UDP) üzerinden; AB konumu gerektiren siteler (`paypal.com`, `booking.com`, `wattpad.com`, özel kullanıcı listesi) yalnızca TCP olarak `tor-eu` (`DE/NL/BG/RO/AT`) üzerinden akar.
 - **Gerekçe:** Hem oyun/ses UDP uyumluluğu ve yüksek hız korunur hem de bölgesel/engelli siteler tek tıkla açılır.
 
-## ADR-003: Akıllı TUN (Yönetici) + Otomatik Sistem Proxy Yedeği
-- **Karar:** Yönetici izni varsa `sing-box` çift yığınlı (`IPv4+IPv6`) TUN sanal ağ kartı (`ozevpn0`, WireGuard ile `MTU 1280`, diğer profillerde `MTU 1400`) açılır; standart kullanıcıda UAC sormadan HKCU Windows Sistem Proxy (`127.0.0.1:10808`) kullanılır ve kapsam farkı UI'da açıkça etiketlenir.
-- **Gerekçe:** En az yetki ilkesi ve sıfır kurulum sürtünmesi.
+## ADR-003: Her Zaman Yönetici (TUN) — Bir Kez Onay, Görev Zamanlayıcı ile Başlatma
+- **Karar (v6.3):** Windows uygulaması yalnız yönetici olarak çalışır; `sing-box` her zaman çift yığınlı (`IPv4+IPv6`) TUN sanal ağ kartı (`ozevpn0`, WireGuard ile `MTU 1280`, diğer profillerde `MTU 1400`) açar. Yönetici olmadan başlatılan `OzeVPN.exe` bir *başlatıcıdır*: çalışan örneği gösterir, yoksa `\OzeVPN Launch` görevini (`HighestAvailable`, tetikleyicisiz) çalıştırır, görev yoksa bir kez UAC sorar; reddedilirse uyarıp çıkar. Görevler yalnız Program Files altındaki (yönetici korumalı) exe'yi başlatır; görev XML'i de oraya yazılır. `OzeVPN-Setup.exe` görevi ve motor dosyalarını kurulum sırasında (zaten yönetici iken) hazırlar. Panel penceresi Explorer'ın belirteciyle **yöneticisiz** açılır.
+- **Gerekçe:** Önceki "proxy modu / tüm sistem modu" ikiliği ilk kullanıcıyı karıştırıyor, Program Files kurulumunda motoru açamıyor ve güncellemeyi engelliyordu. Tek mod: her zaman tam koruma, ilk onaydan sonra sıfır soru.
+- **Takas:** Yönetici izni olmayan bilgisayarlarda (ör. iş bilgisayarı) Windows sürümü çalışmaz; Android etkilenmez. Geliştirici derlemesi (`go run`) bu kapıdan muaftır.
 
 ## ADR-004: Tek Kaynaklı `BuildSingBoxConfig` + Ön Doğrulamalı Hot-Reload
 - **Karar:** `Start()` ve `ReloadRouting()` aynı `BuildSingBoxConfig()` fonksiyonunu kullanır, başlatmadan önce resmi `sing-box check` ile doğrular ve `engine_test.go` içinde 36 kombinasyonluk matrisle sürekli test edilir.
@@ -31,3 +32,11 @@
 ## ADR-008: Yerleşik Saf-Go Cloudflare WARP WireGuard (`internal/warp/wg_native.go`)
 - **Karar:** Harici `warp-cli` zorunluluğu ve SOCKS5 UDP eksikliğini (Roblox Error 279 / Discord Voice UDP) aşmak için Go `crypto/ecdh` (X25519) ile doğrudan Cloudflare WARP cihaz kaydı yapılır, UDP uç noktaları gerçek `sing-box` tünelleme ile doğrulanır ve `MTU 1280` + `25s` keepalive ile bağlanır.
 - **Gerekçe:** Harici istemci kurmadan tam Layer-3 TCP+UDP oyun tüneli sağlar; UDP engellenen ağlarda `warp-cli` veya Tor yedeğine düşer.
+
+## ADR-009: Modüler Mimari (SRP + DIP), Yerel ES Modül Web Paneli (TR/EN) ve Uygulama Bazlı Split-Tunneling
+- **Karar:** `internal/engine/manager.go` tek sorumluluk ilkesiyle `manager.go`, `exits.go`, `tor.go`, `watchdog.go` ve `domains.go` dosyalarına ayrıldı; `internal/server` katmanı `ConfigStore` ve `TunnelEngine` consumer-side arayüzlerine bağlandı (`internal/server/interfaces.go`). Web arayüzü (`web/app.js`) harici derleyici/npm eklemeden tarayıcının yerel ES modüllerine (`web/js/*.js`) bölündü, tam TR/EN dil desteği (`i18n.js`) ve Windows uygulama bazlı split-tunneling (`custom_bypass_apps` → `process_name: direct`) eklendi.
+- **Gerekçe:** Sıfır dış bağımlılık ve tek-binary sadeliği korunurken kod tabanının test edilebilirliği (bellek içi fake store/engine testleri + `node --test` UI testleri) ve uluslararası/oyuncu kullanılabilirliği artırıldı.
+
+## ADR-010: Bellek Tasarrufu (Lazy Tor + `GOMEMLIMIT`/`GOGC`) ve Modern QUIC/Mux Taşıma Katmanı
+- **Karar:** `hybrid_eu` modunda ülke seçili değilken `tor.exe` başlangıçta çalıştırılmaz; `lazyTorProxy` ilk AB-kilitli domain isteğinde Tor'u uyandırır ve 15 dk boşta kalınca kapatır. `OzeVPN.exe` (`32 MiB`) ve alt süreç `sing-box.exe` (`GOMEMLIMIT=48MiB`, `GOGC=50`) yumuşak bellek tavanlarıyla çalışır. Özel sunucularda `hysteria2://`, `tuic://` (QUIC BBR/Brutal), VLESS için opsiyonel `?mux=1`/`?tfo=1` ve yapılandırılabilir WireGuard/TUN MTU (`1280/1360/1400/1420`) eklendi.
+- **Gerekçe:** Boşta RAM tüketimini önemli ölçüde düşürür ve kayıplı/sansürlü hatlarda `ssthresh` düşüşüne karşı modern QUIC/BBR taşıma seçenekleri sunar.

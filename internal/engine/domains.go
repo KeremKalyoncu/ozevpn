@@ -1,0 +1,33 @@
+package engine
+
+// adTrackerDomains lists heavy ad and tracker domains blocked at the routing level when AdBlockSpeed is enabled.
+var adTrackerDomains = []string{
+	"doubleclick.net",
+	"googlesyndication.com",
+	"googleadservices.com",
+	"adservice.google.com",
+	"pagead2.googlesyndication.com",
+	"ads.pubmatic.com",
+	"adnxs.com",
+	"rubiconproject.com",
+	"criteo.com",
+	"criteo.net",
+	"taboola.com",
+	"outbrain.com",
+	"scorecardresearch.com",
+	"quantserve.com",
+	"hotjar.com",
+	"mixpanel.com",
+	"ads-twitter.com",
+	"analytics.tiktok.com",
+	"pixel.facebook.com",
+	"amazon-adsystem.com",
+	"moatads.com",
+	"openx.net",
+	"casalemedia.com",
+	"popads.net",
+	"popcash.net",
+	"exoclick.com",
+	"juicyads.com",
+	"propellerads.com",
+}

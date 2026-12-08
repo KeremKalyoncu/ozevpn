@@ -134,12 +134,13 @@ func buildExits(cfg config.Config, opts BuildOptions) (exitConfig, error) {
 		outbounds:  []map[string]any{{"type": "direct", "tag": "direct"}},
 		defaultOut: "direct",
 	}
+	wgMTU := cfg.EffectiveWireGuardMTU()
 
 	if strings.TrimSpace(cfg.CustomServer) != "" && cfg.EngineProfile == "custom" {
-		return buildCustomExit(cfg.CustomServer, res)
+		return buildCustomExit(cfg.CustomServer, res, wgMTU)
 	}
 
-	if wgEp, ok := buildNativeWarpEndpoint(opts.WarpWG); ok {
+	if wgEp, ok := buildNativeWarpEndpoint(opts.WarpWG, wgMTU); ok {
 		res.endpoints = append(res.endpoints, wgEp)
 		res.defaultOut = "warp-fast"
 		res.defaultSupportsUDP = true
@@ -163,10 +164,13 @@ func buildExits(cfg config.Config, opts BuildOptions) (exitConfig, error) {
 	return res, nil
 }
 
-func buildCustomExit(raw string, res exitConfig) (exitConfig, error) {
+func buildCustomExit(raw string, res exitConfig, wgMTU int) (exitConfig, error) {
 	customObj, err := ParseCustomOutbound(raw)
 	if err != nil {
 		return exitConfig{}, err
+	}
+	if wgMTU <= 0 {
+		wgMTU = mtuWireGuard
 	}
 	if customObj["type"] == "wireguard" {
 		// sing-box 1.11+/1.14+ uses top-level "endpoints" for WireGuard (with optional Post-Quantum PresharedKey).
@@ -183,7 +187,7 @@ func buildCustomExit(raw string, res exitConfig) (exitConfig, error) {
 		res.endpoints = append(res.endpoints, map[string]any{
 			"type":        "wireguard",
 			"tag":         "custom-out",
-			"mtu":         mtuWireGuard,
+			"mtu":         wgMTU,
 			"address":     customObj["local_address"],
 			"private_key": customObj["private_key"],
 			"peers":       []map[string]any{peer},
@@ -197,9 +201,12 @@ func buildCustomExit(raw string, res exitConfig) (exitConfig, error) {
 	return res, nil
 }
 
-func buildNativeWarpEndpoint(prof *warp.NativeWGProfile) (map[string]any, bool) {
+func buildNativeWarpEndpoint(prof *warp.NativeWGProfile, wgMTU int) (map[string]any, bool) {
 	if prof == nil || prof.PrivateKey == "" || prof.Endpoint == "" || prof.PeerPubKey == "" {
 		return nil, false
+	}
+	if wgMTU <= 0 {
+		wgMTU = mtuWireGuard
 	}
 	// Native Cloudflare WARP WireGuard delivers full Layer-3 TCP+UDP (Roblox RakNet, Discord Voice, QUIC).
 	addrs := []string{prof.AddressV4}
@@ -223,7 +230,7 @@ func buildNativeWarpEndpoint(prof *warp.NativeWGProfile) (map[string]any, bool) 
 	return map[string]any{
 		"type":        "wireguard",
 		"tag":         "warp-fast",
-		"mtu":         mtuWireGuard,
+		"mtu":         wgMTU,
 		"address":     addrs,
 		"private_key": prof.PrivateKey,
 		"peers":       []map[string]any{peer},
@@ -258,8 +265,8 @@ func buildInbounds(cfg config.Config, opts BuildOptions, hasWireGuard bool) []ma
 	}
 	tunMTU := mtuTUNDefault
 	if hasWireGuard {
-		// Match WireGuard endpoint MTU (1280) to prevent UDP fragmentation/blackholing behind PPPoE/CGNAT.
-		tunMTU = mtuWireGuard
+		// Match WireGuard endpoint MTU to prevent UDP fragmentation/blackholing behind PPPoE/CGNAT.
+		tunMTU = cfg.EffectiveWireGuardMTU()
 	}
 	return append(inbounds, map[string]any{
 		"type":           "tun",
@@ -288,6 +295,11 @@ func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfi
 		rules = append(rules, map[string]any{"ip_is_private": true, "action": "reject"})
 	} else {
 		rules = append(rules, map[string]any{"ip_is_private": true, "outbound": "direct"})
+	}
+	if opts.IsAdmin && cfg.Mode != config.ModeProxyPAC {
+		if bypassApps := config.CleanAppList(cfg.CustomBypassApps); len(bypassApps) > 0 {
+			rules = append(rules, map[string]any{"process_name": bypassApps, "outbound": "direct"})
+		}
 	}
 	if cfg.AdBlockSpeed {
 		rules = append(rules, map[string]any{

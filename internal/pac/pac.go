@@ -1,15 +1,12 @@
 package pac
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
-	"os/exec"
 	"runtime"
-	"strings"
 
 	"ozevpn/internal/config"
-	"ozevpn/internal/procutil"
+	"ozevpn/internal/winapi"
 )
 
 // GeneratePAC creates a Proxy Auto-Config script that routes ONLY selected
@@ -54,17 +51,21 @@ function FindProxyForURL(url, host) {
 `, string(domainsJSON), proxyChain)
 }
 
+const internetSettingsKey = `Software\Microsoft\Windows\CurrentVersion\Internet Settings`
+
 // EnableWindowsPAC sets Windows system AutoConfigURL to point to OzeVPN's PAC endpoint.
 func EnableWindowsPAC(pacURL string) error {
 	if runtime.GOOS != "windows" {
 		return nil
 	}
-	script := fmt.Sprintf(`
-$path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
-Set-ItemProperty -Path $path -Name AutoConfigURL -Value '%s'
-Set-ItemProperty -Path $path -Name ProxyEnable -Value 0
-`, strings.ReplaceAll(pacURL, "'", "''"))
-	return runPS(script)
+	if err := winapi.SetString(winapi.CurrentUser, internetSettingsKey, "AutoConfigURL", pacURL); err != nil {
+		return err
+	}
+	if err := winapi.SetDWORD(winapi.CurrentUser, internetSettingsKey, "ProxyEnable", 0); err != nil {
+		return err
+	}
+	winapi.InternetSettingsChanged()
+	return nil
 }
 
 // DisableWindowsPAC removes AutoConfigURL from Windows Internet Settings.
@@ -72,20 +73,7 @@ func DisableWindowsPAC() error {
 	if runtime.GOOS != "windows" {
 		return nil
 	}
-	script := `
-$path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
-Remove-ItemProperty -Path $path -Name AutoConfigURL -ErrorAction SilentlyContinue
-`
-	return runPS(script)
-}
-
-func runPS(script string) error {
-	cmd := exec.Command(procutil.PowerShell(), "-NoProfile", "-NonInteractive", "-Command", script)
-	procutil.HideWindow(cmd)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("%w: %s", err, strings.TrimSpace(stderr.String()))
-	}
-	return nil
+	err := winapi.DeleteValue(winapi.CurrentUser, internetSettingsKey, "AutoConfigURL")
+	winapi.InternetSettingsChanged()
+	return err
 }

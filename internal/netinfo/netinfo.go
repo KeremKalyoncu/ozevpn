@@ -1,17 +1,14 @@
 package netinfo
 
 import (
-	"bytes"
-	"encoding/json"
 	"io"
 	"net/http"
-	"os/exec"
 	"runtime"
 	"strings"
 	"sync"
 	"time"
 
-	"ozevpn/internal/procutil"
+	"ozevpn/internal/winapi"
 )
 
 var (
@@ -31,7 +28,7 @@ func Warmup() {
 }
 
 // DetectCached returns a cached Info snapshot when fresh (<60s), avoiding repeated
-// 2.5–3s PowerShell + network calls on every browser reload.
+// adapter lookups and network calls on every browser reload.
 func DetectCached() Info {
 	return DetectCachedWithExternal(true)
 }
@@ -89,52 +86,16 @@ func DetectWithExternal(allowExternal bool) Info {
 		return info
 	}
 
-	ps := `
-$cfg = Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -ne $null } | Select-Object -First 1
-if ($cfg) {
-  $gw = $cfg.IPv4DefaultGateway.NextHop
-  $dns = @($cfg.DNSServer.ServerAddresses)
-  $v6 = ($cfg.IPv6Address -ne $null -and $cfg.IPv6Address.Count -gt 0)
-  $mac = (Get-NetNeighbor -IPAddress $gw -ErrorAction SilentlyContinue | Select-Object -First 1).LinkLayerAddress
-  [PSCustomObject]@{
-    interface = $cfg.InterfaceAlias
-    gateway = $gw
-    dns = $dns
-    ipv6 = $v6
-    mac = $mac
-  } | ConvertTo-Json -Compress
-}
-`
-	cmd := exec.Command(procutil.PowerShell(), "-NoProfile", "-NonInteractive", "-Command", ps)
-	procutil.HideWindow(cmd)
-	var out bytes.Buffer
-	cmd.Stdout = &out
-	if err := cmd.Run(); err != nil {
-		return info
-	}
-	raw := strings.TrimSpace(out.String())
-	if raw == "" {
-		return info
-	}
-
-	var parsed struct {
-		Interface string   `json:"interface"`
-		Gateway   string   `json:"gateway"`
-		DNS       []string `json:"dns"`
-		IPv6      bool     `json:"ipv6"`
-		MAC       string   `json:"mac"`
-	}
-	if err := json.Unmarshal([]byte(raw), &parsed); err != nil {
-		return info
-	}
-	info.Interface = parsed.Interface
-	info.Gateway = parsed.Gateway
-	info.DNSServers = parsed.DNS
-	info.IPv6Active = parsed.IPv6
-	if parsed.MAC != "" {
-		info.ModemHint = fmtModemHint(parsed.Gateway, parsed.MAC)
-	} else if parsed.Gateway != "" {
-		info.ModemHint = "Modem / Router (" + parsed.Gateway + ")"
+	if n, ok := winapi.DefaultNetwork(); ok {
+		info.Interface = n.Interface
+		info.Gateway = n.Gateway
+		info.DNSServers = n.DNS
+		info.IPv6Active = n.IPv6
+		if n.GatewayMAC != "" {
+			info.ModemHint = fmtModemHint(n.Gateway, n.GatewayMAC)
+		} else {
+			info.ModemHint = "Modem / Router (" + n.Gateway + ")"
+		}
 	}
 	if allowExternal {
 		info.Country, info.Colo = detectCountry()

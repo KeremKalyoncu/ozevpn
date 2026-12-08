@@ -18,7 +18,6 @@ import (
 	"time"
 
 	"ozevpn/internal/config"
-	"ozevpn/internal/engine"
 	"ozevpn/internal/secfs"
 )
 
@@ -231,7 +230,7 @@ func decodeStrictJSON(r *http.Request, dst any) error {
 	return dec.Decode(dst)
 }
 
-func activeProxyPort(eng *engine.Manager) int {
+func activeProxyPort(eng TunnelEngine) int {
 	st := eng.Status()
 	if st.Running && st.ProxyPort > 0 {
 		return st.ProxyPort

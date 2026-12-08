@@ -27,17 +27,19 @@ var fwSeen sync.Map // sing-box path -> struct{}: the delayed second pass runs o
 // psQuote makes s safe inside a single-quoted PowerShell string.
 func psQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
 
-// unblockSingBoxInbound removes inbound Block rules for exactly sbBin on every sing-box launch
-// (a later prompt answered with Cancel is undone by the next connect), and the first time also
-// once more after the prompt had time to create them. Admin only; runs in the background.
+// unblockSingBoxInbound removes inbound Block rules for exactly sbBin the first time this
+// process launches that sing-box: right away and once more after a prompt had time to create
+// them. The scan walks every firewall rule (slow with many rules), and ensureSingBoxAllowRule
+// already keeps the prompt from appearing, so it is not repeated on every connect. Admin only;
+// runs in the background.
 func unblockSingBoxInbound(sbBin string) {
 	if runtime.GOOS != "windows" || sbBin == "" {
 		return
 	}
-	passes := []time.Duration{0}
-	if _, seen := fwSeen.LoadOrStore(strings.ToLower(sbBin), struct{}{}); !seen {
-		passes = append(passes, 45*time.Second)
+	if _, seen := fwSeen.LoadOrStore(strings.ToLower(sbBin), struct{}{}); seen {
+		return
 	}
+	passes := []time.Duration{0, 45 * time.Second}
 	ps := fmt.Sprintf(`$p = %s
 $n = 0
 Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue |
@@ -108,11 +110,11 @@ func runPSOutput(script string) (string, error) {
 
 // RemoveStaleRuntimeFirewallRules drops rules (Windows prompt and sing-tun ones) for runtime
 // folders that no longer exist. Admin only.
-func RemoveStaleRuntimeFirewallRules() {
+func RemoveStaleRuntimeFirewallRules() error {
 	if runtime.GOOS != "windows" {
-		return
+		return nil
 	}
-	_ = runPS(runtimeRuleFilter(true))
+	return runPS(runtimeRuleFilter(true))
 }
 
 // RemoveRuntimeFirewallRules drops every rule for OzeVPN's extracted binaries (uninstall).

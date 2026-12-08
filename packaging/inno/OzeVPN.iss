@@ -5,9 +5,13 @@
 ;
 ; The installer only places the exe and shortcuts. Everything else stays in the app:
 ;   OzeVPN.exe -quit                closes a running instance cleanly (proxy, kill switch, Tor)
-;   OzeVPN.exe -register-startup    starts with Windows (elevated logon task when run as admin)
-;   OzeVPN.exe -unregister-startup  removes that again
+;   OzeVPN.exe -register-startup    prepares the install (below) and starts OzeVPN at sign-in
+;   OzeVPN.exe -unregister-startup  prepares the install (below) without starting at sign-in
 ;   OzeVPN.exe -uninstall           full cleanup, run by the uninstaller
+; "Prepares the install" runs while Setup is still elevated: it extracts the embedded sing-box/Tor
+; runtime to {app}\runtime (an unelevated process cannot write there) and registers the
+; "OzeVPN Launch" task. OzeVPN runs only as administrator; an unelevated OzeVPN.exe (shortcut,
+; "Open OzeVPN now") starts that task, so the user never sees a UAC prompt after Setup.
 ; One-click updates replace {app}\OzeVPN.exe in place; the app then refreshes DisplayVersion.
 
 #ifndef AppVersion

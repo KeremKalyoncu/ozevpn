@@ -3,6 +3,7 @@ ozevpn.exe
 ozevpn.json
 *.corrupt.bak
 .ozevpn_token
+.fwclean
 dist/
 bin/sing-box.exe
 bin/sing-box-active.json

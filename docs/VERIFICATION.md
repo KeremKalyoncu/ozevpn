@@ -43,5 +43,5 @@ The test only exercises the native WFP backend, whose dynamic session Windows re
 ## Scope & Limitations
 
 - This verification confirms real-world behavior on a Windows 11 `amd64` residential connection; it is **not** a third-party penetration test.
-- Standard (non-Admin) mode uses Windows WinINET proxy (`127.0.0.1:10808`) and does not capture raw UDP or non-proxy-aware processes; full system IPv4+IPv6+UDP tunneling and the WFP Kill Switch require Administrator **Oyun TUN** mode.
+- Since v6.3 the Windows app runs only elevated, so it always uses full-system IPv4+IPv6+UDP TUN tunneling with the WFP Kill Switch (results above for the former non-admin proxy mode apply to v6.2.x only).
 - External exit networks (Cloudflare WARP / Tor) are third-party infrastructures; users requiring full end-to-end exit ownership can import their own WireGuard (with Post-Quantum `PresharedKey`) or `VLESS+TLS/Reality` VPS via the `custom` profile (see [`vps/setup-vps.sh`](../vps/setup-vps.sh)).
