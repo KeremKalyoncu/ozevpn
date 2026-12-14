@@ -169,7 +169,7 @@ Electron şişkinliği olmadan **saf HTML/CSS/Vanilla JS (`< 120 KB` toplam göm
     </td>
     <td width="50%" valign="top">
       <b>🧭 Servis Yolları</b><br/>
-      Discord, Roblox, Steam ve web tarayıcıları için ayrı yol: örneğin Discord DPI kırıcıyla Türk IP'den, Roblox WARP'tan, web Avrupa'dan, hepsi aynı anda. Bankalar ve e-Devlet her durumda direkt kalır. Uygulama açılınca tepside hangi yoldan çıktığı ya da önerilen yol bildirilir.<br/><br/>
+      Discord, Roblox, Telegram, X, Instagram, YouTube, Twitch, Wattpad, Spotify, Riot, Epic, Steam ve web tarayıcıları için ayrı yol (Türkiye'de erişim engeli olanlar işaretli): örneğin Discord DPI kırıcıyla Türk IP'den, Roblox WARP'tan, web Avrupa'dan, hepsi aynı anda. Bankalar ve e-Devlet her durumda direkt kalır. Uygulama açılınca tepside hangi yoldan çıktığı ya da önerilen yol bildirilir.<br/><br/>
       <b>🧹 Şifreli DNS Filtresi</b><br/>
       <i>Ağ & Gelişmiş</i> altından Cloudflare <code>1.1.1.1</code> (filtresiz), <code>1.1.1.2</code> (zararlı yazılım) veya <code>1.1.1.3</code> (aile) DoH sunucusu seçilir; Reklam Kalkanı açıkken reklam/izleyici alan adları DNS katmanında <code>NXDOMAIN</code> ile anında yanıtlanır.
     </td>
