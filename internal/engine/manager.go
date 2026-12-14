@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -49,6 +50,10 @@ type EngineState struct {
 	TorRestarts      int64  `json:"tor_restarts"`
 	LastError        string `json:"last_error,omitempty"`
 	ExitCountry      string `json:"exit_country,omitempty"` // active Tor exit country for web traffic
+	// DPIState is set in DPI mode only: "probing", "direct" (every target opens on the local line),
+	// "partial" (DPITunneled groups use the tunnel) or "offline" (the probe could not reach anything).
+	DPIState    string   `json:"dpi_state,omitempty"`
+	DPITunneled []string `json:"dpi_tunneled,omitempty"`
 }
 
 type Manager struct {
@@ -95,6 +100,9 @@ type Manager struct {
 	warpPort         int
 	stopWatch        chan struct{}
 	routeCfg         config.Config // config the running sing-box was built from (Start/ReloadRouting)
+	dpiState         string        // DPI mode only: "probing", "direct", "partial" or "offline"
+	dpiTunnel        []string      // DPI targets moved to the tunnel by the probe
+	dpiTunneled      []string      // names of those groups, for the panel
 }
 
 func NewManager(baseDir string, wc WarpController) *Manager {
@@ -249,6 +257,10 @@ func (m *Manager) Status() EngineState {
 	if m.running && m.torExitCountry != "" && procAlive(m.torCmd) {
 		st.ExitCountry = m.torExitCountry
 	}
+	if m.running {
+		st.DPIState = m.dpiState
+		st.DPITunneled = m.dpiTunneled
+	}
 	m.snapMu.Lock()
 	m.lastSnap = st
 	m.snapMu.Unlock()
@@ -322,6 +334,13 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 	if err != nil {
 		return logs, m.failStartLocked(err.Error())
 	}
+	dpi := cfg.Mode == config.ModeDPIBypass
+	if dpi {
+		addLog("Türk IP · Tam Hız modu: trafik tünele girmez; engelli siteler DPI kırıcıyla doğrudan açılır, açılmayanlar otomatik tünele alınır.")
+		if goodbyeDPIRunning() {
+			addLog("GoodbyeDPI da açık: bu mod aynı işi yapıyor, ikisine birden gerek yok; GoodbyeDPI'ı kapatabilirsin.")
+		}
+	}
 
 	m.captureLayer = describeCaptureLayer(admin, prep.nativeWG != nil, m.mixedPort)
 	if admin {
@@ -379,6 +398,10 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 	m.stopWatch = make(chan struct{})
 	m.routeCfg = cfg
 	go m.watchdogLoop(m.stopWatch, sbBin, sbCfgPath)
+	if dpi {
+		m.dpiState = "probing"
+		go m.dpiProbeLoop(m.stopWatch, cfg, m.mixedPort)
+	}
 	if wantsTor(cfg) && !prep.torAvailable && torBin != "" {
 		addLog("Avrupa Çıkış Motoru (Tor) bağlantıdan sonra arka planda yeniden denenecek.")
 		go m.lateTorLoop(m.stopWatch)
@@ -423,6 +446,14 @@ func (m *Manager) reloadRoutingLocked(cfg config.Config) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	dpi := cfg.Mode == config.ModeDPIBypass
+	// Entering DPI mode or editing its targets starts a fresh probe, and it must test the
+	// fragmented direct route: earlier failures would otherwise be probed through the tunnel.
+	reprobe := dpi && (m.routeCfg.Mode != config.ModeDPIBypass ||
+		!slices.Equal(m.routeCfg.ActiveTunnelDomains(), cfg.ActiveTunnelDomains()))
+	if reprobe || !dpi {
+		m.dpiTunnel, m.dpiTunneled, m.dpiState = nil, nil, ""
+	}
 
 	telemetryAddr := m.telemetryAddr
 	telemetrySecret := m.telemetrySecret
@@ -441,6 +472,7 @@ func (m *Manager) reloadRoutingLocked(cfg config.Config) (string, error) {
 		TelemetryAddr:      telemetryAddr,
 		TelemetrySecret:    telemetrySecret,
 		DirectProcessPaths: m.helperBinPaths(),
+		DPITunnelDomains:   m.dpiTunnel,
 	})
 	if err != nil {
 		return "", err
@@ -501,6 +533,10 @@ func (m *Manager) reloadRoutingLocked(cfg config.Config) (string, error) {
 		_ = f.Close()
 	}(cmd, sbLogFile)
 	m.routeCfg = cfg
+	if reprobe && m.stopWatch != nil {
+		m.dpiState = "probing"
+		go m.dpiProbeLoop(m.stopWatch, cfg, m.mixedPort)
+	}
 	return countryMsg + "Kurallar kesintisiz yenilendi (Hot-Reload <1 sn)!", nil
 }
 
@@ -592,4 +628,5 @@ func (m *Manager) stopWithKillSwitchLocked(keepKillSwitch bool) {
 	m.telemetryAddr = ""
 	m.telemetrySecret = ""
 	m.startedAt = time.Time{}
+	m.dpiState, m.dpiTunnel, m.dpiTunneled = "", nil, nil
 }

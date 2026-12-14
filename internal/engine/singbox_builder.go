@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"slices"
 	"strings"
 
 	"ozevpn/internal/config"
@@ -86,6 +87,15 @@ type BuildOptions struct {
 	// connections must bypass the tunnel: a Tor restarted while connected (new identity, watchdog)
 	// would otherwise dial its relays through tor-eu, i.e. through itself, and never bootstrap.
 	DirectProcessPaths []string
+	// DPITunnelDomains are the DPI-mode targets whose fragmented direct probe failed on this line;
+	// they leave through the tunnel instead.
+	DPITunnelDomains []string
+}
+
+type dnsPlan struct {
+	rules  []map[string]any
+	final  string
+	server string
 }
 
 type exitConfig struct {
@@ -106,8 +116,8 @@ func BuildSingBoxConfig(cfg config.Config, opts BuildOptions) ([]byte, error) {
 		return nil, err
 	}
 	inbounds := buildInbounds(cfg, opts, len(exits.endpoints) > 0)
-	rules, dnsRules, finalOut := buildRouteAndDNSRules(cfg, opts, exits)
-	sbConfig := assembleSingBoxConfig(inbounds, exits, rules, dnsRules, finalOut, opts)
+	rules, dns, finalOut := buildRouteAndDNSRules(cfg, opts, exits)
+	sbConfig := assembleSingBoxConfig(inbounds, exits, rules, dns, finalOut, opts)
 
 	b, err := json.MarshalIndent(sbConfig, "", "  ")
 	if err != nil {
@@ -282,8 +292,17 @@ func buildInbounds(cfg config.Config, opts BuildOptions, hasWireGuard bool) []ma
 	})
 }
 
-func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfig) ([]map[string]any, []map[string]any, string) {
+func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfig) ([]map[string]any, dnsPlan, string) {
 	useHybrid := cfg.Mode == config.ModeSmartSplit || cfg.Mode == config.ModeGlobalUnrestricted
+	dpi := cfg.Mode == config.ModeDPIBypass
+	// splitDirect modes send everything out on the local line and only chosen sites through the tunnel.
+	splitDirect := cfg.Mode == config.ModeProxyPAC || dpi
+	dns := dnsPlan{rules: []map[string]any{}, final: "dns-doh", server: cfg.DoHServer()}
+	if dpi {
+		// Nothing is tunneled by default, so resolve on the local line as well: no tunnel round
+		// trip, and CDNs answer with their Turkish edge nodes. DoH still hides it from the ISP.
+		dns.final = "dns-direct"
+	}
 	rules := []map[string]any{
 		{"action": "sniff"},
 		{"protocol": "dns", "action": "hijack-dns"},
@@ -306,22 +325,33 @@ func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfi
 			"domain_suffix": adTrackerDomains,
 			"action":        "reject",
 		})
+		// Answer the lookup locally too, so apps fail fast instead of waiting on a resolved
+		// address whose connection is then refused.
+		dns.rules = append(dns.rules, map[string]any{
+			"domain_suffix": adTrackerDomains,
+			"action":        "predefined",
+			"rcode":         "NXDOMAIN",
+		})
 	}
 
-	dnsRules := []map[string]any{}
-	if cfg.Mode == config.ModeSmartSplit {
+	if cfg.Mode == config.ModeSmartSplit || dpi {
+		// Banks and e-Devlet go out untouched: never fragmented, never tunneled.
 		if bypass := cfg.ActiveBypassDomains(); len(bypass) > 0 {
 			rules = append(rules, map[string]any{"domain_suffix": bypass, "outbound": "direct"})
-			dnsRules = append(dnsRules, map[string]any{"domain_suffix": bypass, "server": "dns-direct"})
+			dns.rules = append(dns.rules, map[string]any{"domain_suffix": bypass, "server": "dns-direct"})
 		}
 	}
 
 	// Route Roblox & Discord desktop traffic (TCP+UDP) through the UDP-capable fast tunnel when available.
-	if opts.IsAdmin && exits.defaultSupportsUDP && (useHybrid || cfg.Mode == config.ModeProxyPAC) {
+	if opts.IsAdmin && exits.defaultSupportsUDP && (useHybrid || splitDirect) {
 		rules = append(rules, map[string]any{
 			"process_name": udpGamingProcesses,
 			"outbound":     exits.defaultOut,
 		})
+	}
+
+	if dpi {
+		rules = append(rules, dpiRouteRules(cfg.ActiveTunnelDomains(), opts.DPITunnelDomains, exits)...)
 	}
 
 	// Chosen exit country: web (TCP) leaves through Tor's ExitNodes {cc}; games/chat and other UDP
@@ -336,7 +366,7 @@ func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfi
 		)
 	}
 
-	if exits.euOut != "" && exits.defaultOut != exits.euOut && (useHybrid || cfg.Mode == config.ModeProxyPAC) {
+	if exits.euOut != "" && exits.defaultOut != exits.euOut && (useHybrid || splitDirect) {
 		euDomains := append([]string{}, defaultEUDomains...)
 		if !exits.defaultSupportsUDP {
 			// Fallback when only TCP-only SOCKS5 is available: keep Roblox web TCP reachable via EU Tor.
@@ -359,7 +389,7 @@ func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfi
 	}
 
 	// Cleanly reject tunneled UDP when no UDP-capable exit is active (prevents SOCKS5 UDP ASSOCIATE spam).
-	if opts.IsAdmin && !exits.defaultSupportsUDP && cfg.Mode != config.ModeProxyPAC {
+	if opts.IsAdmin && !exits.defaultSupportsUDP && !splitDirect {
 		rules = append(rules, map[string]any{"network": "udp", "action": "reject"})
 	}
 
@@ -368,12 +398,50 @@ func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfi
 		if td := cfg.ActiveTunnelDomains(); len(td) > 0 {
 			rules = append(rules, map[string]any{"domain_suffix": td, "outbound": exits.defaultOut})
 		}
+	}
+	if splitDirect {
 		finalOut = "direct"
 	}
-	return rules, dnsRules, finalOut
+	return rules, dns, finalOut
 }
 
-func assembleSingBoxConfig(inbounds []map[string]any, exits exitConfig, rules, dnsRules []map[string]any, finalOut string, opts BuildOptions) map[string]any {
+// dpiRouteRules sends the DPI targets out on the local line with the TLS ClientHello split across
+// TCP segments and TLS records, so DPI that matches the SNI never sees the name whole. QUIC to them
+// is refused so browsers fall back to TCP, where the split applies. Fragmenting is limited to these
+// targets: split records break some servers (a TR bank rejected them in testing) and segment
+// splitting waits for ACKs. Targets that failed the connect-time probe use the tunnel instead.
+func dpiRouteRules(targets, failed []string, exits exitConfig) []map[string]any {
+	var rules []map[string]any
+	if len(failed) > 0 {
+		r := map[string]any{"domain_suffix": failed, "outbound": exits.defaultOut}
+		if !exits.defaultSupportsUDP {
+			r["network"] = "tcp"
+		}
+		rules = append(rules, r)
+	}
+	var direct []string
+	for _, d := range targets {
+		if !slices.Contains(failed, d) {
+			direct = append(direct, d)
+		}
+	}
+	if len(direct) == 0 {
+		return rules
+	}
+	return append(rules,
+		map[string]any{"domain_suffix": direct, "network": "udp", "port": 443, "action": "reject"},
+		map[string]any{
+			"domain_suffix":       direct,
+			"network":             "tcp",
+			"action":              "route",
+			"outbound":            "direct",
+			"tls_fragment":        true,
+			"tls_record_fragment": true,
+		},
+	)
+}
+
+func assembleSingBoxConfig(inbounds []map[string]any, exits exitConfig, rules []map[string]any, dns dnsPlan, finalOut string, opts BuildOptions) map[string]any {
 	sbConfig := map[string]any{
 		"log": map[string]any{
 			"level":     "warn",
@@ -384,17 +452,17 @@ func assembleSingBoxConfig(inbounds []map[string]any, exits exitConfig, rules, d
 				{
 					"tag":    "dns-doh",
 					"type":   "https",
-					"server": "1.1.1.1",
+					"server": dns.server,
 					"detour": exits.defaultOut,
 				},
 				{
 					"tag":    "dns-direct",
 					"type":   "https",
-					"server": "1.1.1.1",
+					"server": dns.server,
 				},
 			},
-			"rules":    dnsRules,
-			"final":    "dns-doh",
+			"rules":    dns.rules,
+			"final":    dns.final,
 			"strategy": "prefer_ipv4",
 		},
 		"inbounds":  inbounds,

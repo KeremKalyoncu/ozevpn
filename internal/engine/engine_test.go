@@ -376,7 +376,7 @@ func TestBuildSingBoxConfigFullMatrixOfficialSchemaCheck(t *testing.T) {
 		Port:       2408,
 		Reserved:   []int{10, 20, 30},
 	}
-	modes := []config.Mode{config.ModeGlobalUnrestricted, config.ModeSmartSplit, config.ModeProxyPAC}
+	modes := []config.Mode{config.ModeGlobalUnrestricted, config.ModeSmartSplit, config.ModeProxyPAC, config.ModeDPIBypass}
 	profiles := []string{"hybrid_eu", "warp_fast", "tor_eu"}
 	tmpDir := t.TempDir()
 	idx := 0

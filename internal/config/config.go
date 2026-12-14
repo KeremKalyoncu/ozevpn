@@ -24,7 +24,32 @@ const (
 	ModeGlobalUnrestricted Mode = "full"  // Tüm dünya (trilyonlarca site) engelsiz tünelden çıkar
 	ModeSmartSplit         Mode = "smart" // Tüm dünya engelsiz + TR bankalar/indirmeler direkt
 	ModeProxyPAC           Mode = "pac"   // Sadece seçili siteler yerel SOCKS5 proxy üzerinden
+	// ModeDPIBypass keeps every connection on the local line (Turkish IP, full speed) like GoodbyeDPI:
+	// DNS blocks fall to encrypted DoH, SNI blocks on the tunnel-preset sites to TLS fragmentation,
+	// and a site group that still fails the connect-time probe moves to the tunnel.
+	ModeDPIBypass Mode = "dpi"
 )
+
+// ValidMode reports whether m is one of the routing modes the engine understands.
+func ValidMode(m Mode) bool {
+	switch m {
+	case ModeGlobalUnrestricted, ModeSmartSplit, ModeProxyPAC, ModeDPIBypass:
+		return true
+	}
+	return false
+}
+
+// DoHServer is the Cloudflare resolver for the DNS filter level: 1.1.1.2 blocks malware,
+// 1.1.1.3 also blocks adult content (https://developers.cloudflare.com/1.1.1.1/setup/#1111-for-families).
+func (c Config) DoHServer() string {
+	switch c.DNSFamilies {
+	case "malware":
+		return "1.1.1.2"
+	case "full":
+		return "1.1.1.3"
+	}
+	return "1.1.1.1"
+}
 
 type InstallStyle string
 
@@ -324,7 +349,7 @@ var torExitCountryRe = regexp.MustCompile(`^[a-z]{2}$`)
 
 // ValidateConfig enforces strict enum allowlists and list-size caps for API updates.
 func ValidateConfig(c Config) error {
-	if c.Mode != "" && c.Mode != ModeGlobalUnrestricted && c.Mode != ModeSmartSplit && c.Mode != ModeProxyPAC {
+	if c.Mode != "" && !ValidMode(c.Mode) {
 		return fmt.Errorf("geçersiz mod: %s", c.Mode)
 	}
 	if c.EngineProfile != "" && c.EngineProfile != "hybrid_eu" && c.EngineProfile != "tor_eu" && c.EngineProfile != "warp_fast" && c.EngineProfile != "custom" {
