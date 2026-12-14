@@ -1,15 +1,13 @@
+//go:build windows
+
 package killswitch
 
 import (
-	"runtime"
 	"strings"
 	"testing"
 )
 
 func TestBuildRulesLANAllowedAndLANBlocked(t *testing.T) {
-	if runtime.GOOS != "windows" {
-		t.Skip("Windows-only killswitch rule builder")
-	}
 	rulesOpenLAN := BuildRules(Options{
 		AllowedPrograms: []string{`C:\OzeVPN\bin\sing-box.exe`, `C:\OzeVPN\bin\tor\tor\tor.exe`},
 		BlockLAN:        false,
@@ -44,9 +42,6 @@ func TestBuildRulesLANAllowedAndLANBlocked(t *testing.T) {
 }
 
 func TestFirewallPolicySnapshotParseAndRestore(t *testing.T) {
-	if runtime.GOOS != "windows" {
-		t.Skip("Windows-only firewall snapshot restore test")
-	}
 	// PowerShell Get-NetFirewallProfile returns enum integers: 0=NotConfigured, 2=Allow, 4=Block
 	sample := []byte(`[
 		{"Name":"Domain","DefaultInboundAction":4,"DefaultOutboundAction":2},

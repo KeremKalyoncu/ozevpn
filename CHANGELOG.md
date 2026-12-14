@@ -4,6 +4,10 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+### Fixed
+- **EXE sürüm bilgisi:** v6.3.0 `OzeVPN.exe` dosyası Windows *Özellikler → Ayrıntılar* bölümünde `6.2.5.0` görünüyordu; çünkü `assets/ozevpn.rc` güncellenmiş ama `cmd/ozevpn/rsrc_windows_amd64.syso` yeniden üretilmemişti. Kaynak `6.3.0.0` / `OzeVPN v6.3` olarak düzeltildi; `cmd/ozevpn/versionres_test.go` artık `.rc`, `.syso` ve `server.AppVersion` uyumsuzluğunda CI'ı kırar.
+- **Windows dışı derleme (CodeQL):** `internal/killswitch` Windows dışı yer tutucusunda `EngineMode()` eksik olduğu için `internal/engine` Linux'ta derlenmiyordu; Ubuntu'da çalışan CodeQL Go taraması bu yüzden motoru göremiyordu. Yer tutucu eklendi; yalnız Windows'ta anlamlı olan `killswitch` ve `procutil` testleri `//go:build windows` ile sınırlandı, `GOOS=linux go vet ./...` artık temiz.
+
 ## [6.3.0] - 2026-12-08
 
 ### Added
