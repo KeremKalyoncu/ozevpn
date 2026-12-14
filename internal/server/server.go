@@ -324,6 +324,10 @@ func (s *apiServer) handleInstallSetup(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
+	if err := config.ValidateConfig(config.Config{Mode: req.Mode, EngineProfile: req.EngineProfile, InstallStyle: req.InstallStyle}); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
 
 	if err := s.store.Update(func(c *config.Config) {
 		c.SetupCompleted = true
