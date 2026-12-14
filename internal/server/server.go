@@ -119,6 +119,7 @@ func NewHandler(opts Options) http.Handler {
 	mux.HandleFunc("/api/install/status", srv.handleInstallStatus)
 	mux.HandleFunc("/api/install/setup", srv.handleInstallSetup)
 	mux.HandleFunc("/api/config", srv.handleConfig)
+	mux.HandleFunc("/api/services", srv.handleServices)
 	mux.HandleFunc("/api/connect", withRateLimit(10, 10*time.Second, srv.handleConnect))
 	mux.HandleFunc("/api/disconnect", srv.handleDisconnect)
 	mux.HandleFunc("/api/emergency-reset", srv.handleEmergencyReset)
@@ -416,6 +417,14 @@ func (s *apiServer) handleConfig(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// handleServices lists the apps whose route the user can pin, with the routes each one supports.
+func (s *apiServer) handleServices(w http.ResponseWriter, r *http.Request) {
+	if !requireMethod(w, r, http.MethodGet) {
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"services": config.Services()})
+}
+
 func (s *apiServer) handleConfigUpdate(w http.ResponseWriter, r *http.Request) {
 	var incoming config.Config
 	if err := decodeStrictJSON(r, &incoming); err != nil {
@@ -496,6 +505,7 @@ func applyIncomingConfig(c *config.Config, incoming config.Config) {
 	c.CustomBypass = incoming.CustomBypass
 	c.CustomBypassApps = incoming.CustomBypassApps
 	c.CustomTunnel = incoming.CustomTunnel
+	c.ServiceRoutes = config.CleanServiceRoutes(incoming.ServiceRoutes)
 }
 
 func (s *apiServer) handleConnect(w http.ResponseWriter, r *http.Request) {

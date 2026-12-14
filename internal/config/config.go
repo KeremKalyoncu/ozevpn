@@ -92,6 +92,8 @@ type Config struct {
 	CustomBypassApps       []string      `json:"custom_bypass_apps,omitempty"`
 	TunnelPresets          []PresetGroup `json:"tunnel_presets"`
 	CustomTunnel           []string      `json:"custom_tunnel"`
+	// ServiceRoutes pins a catalog service (see Services) to one route, ahead of the mode's rules.
+	ServiceRoutes map[string]Route `json:"service_routes,omitempty"`
 }
 
 type Store struct {
@@ -378,7 +380,7 @@ func ValidateConfig(c Config) error {
 	if len(c.CustomBypassApps) > 100 {
 		return fmt.Errorf("özel uygulama listesi en fazla 100 öğe içerebilir")
 	}
-	return nil
+	return validateServiceRoutes(c.ServiceRoutes)
 }
 
 // EffectiveWireGuardMTU returns the configured WireGuard/TUN MTU, defaulting to 1280 for PPPoE/CGNAT safety.

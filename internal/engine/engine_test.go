@@ -389,6 +389,13 @@ func TestBuildSingBoxConfigFullMatrixOfficialSchemaCheck(t *testing.T) {
 					cfg.Mode = mode
 					cfg.EngineProfile = prof
 					cfg.BlockLAN = blockLAN
+					if blockLAN {
+						// Half the matrix also pins every service, so each route kind meets sing-box check.
+						cfg.ServiceRoutes = map[string]config.Route{
+							"discord": config.RouteDPI, "roblox": config.RouteTunnel,
+							"steam": config.RouteDirect, "browsers": config.RouteEurope,
+						}
+					}
 					opts := BuildOptions{
 						WarpAvailable: prof != "tor_eu",
 						TorAvailable:  prof != "warp_fast",

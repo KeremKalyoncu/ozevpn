@@ -67,7 +67,8 @@ func (m *Manager) enableKillSwitchIfNeeded(cfg config.Config, admin bool, sbBin,
 }
 
 func wantsLazyTor(cfg config.Config) bool {
-	return cfg.EngineProfile == "hybrid_eu" && cfg.TorExitCountry == ""
+	// warp_fast only wants Tor for a service pinned to Europe: let it sleep until that is used.
+	return (cfg.EngineProfile == "hybrid_eu" || cfg.EngineProfile == "warp_fast") && cfg.TorExitCountry == ""
 }
 
 func (m *Manager) prepareExitsLocked(cfg config.Config, sbBin, torBin string, addLog func(string), appendLogs func([]string)) exitPrepResult {
@@ -77,7 +78,7 @@ func (m *Manager) prepareExitsLocked(cfg config.Config, sbBin, torBin string, ad
 	useWarpOnly := cfg.EngineProfile == "warp_fast"
 	needWarp := (cfg.EngineProfile == "hybrid_eu" || useWarpOnly) && !useCustom && !useTorOnly
 	needTor := wantsTor(cfg)
-	preferLazyTor := wantsLazyTor(cfg) && torBin != ""
+	preferLazyTor := needTor && wantsLazyTor(cfg) && torBin != ""
 
 	var wg sync.WaitGroup
 	warpDoneCh := make(chan bool, 1)

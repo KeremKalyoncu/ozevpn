@@ -45,7 +45,8 @@ func dpiProbeGroups(cfg config.Config) []dpiGroup {
 		}
 	}
 	for _, p := range cfg.TunnelPresets {
-		if p.Enabled {
+		// A preset pinned to a route of its own (Discord, Roblox) is not the probe's to move.
+		if p.Enabled && cfg.ServiceRoute(p.ID) == config.RouteAuto {
 			add(p.Name, p.Domains)
 		}
 	}
@@ -53,6 +54,15 @@ func dpiProbeGroups(cfg config.Config) []dpiGroup {
 		add(d, []string{d})
 	}
 	return groups
+}
+
+// dpiTargets lists the domains the probe covers; a change in it calls for a new probe.
+func dpiTargets(cfg config.Config) []string {
+	var out []string
+	for _, g := range dpiProbeGroups(cfg) {
+		out = append(out, g.domains...)
+	}
+	return out
 }
 
 // dpiProbe tries each group's first domain, twice before giving up, and returns the groups that
@@ -129,7 +139,7 @@ func (m *Manager) dpiProbeLoop(stopCh chan struct{}, cfg config.Config, mixedPor
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if !m.running || m.stopWatch != stopCh || m.routeCfg.Mode != config.ModeDPIBypass ||
-		!slices.Equal(m.routeCfg.ActiveTunnelDomains(), cfg.ActiveTunnelDomains()) {
+		!slices.Equal(dpiTargets(m.routeCfg), dpiTargets(cfg)) {
 		return // disconnected, mode changed or targets edited meanwhile: a newer probe owns it
 	}
 	if !lineUp {

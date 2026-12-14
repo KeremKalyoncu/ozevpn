@@ -27,7 +27,8 @@ const lateTorBootstrap = 90 * time.Second
 // whatever the profile (except a custom server).
 func wantsTor(cfg config.Config) bool {
 	useCustom := strings.TrimSpace(cfg.CustomServer) != "" && cfg.EngineProfile == "custom"
-	return !useCustom && (cfg.EngineProfile == "tor_eu" || cfg.EngineProfile == "hybrid_eu" || cfg.TorExitCountry != "")
+	return !useCustom && (cfg.EngineProfile == "tor_eu" || cfg.EngineProfile == "hybrid_eu" || cfg.TorExitCountry != "" ||
+		cfg.UsesRoute(config.RouteEurope))
 }
 
 func (m *Manager) startTorLocked(torBin string, useBridge bool, warpReadyCh <-chan bool) error {

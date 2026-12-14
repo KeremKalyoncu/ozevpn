@@ -450,7 +450,7 @@ func (m *Manager) reloadRoutingLocked(cfg config.Config) (string, error) {
 	// Entering DPI mode or editing its targets starts a fresh probe, and it must test the
 	// fragmented direct route: earlier failures would otherwise be probed through the tunnel.
 	reprobe := dpi && (m.routeCfg.Mode != config.ModeDPIBypass ||
-		!slices.Equal(m.routeCfg.ActiveTunnelDomains(), cfg.ActiveTunnelDomains()))
+		!slices.Equal(dpiTargets(m.routeCfg), dpiTargets(cfg)))
 	if reprobe || !dpi {
 		m.dpiTunnel, m.dpiTunneled, m.dpiState = nil, nil, ""
 	}

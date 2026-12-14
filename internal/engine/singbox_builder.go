@@ -342,6 +342,10 @@ func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfi
 		}
 	}
 
+	svcRules, svcDNS := serviceRouteRules(cfg, opts, exits)
+	rules = append(rules, svcRules...)
+	dns.rules = append(dns.rules, svcDNS...)
+
 	// Route Roblox & Discord desktop traffic (TCP+UDP) through the UDP-capable fast tunnel when available.
 	if opts.IsAdmin && exits.defaultSupportsUDP && (useHybrid || splitDirect) {
 		rules = append(rules, map[string]any{
@@ -430,14 +434,7 @@ func dpiRouteRules(targets, failed []string, exits exitConfig) []map[string]any 
 	}
 	return append(rules,
 		map[string]any{"domain_suffix": direct, "network": "udp", "port": 443, "action": "reject"},
-		map[string]any{
-			"domain_suffix":       direct,
-			"network":             "tcp",
-			"action":              "route",
-			"outbound":            "direct",
-			"tls_fragment":        true,
-			"tls_record_fragment": true,
-		},
+		fragmentedDirect(map[string]any{"domain_suffix": direct}),
 	)
 }
 
