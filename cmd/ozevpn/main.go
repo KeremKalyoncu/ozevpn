@@ -22,6 +22,7 @@ import (
 	"syscall"
 	"time"
 
+	"ozevpn/internal/appwatch"
 	"ozevpn/internal/appwin"
 	"ozevpn/internal/config"
 	"ozevpn/internal/embedded"
@@ -69,6 +70,37 @@ func resolveAppPaths() (baseDir, cfgPath string) {
 	// share the same session token without 401 mismatches.
 	cfgPath = filepath.Join(filepath.Dir(installer.DefaultInstallPath()), "ozevpn.json")
 	return baseDir, cfgPath
+}
+
+// watchAppLaunches tells, through the tray, which route a catalog app (Discord, Roblox, ...) takes
+// when it is opened while connected. Clicking the notice opens the panel.
+func watchAppLaunches(store *config.Store, eng *engine.Manager, t *tray.Tray) {
+	self := winapi.CurrentSession()
+	appwatch.New(appwatch.Options{
+		Services: config.Services,
+		Running: func(names []string) map[string]bool {
+			out := map[string]bool{}
+			for _, p := range winapi.ProcessesNamed(names...) {
+				if p.Session == self {
+					out[p.Name] = true
+				}
+			}
+			return out
+		},
+		Active: func() bool {
+			return !store.Get().DisableAppNotify && strings.EqualFold(eng.Status().State, "connected")
+		},
+		OnStart: func(svc config.Service) {
+			title, text, ok := appwatch.Notice(store.Get(), svc)
+			if !ok {
+				return
+			}
+			slog.Info("app_launch_notice", "service", svc.ID)
+			if !t.Notify(title, text) {
+				slog.Warn("app_launch_notify_failed", "service", svc.ID)
+			}
+		},
+	}).Run(context.Background())
 }
 
 func startSystemTray(store *config.Store, eng *engine.Manager, authURL string, gracefulExit func()) *tray.Tray {
@@ -353,6 +385,7 @@ func main() {
 
 	if !*noTray {
 		trayHandle = startSystemTray(store, eng, authURL, gracefulExit)
+		go watchAppLaunches(store, eng, trayHandle)
 	}
 	// Runs in the long-lived instance, so it also brands windows that a second launch opened.
 	panelWindows = appwin.Start(uiProfileDir())
