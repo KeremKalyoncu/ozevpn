@@ -544,7 +544,7 @@ white-space:nowrap;
 }
 .mode-seg{
 display:grid;
-grid-template-columns:repeat(3,1fr);
+grid-template-columns:repeat(4,1fr);
 gap:6px;
 padding:4px;
 background:var(--bg-inset);
@@ -1327,7 +1327,8 @@ grid-template-columns:repeat(2,1fr);
 .tele-grid{
 grid-template-columns:1fr;
 }
-.speed-strip{
+.speed-strip,
+.mode-seg{
 grid-template-columns:repeat(2,1fr);
 }
 .route-schematic{

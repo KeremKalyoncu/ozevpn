@@ -53,7 +53,7 @@ export function initElements() {
     'uptimeBadge', 'powerBtn', 'statusText', 'statusSub', 'modeGrid', 'modeHintText',
     'adminTaskTitle', 'adminTaskSub', 'setupAdminTaskBtn', 'quickTestJumpBtn',
     'logCopyDiagBtn', 'logCheckUpdateBtn',
-    'engineProfileSelect', 'protocolSelect', 'wgMtuSelect', 'customServerBox', 'customServerInput', 'customServerErr', 'saveServerBtn',
+    'engineProfileSelect', 'protocolSelect', 'wgMtuSelect', 'dnsFamiliesSelect','customServerBox', 'customServerInput', 'customServerErr', 'saveServerBtn',
     'residentTitle', 'residentSub', 'toggleResidentBtn',
     'logBox', 'modemHint', 'dnsInfo', 'ipv6Info', 'probeBtn', 'probeGrid', 'traceSummary',
     'bypassPresets', 'tunnelPresets',

@@ -29,7 +29,10 @@ export function renderNetInfo() {
   const ni = state.lastNetInfo;
   const ctry = ni.country && ni.country !== 'AUTO' ? ` · ${ni.country}` : '';
   const hint = (ni.modem_hint || t('netinfo.unknown')) + ctry;
-  const dns = (ni.dns_servers && ni.dns_servers.length) ? ni.dns_servers.slice(0, 2).join(', ') : t('netinfo.auto');
+  // While connected every lookup goes through sing-box's DoH, not the adapter's servers.
+  const doh = { malware: '1.1.1.2', full: '1.1.1.3' }[state.appConfig && state.appConfig.dns_families] || '1.1.1.1';
+  const dns = state.engineStatus && state.engineStatus.running ? t('netinfo.dohActive', { server: doh })
+    : (ni.dns_servers && ni.dns_servers.length) ? ni.dns_servers.slice(0, 2).join(', ') : t('netinfo.auto');
   els.modemHint.textContent = hint;
   els.modemHint.title = hint;
   els.dnsInfo.textContent = dns;
@@ -100,10 +103,21 @@ export function renderInstall() {
   }
 }
 
+function dpiHealthRow(s) {
+  const L = t('health.dpiLabel');
+  switch (s.dpi_state) {
+    case 'direct': return ['ok', L, t('health.dpiDirect')];
+    case 'partial': return ['ok', L, t('health.dpiPartial', { sites: (s.dpi_tunneled || []).join(', ') })];
+    case 'offline': return ['bad', L, t('health.dpiOffline')];
+    default: return ['wait', L, t('health.dpiProbing')];
+  }
+}
+
 export function scope() {
   const m = (state.appConfig && state.appConfig.mode) || 'full';
   const a = !!(state.engineStatus && state.engineStatus.is_admin);
   if (m === 'pac') return { badge: t('scope.pacBadge'), sub: t('scope.pacSub'), row: t('scope.pacRow') };
+  if (m === 'dpi') return { badge: t('scope.dpiBadge'), sub: t('scope.dpiSub'), row: t('scope.dpiRow') };
   if (!a) return { badge: t('scope.proxyBadge'), sub: t('scope.proxySub'), row: t('scope.proxyRow') };
   if (m === 'smart') return { badge: t('scope.smartBadge'), sub: t('scope.smartSub'), row: t('scope.smartRow') };
   return { badge: t('scope.fullBadge'), sub: t('scope.fullSub'), row: t('scope.fullRow') };
@@ -111,6 +125,7 @@ export function scope() {
 
 export function renderStatus() {
   if (!state.engineStatus) return;
+  renderNetInfo(); // the DNS row depends on whether the tunnel is up
   const es = state.engineStatus;
   const st = (es.state || 'Disconnected').toLowerCase();
   const isConn = st === 'connected';
@@ -233,6 +248,9 @@ export function renderHealth() {
     const L = t('health.locLabel');
     if (state.appConfig && state.appConfig.mode === 'pac') {
       rows.push(['off', L, t('health.locPac')]);
+    } else if (state.appConfig && state.appConfig.mode === 'dpi') {
+      rows.push(['off', L, t('health.locDpi')]);
+      rows.push(dpiHealthRow(s));
     } else if (state.appConfig && state.appConfig.disable_startup_net_probe) {
       rows.push(['off', L, t('health.locProbeOff')]);
     } else if (cc && !s.tor_alive) {
@@ -324,12 +342,13 @@ export function renderConfig() {
     btn.setAttribute('aria-pressed', String(isAct));
   });
   if (els.modeHintText) {
-    const hintKey = cfg.mode === 'smart' ? 'mode.hintSmart' : cfg.mode === 'pac' ? 'mode.hintPac' : 'mode.hintFull';
+    const hintKey = { smart: 'mode.hintSmart', pac: 'mode.hintPac', dpi: 'mode.hintDpi' }[cfg.mode] || 'mode.hintFull';
     els.modeHintText.textContent = t(hintKey);
   }
   els.engineProfileSelect.value = cfg.engine_profile || 'hybrid_eu';
   els.protocolSelect.value = cfg.protocol || 'Auto';
   if (els.wgMtuSelect) els.wgMtuSelect.value = String(cfg.wg_mtu || 0);
+  els.dnsFamiliesSelect.value = cfg.dns_families || 'off';
   els.customServerInput.placeholder = t(cfg.custom_server_set ? 'net.customSavedPlaceholder' : 'net.customPlaceholder');
   els.customServerBox.classList.toggle('hidden', els.engineProfileSelect.value !== 'custom');
   if (els.adBlockToggle) els.adBlockToggle.checked = !!cfg.ad_block_speed;

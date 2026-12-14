@@ -339,6 +339,7 @@ els.modeGrid.addEventListener('click', async (e) => {
     full: t('mode.nameFull'),
     smart: t('mode.nameSmart'),
     pac: t('mode.namePac'),
+    dpi: t('mode.nameDpi'),
   };
   await commitConfig((cfg) => { cfg.mode = nextMode; }, t('mode.logSelected', { name: names[nextMode] || nextMode }), true);
 });
@@ -356,6 +357,10 @@ if (els.wgMtuSelect) {
     await commitConfig((cfg) => { cfg.wg_mtu = nextMTU; }, t('msg.mtuChanged', { val: nextMTU || 1280 }), true);
   });
 }
+els.dnsFamiliesSelect.addEventListener('change', async () => {
+  const fam = els.dnsFamiliesSelect.value;
+  await commitConfig((cfg) => { cfg.dns_families = fam; }, t('msg.dnsChanged', { val: els.dnsFamiliesSelect.selectedOptions[0].textContent }), true);
+});
 els.saveServerBtn.addEventListener('click', saveCustomServer);
 els.customServerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') void saveCustomServer(); });
 

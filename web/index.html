@@ -186,6 +186,10 @@
 <svg class="ico" aria-hidden="true"><use href="#ico-target"/></svg>
 <span data-i18n="mode.pac">Seçili Siteler</span>
 </button>
+<button type="button" class="mode-row" data-mode="dpi" aria-pressed="false">
+<svg class="ico" aria-hidden="true"><use href="#ico-wand"/></svg>
+<span data-i18n="mode.dpi">Türk IP · Tam Hız</span>
+</button>
 </div>
 <p class="mode-hint" id="modeHintText" data-i18n="mode.hintFull">Tüm engelli siteler ve servisler ek ayar yapmadan şifreli tünelden açılır.</p>
 <div class="hairline-list" aria-label="Hızlı Koruma Ayarları">
@@ -406,6 +410,14 @@
 <option value="1420" data-i18n="net.mtu1420">Maksimum 1420</option>
 </select>
 </div>
+<div class="control-box">
+<label for="dnsFamiliesSelect" data-i18n="net.dnsLabel">Şifreli DNS Filtresi</label>
+<select id="dnsFamiliesSelect">
+<option value="off" data-i18n="net.dnsOff">Filtresiz (1.1.1.1)</option>
+<option value="malware" data-i18n="net.dnsMalware">Zararlı siteleri engelle (1.1.1.2)</option>
+<option value="full" data-i18n="net.dnsFull">Aile: zararlı + yetişkin (1.1.1.3)</option>
+</select>
+</div>
 </div>
 <div id="customServerBox" class="field-group hidden">
 <label class="field-label" for="customServerInput" data-i18n="net.customLabel">Özel Sunucu Bağlantısı (VLESS, Hysteria2, TUIC veya WireGuard .conf)</label>
@@ -529,6 +541,13 @@
 <span class="tag" data-i18n="wizard.optSmartTag">Hibrit</span>
 </div>
 <p data-i18n="wizard.optSmartDesc">e-Devlet, TR bankalar ve oyun indirmeleri direkt hatta kalır; kalanı tünelden akar.</p>
+</button>
+<button type="button" class="wizard-choice" data-mode="dpi" aria-pressed="false">
+<div class="choice-head">
+<span data-i18n="wizard.optDpiTitle">Türk IP · Tam Hız</span>
+<span class="tag" data-i18n="wizard.optDpiTag">DPI Kırıcı</span>
+</div>
+<p data-i18n="wizard.optDpiDesc">GoodbyeDPI gibi: trafik tünele girmez, hattın tam hızı ve Türk IP'n kalır. Engelli siteler DPI kırıcıyla açılır; açılmayan olursa otomatik tünele alınır.</p>
 </button>
 </div>
 <div id="wizardError" class="inline-error hidden" role="alert"></div>
