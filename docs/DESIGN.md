@@ -24,6 +24,7 @@
 | `--status-ok` | `#22c55e` | `#059669` | Aktif şifreli tünel ve erişilebilir hedef |
 | `--status-warn` | `#f59e0b` | `#b45309` | Bağlanıyor / orta gecikme uyarısı |
 | `--status-danger` | `#f43f5e` | `#be123c` | Hata, kopukluk ve yıkıcı işlem onayı |
+| `--route-dpi` / `--route-europe` | `#38bdf8` / `#a78bfa` | `#0369a1` / `#6d28d9` | Servis Yolları kutucuk şeridi ve özet noktası (Direkt `--text-secondary`, Tünel `--status-ok`) |
 
 - **Radius Ölçeği:** `--radius-sm: 6px`, `--radius-md: 10px`, `--radius-lg: 14px`, `--radius-pill: 999px`.
 - **Spacing Ölçeği:** `4 / 8 / 12 / 16 / 20 / 24 px`.
@@ -31,7 +32,7 @@
 ## Yerleşim, Hareket ve Erişilebilirlik
 - **Üst Çubuk:** Tek satır `47–56px` — solda kalkan logosu + `OzeVPN v6`; sağda `Oyun TUN`, tema düğmesi ve ikincil eylemleri toplayan erişilebilir `Araçlar` açılır menüsü.
 - **Komuta Şeridi:** Güç Çekirdeği + Canlı Tünel Rota Şeması (`Cihaz → Katman → Tünel → Çıkış`) + tek satır Ağ/DNS/IPv6 + `IP Gizle`.
-- **Responsive & Bütçe:** Masaüstünde `minmax(360px, 420px) minmax(0, 1fr)`, `<= 960px` tek sütun, mobil dokunma hedefleri `>= 44px`, toplam gömülü `web/*` varlıkları `<= 120 KB` (`TestWebUIBudgetAndAccessibilityContract`).
+- **Responsive & Bütçe:** Masaüstünde `minmax(360px, 420px) minmax(0, 1fr)`, `<= 960px` tek sütun, mobil dokunma hedefleri `>= 44px`, toplam gömülü `web/*` varlıkları `<= 220 KB` (`TestWebUIBudgetAndAccessibilityContract`).
 - **Motion:** Yalnız GPU-composited `transform` ve `opacity` (`140ms`/`220ms`); `prefers-reduced-motion: reduce` altında devre dışı kalır.
 - **Etkileşim & Klavye:** Erişilebilir `role="switch"` anahtarları, en fazla 3 görünür `aria-live="polite"` toast, modal odak geri dönüşü (`#powerBtn`) ve klavye kısayolları (`Alt+C`, `Alt+T`, `/`, `Escape`).
 - **İkonlar:** Tek tutarlı `24×24`, `1.75px` stroke inline SVG sprite (`web/index.html`), sıfır OS emojisi.
