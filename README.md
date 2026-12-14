@@ -168,6 +168,8 @@ Electron şişkinliği olmadan **saf HTML/CSS/Vanilla JS (`< 120 KB` toplam göm
       GoodbyeDPI gibi: trafik tünele girmez, hattın tam hızı ve Türk IP'n kalır. Engelli siteler TLS ClientHello parçalama + şifreli DoH ile doğrudan açılır; bağlanırken yapılan yoklamada yine açılmayan site grubu otomatik WARP tüneline alınır.
     </td>
     <td width="50%" valign="top">
+      <b>🧭 Servis Yolları</b><br/>
+      Discord, Roblox, Steam ve web tarayıcıları için ayrı yol: örneğin Discord DPI kırıcıyla Türk IP'den, Roblox WARP'tan, web Avrupa'dan, hepsi aynı anda. Bankalar ve e-Devlet her durumda direkt kalır.<br/><br/>
       <b>🧹 Şifreli DNS Filtresi</b><br/>
       <i>Ağ & Gelişmiş</i> altından Cloudflare <code>1.1.1.1</code> (filtresiz), <code>1.1.1.2</code> (zararlı yazılım) veya <code>1.1.1.3</code> (aile) DoH sunucusu seçilir; Reklam Kalkanı açıkken reklam/izleyici alan adları DNS katmanında <code>NXDOMAIN</code> ile anında yanıtlanır.
     </td>
