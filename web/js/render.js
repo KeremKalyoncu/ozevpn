@@ -332,10 +332,82 @@ export async function loadExitCountries() {
   } catch {}
 }
 
+export async function loadServices() {
+  try {
+    const r = await api('/api/services', {}, 5000);
+    state.services = r.services || [];
+    state.servicesError = false;
+  } catch {
+    state.servicesError = true;
+  }
+  buildServiceRows();
+}
+
+const svcName = (svc) => {
+  const key = `svc.name.${svc.id}`;
+  const v = t(key);
+  return v === key ? svc.name : v;
+};
+
+// buildServiceRows creates one labelled select per service. Rows are rebuilt only when the
+// catalog or the language changes, so a select keeps focus while its value is being saved.
+export function buildServiceRows() {
+  const list = els.serviceRoutesList;
+  if (!list) return;
+  const failed = !state.services && state.servicesError;
+  els.serviceRoutesRetry.classList.toggle('hidden', !failed);
+  if (!state.services) {
+    els.serviceRoutesStatus.textContent = t(failed ? 'svc.error' : 'svc.loading');
+    list.replaceChildren();
+    return;
+  }
+  els.serviceRoutesStatus.textContent = t(state.services.length ? 'svc.hint' : 'svc.empty');
+  list.replaceChildren(...state.services.map((svc) => {
+    const row = document.createElement('div');
+    row.className = 'switch-row svc-row';
+    const copy = document.createElement('span');
+    copy.className = 'switch-copy';
+    const label = document.createElement('label');
+    label.className = 'switch-title';
+    label.htmlFor = `svc-${svc.id}`;
+    label.textContent = svcName(svc);
+    const note = document.createElement('span');
+    note.className = 'switch-desc';
+    note.id = `svc-${svc.id}-note`;
+    copy.append(label, note);
+    const sel = document.createElement('select');
+    sel.id = `svc-${svc.id}`;
+    sel.dataset.svc = svc.id;
+    sel.setAttribute('aria-describedby', note.id);
+    sel.append(new Option(t('svc.route.auto'), ''));
+    (svc.routes || []).forEach((r) => sel.append(new Option(t(`svc.route.${r}`), r)));
+    row.append(copy, sel);
+    return row;
+  }));
+  syncServiceRows();
+}
+
+export function syncServiceRows() {
+  if (!els.serviceRoutesList || !state.appConfig) return;
+  const routes = state.appConfig.service_routes || {};
+  els.serviceRoutesList.querySelectorAll('select[data-svc]').forEach((sel) => {
+    const route = routes[sel.dataset.svc] || '';
+    sel.value = route;
+    const note = document.getElementById(`${sel.id}-note`);
+    if (note) note.textContent = t(`svc.note.${route || 'auto'}`);
+  });
+}
+
+export function serviceDisplayName(id) {
+  const svc = (state.services || []).find((s) => s.id === id);
+  return svc ? svcName(svc) : id;
+}
+
 export function renderConfig() {
   if (!state.appConfig) return;
   const cfg = state.appConfig;
   renderExitCountry();
+  syncServiceRows();
   document.querySelectorAll('.mode-row').forEach((btn) => {
     const isAct = btn.dataset.mode === cfg.mode;
     btn.classList.toggle('active', isAct);

@@ -1359,3 +1359,28 @@ box-shadow:none;
 border-color:#cbd5e1;
 }
 }
+.svc-row select{
+flex:0 1 220px;
+min-width:180px;
+padding:8px 11px;
+border-radius:var(--radius-sm);
+border:1px solid var(--border-control);
+background:var(--bg-inset);
+color:var(--text-primary);
+font-size:13px;
+}
+.svc-row select:focus{
+border-color:var(--signal-accent);
+outline:none;
+}
+#serviceRoutesRetry{
+margin-bottom:8px;
+}
+@media (max-width:720px){
+.svc-row{
+flex-wrap:wrap;
+}
+.svc-row select{
+flex:1 1 100%;
+}
+}

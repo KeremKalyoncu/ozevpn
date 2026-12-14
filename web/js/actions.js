@@ -2,7 +2,7 @@ import { els, state } from './state.js';
 import { cleanAppName, cleanClientDomain, maskLanAddr, nowStamp, scrubDiagnosticText } from './helpers.js';
 import { addLog, askConfirm, closeModal, openModal, setToolsMenuOpen, showInlineError, showToast } from './ui.js';
 import { api, commitConfig, setOfflineState } from './api.js';
-import { loadExitCountries, renderConfig, renderExitCountry, renderInstall, renderNetInfo, renderProbeSummary, renderStatus, syncWizardChoicesUI } from './render.js';
+import { loadExitCountries, loadServices, renderConfig, renderExitCountry, renderInstall, renderNetInfo, renderProbeSummary, renderStatus, syncWizardChoicesUI } from './render.js';
 import { getLang, t } from './i18n.js';
 
 export function maybeTrace(force) {
@@ -503,6 +503,7 @@ export async function initApp() {
     void refreshNetInfo();
     void refreshUpdateStatus();
     void loadExitCountries();
+    void loadServices();
     await refreshStatus(true);
   } catch (err) {
     setOfflineState(true);

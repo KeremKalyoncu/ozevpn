@@ -18,13 +18,16 @@ import {
 } from './ui.js';
 import { api, commitConfig, setRenderConfigHook } from './api.js';
 import {
+  buildServiceRows,
   loadExitCountries,
+  loadServices,
   renderConfig,
   renderExitCountry,
   renderInstall,
   renderNetInfo,
   renderProbeSummary,
   renderStatus,
+  serviceDisplayName,
   setTraceHook,
   syncWizardChoicesUI,
 } from './render.js';
@@ -84,6 +87,7 @@ if (els.langToggleBtn) {
     renderProbeSummary();
     renderConfig();
     renderStatus();
+    buildServiceRows();
     void loadExitCountries();
   });
 }
@@ -360,6 +364,24 @@ if (els.wgMtuSelect) {
 els.dnsFamiliesSelect.addEventListener('change', async () => {
   const fam = els.dnsFamiliesSelect.value;
   await commitConfig((cfg) => { cfg.dns_families = fam; }, t('msg.dnsChanged', { val: els.dnsFamiliesSelect.selectedOptions[0].textContent }), true);
+});
+els.serviceRoutesList.addEventListener('change', async (e) => {
+  const sel = e.target.closest('select[data-svc]');
+  if (!sel) return;
+  const id = sel.dataset.svc;
+  const route = sel.value;
+  const msg = t('msg.svcChanged', { name: serviceDisplayName(id), route: sel.selectedOptions[0].textContent });
+  await commitConfig((cfg) => {
+    const next = { ...(cfg.service_routes || {}) };
+    if (route) next[id] = route;
+    else delete next[id];
+    cfg.service_routes = next;
+  }, msg, true);
+});
+els.serviceRoutesRetry.addEventListener('click', () => {
+  state.servicesError = false;
+  buildServiceRows();
+  void loadServices();
 });
 els.saveServerBtn.addEventListener('click', saveCustomServer);
 els.customServerInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') void saveCustomServer(); });
