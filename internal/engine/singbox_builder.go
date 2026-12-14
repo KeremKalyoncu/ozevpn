@@ -334,17 +334,26 @@ func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfi
 		})
 	}
 
+	// Order: banks, then pinned services, then the other direct lists (video CDNs, game
+	// downloads, the user's own), then whole-app pins such as browsers.
+	var banks, otherBypass []string
 	if cfg.Mode == config.ModeSmartSplit || dpi {
-		// Banks and e-Devlet go out untouched: never fragmented, never tunneled.
-		if bypass := cfg.ActiveBypassDomains(); len(bypass) > 0 {
-			rules = append(rules, map[string]any{"domain_suffix": bypass, "outbound": "direct"})
-			dns.rules = append(dns.rules, map[string]any{"domain_suffix": bypass, "server": "dns-direct"})
+		banks, otherBypass = splitBypass(cfg)
+	}
+	directDomains := func(ds []string) {
+		if len(ds) > 0 {
+			rules = append(rules, map[string]any{"domain_suffix": ds, "outbound": "direct"})
+			dns.rules = append(dns.rules, map[string]any{"domain_suffix": ds, "server": "dns-direct"})
 		}
 	}
-
-	svcRules, svcDNS := serviceRouteRules(cfg, opts, exits)
-	rules = append(rules, svcRules...)
-	dns.rules = append(dns.rules, svcDNS...)
+	// Banks and e-Devlet go out untouched: never fragmented, never tunneled, whatever is pinned.
+	directDomains(banks)
+	svc := serviceRouteRules(cfg, opts, exits)
+	rules = append(rules, svc.specific...)
+	dns.rules = append(dns.rules, svc.dns...)
+	// A pinned service beats these lists: YouTube pinned to the tunnel must not stay direct.
+	directDomains(otherBypass)
+	rules = append(rules, svc.generic...)
 
 	// Route Roblox & Discord desktop traffic (TCP+UDP) through the UDP-capable fast tunnel when available.
 	if opts.IsAdmin && exits.defaultSupportsUDP && (useHybrid || splitDirect) {

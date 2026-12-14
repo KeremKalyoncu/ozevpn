@@ -174,3 +174,63 @@ func TestEuropeRouteWakesTorLazily(t *testing.T) {
 		t.Errorf("Europe route on warp_fast: wantsTor=%v wantsLazyTor=%v, want both true", wantsTor(cfg), wantsLazyTor(cfg))
 	}
 }
+
+// A pinned service beats the default direct lists: before this, YouTube pinned to the tunnel
+// in Hibrit TR still went direct, because the video CDN list ran first.
+func TestPinnedServiceBeatsDirectLists(t *testing.T) {
+	for _, mode := range []config.Mode{config.ModeSmartSplit, config.ModeDPIBypass} {
+		cfg := config.DefaultConfig()
+		cfg.Mode = mode
+		cfg.ServiceRoutes = map[string]config.Route{"youtube": config.RouteTunnel}
+		rules := buildDoc(t, cfg, adminWarpOpts()).Route.Rules
+
+		pinned := findDomainRule(rules, "youtube.com", map[string]any{"outbound": "warp-fast"})
+		bypass := findDomainRule(rules, "youtube.com", map[string]any{"outbound": "direct"})
+		if pinned < 0 || (bypass >= 0 && bypass < pinned) {
+			t.Errorf("%s: youtube pinned to the tunnel must come before the video direct list (pin=%d direct=%d)", mode, pinned, bypass)
+		}
+		bank := findDomainRule(rules, "gov.tr", map[string]any{"outbound": "direct"})
+		if bank < 0 || bank > pinned {
+			t.Errorf("%s: banks must still come first (bank=%d pin=%d)", mode, bank, pinned)
+		}
+	}
+}
+
+// Browsers match every site they open, so the direct lists must still win inside them.
+func TestBrowserPinKeepsDirectLists(t *testing.T) {
+	cfg := config.DefaultConfig()
+	cfg.Mode = config.ModeSmartSplit
+	cfg.CustomBypass = []string{"example.com.tr"}
+	cfg.ServiceRoutes = map[string]config.Route{"browsers": config.RouteEurope}
+	rules := buildDoc(t, cfg, adminWarpOpts()).Route.Rules
+
+	chrome := findProcessRule(rules, "chrome.exe", map[string]any{"network": "tcp", "outbound": "tor-eu"})
+	for _, d := range []string{"youtube.com", "example.com.tr"} {
+		if i := findDomainRule(rules, d, map[string]any{"outbound": "direct"}); i < 0 || i > chrome {
+			t.Errorf("%s must stay direct in a browser pinned to Europe (direct=%d browser=%d)", d, i, chrome)
+		}
+	}
+}
+
+func TestSplitBypass(t *testing.T) {
+	cfg := config.DefaultConfig()
+	cfg.CustomBypass = []string{"Example.com.tr", "gov.tr"}
+	banks, rest := splitBypass(cfg)
+	if !slices.Contains(banks, "gov.tr") || slices.Contains(rest, "gov.tr") {
+		t.Errorf("gov.tr must be a bank domain only: banks=%v rest=%v", banks, rest)
+	}
+	if !slices.Contains(rest, "youtube.com") || !slices.Contains(rest, "example.com.tr") {
+		t.Errorf("rest is missing the video list or the user's own entry: %v", rest)
+	}
+
+	for i := range cfg.BypassPresets {
+		cfg.BypassPresets[i].Enabled = cfg.BypassPresets[i].ID != bankPresetID
+	}
+	banks, rest = splitBypass(cfg)
+	if len(banks) != 0 {
+		t.Errorf("a disabled bank preset must add nothing: %v", banks)
+	}
+	if !slices.Contains(rest, "gov.tr") {
+		t.Errorf("gov.tr added by hand must still go direct: %v", rest)
+	}
+}
