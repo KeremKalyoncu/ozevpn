@@ -371,6 +371,13 @@ export function buildServiceRows() {
     label.className = 'switch-title';
     label.htmlFor = `svc-${svc.id}`;
     label.textContent = svcName(svc);
+    // Turkey is the only country profile for now; other codes wait for country profiles.
+    if ((svc.blocked_in || []).includes('TR')) {
+      const badge = document.createElement('span');
+      badge.className = 'svc-badge';
+      badge.textContent = t('svc.blockedTR');
+      label.append(' ', badge);
+    }
     const note = document.createElement('span');
     note.className = 'switch-desc';
     note.id = `svc-${svc.id}-note`;

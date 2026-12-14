@@ -140,6 +140,7 @@ export const TR = {
   'svc.note.europe': "Web, Tor'un Avrupa (ya da seçtiğin ülke) çıkışından gider: yavaş ama Avrupa IP'si. Tor yoksa hızlı tünele düşer.",
   'svc.name.browsers': 'Web tarayıcıları',
   'svc.suggestedTag': '(önerilen)',
+  'svc.blockedTR': 'Türkiye\'de engelli',
   'svc.notifyTitle': 'Uygulama açılınca bildir',
   'svc.notifyDesc': 'Bağlıyken Discord, Roblox gibi bir uygulama açılınca hangi yoldan çıktığını ya da önerilen yolu bildirir.',
   'mode.logSelected': 'Mod seçildi: {name}',

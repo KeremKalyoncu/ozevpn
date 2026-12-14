@@ -504,11 +504,19 @@ export async function initApp() {
     void refreshUpdateStatus();
     void loadExitCountries();
     void loadServices();
+    void syncConfigLanguage();
     await refreshStatus(true);
   } catch (err) {
     setOfflineState(true);
     addLog(t('msg.initErr', { err: err.message }));
   }
+}
+
+// syncConfigLanguage stores the panel language in the config, so tray notices use it too.
+// It saves quietly and only when the two differ.
+export async function syncConfigLanguage() {
+  if (!state.appConfig || state.appConfig.language === getLang()) return;
+  await commitConfig((cfg) => { cfg.language = getLang(); });
 }
 
 export { maskLanAddr };

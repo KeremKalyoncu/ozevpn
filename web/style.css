@@ -1373,6 +1373,18 @@ font-size:13px;
 border-color:var(--signal-accent);
 outline:none;
 }
+.svc-badge{
+display:inline-block;
+margin-left:4px;
+padding:1px 7px;
+border-radius:999px;
+border:1px solid var(--status-warn-border);
+background:var(--status-warn-soft);
+color:var(--status-warn);
+font-size:11px;
+font-weight:600;
+vertical-align:middle;
+}
 #serviceRoutesRetry{
 margin-bottom:8px;
 }

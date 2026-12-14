@@ -48,6 +48,7 @@ import {
   runSpeedTest,
   saveCustomServer,
   startPolling,
+  syncConfigLanguage,
   togglePower,
   triggerAdminRelaunch,
   waitForAdminTakeover,
@@ -89,6 +90,7 @@ if (els.langToggleBtn) {
     renderStatus();
     buildServiceRows();
     void loadExitCountries();
+    void syncConfigLanguage();
   });
 }
 

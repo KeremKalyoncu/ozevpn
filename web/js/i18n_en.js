@@ -140,6 +140,7 @@ export const EN = {
   'svc.note.europe': "Web leaves through Tor's European (or chosen country) exit: slower, but a European IP. Falls back to the fast tunnel without Tor.",
   'svc.name.browsers': 'Web browsers',
   'svc.suggestedTag': '(suggested)',
+  'svc.blockedTR': 'Blocked in Turkey',
   'svc.notifyTitle': 'Notify when an app opens',
   'svc.notifyDesc': 'While connected, tells which route an app like Discord or Roblox takes, or the suggested one, when it opens.',
   'mode.logSelected': 'Mode selected: {name}',
