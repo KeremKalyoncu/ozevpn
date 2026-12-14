@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"ozevpn/internal/config"
+	"ozevpn/internal/winapi"
 )
 
 // DefaultInterval is how often the process list is read: one Toolhelp snapshot, cheap, and
@@ -55,6 +56,44 @@ func (w *Watcher) Run(ctx context.Context) {
 	}
 }
 
+// RunningServices returns the ids of the services with a running app, reading the process list
+// once through running (see Options.Running).
+func RunningServices(svcs []config.Service, running func(names []string) map[string]bool) map[string]bool {
+	var names []string
+	for _, s := range svcs {
+		for _, p := range s.Processes {
+			names = append(names, strings.ToLower(p))
+		}
+	}
+	now := map[string]bool{}
+	if len(names) == 0 {
+		return now
+	}
+	up := running(names)
+	for _, s := range svcs {
+		for _, p := range s.Processes {
+			if up[strings.ToLower(p)] {
+				now[s.ID] = true
+				break
+			}
+		}
+	}
+	return now
+}
+
+// SessionRunning is Options.Running for the real system: processes of the current Windows
+// session only, so another signed-in user's Discord does not count.
+func SessionRunning(names []string) map[string]bool {
+	self := winapi.CurrentSession()
+	out := map[string]bool{}
+	for _, p := range winapi.ProcessesNamed(names...) {
+		if p.Session == self {
+			out[p.Name] = true
+		}
+	}
+	return out
+}
+
 // Poll reads the process list once and reports services that started since the last poll.
 func (w *Watcher) Poll() {
 	if !w.opts.Active() {
@@ -62,22 +101,7 @@ func (w *Watcher) Poll() {
 		return
 	}
 	svcs := w.opts.Services()
-	var names []string
-	for _, s := range svcs {
-		for _, p := range s.Processes {
-			names = append(names, strings.ToLower(p))
-		}
-	}
-	running := w.opts.Running(names)
-	now := map[string]bool{}
-	for _, s := range svcs {
-		for _, p := range s.Processes {
-			if running[strings.ToLower(p)] {
-				now[s.ID] = true
-				break
-			}
-		}
-	}
+	now := RunningServices(svcs, w.opts.Running)
 	first := w.prev == nil
 	if first {
 		w.notified = map[string]bool{}

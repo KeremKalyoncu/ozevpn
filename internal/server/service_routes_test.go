@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -62,5 +63,46 @@ func TestServiceRoutesAPI(t *testing.T) {
 	h.ServeHTTP(rec, localReq(http.MethodPost, "/api/config", `{"language":"en"}`))
 	if rec.Code != http.StatusOK || store.Get().Language != "en" {
 		t.Errorf("language not stored: status %d, language %q", rec.Code, store.Get().Language)
+	}
+}
+
+func TestServicesRunningAPI(t *testing.T) {
+	saved := runningApps
+	t.Cleanup(func() { runningApps = saved })
+	var asked []string
+	runningApps = func(names []string) map[string]bool {
+		asked = names
+		return map[string]bool{"discordptb.exe": true, "steam.exe": true}
+	}
+	tmp := t.TempDir()
+	store, err := config.NewStore(filepath.Join(tmp, "ozevpn.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := testHandler(store, engine.NewManager(tmp, warp.NewClient()))
+
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, localReq(http.MethodGet, "/api/services/running", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status %d: %s", rec.Code, rec.Body.String())
+	}
+	var body struct {
+		Running []string `json:"running"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	// Catalog order, one entry per service, any of its processes counts.
+	if strings.Join(body.Running, ",") != "discord,steam" {
+		t.Errorf("running = %v, want [discord steam]", body.Running)
+	}
+	if !slices.Contains(asked, "discord.exe") || !slices.Contains(asked, "spotify.exe") {
+		t.Errorf("process names asked = %v, want lowercase catalog names", asked)
+	}
+
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, localReq(http.MethodPost, "/api/services/running", ""))
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Errorf("POST: status %d, want 405", rec.Code)
 	}
 }

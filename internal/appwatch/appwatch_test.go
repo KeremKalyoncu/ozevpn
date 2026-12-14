@@ -1,6 +1,9 @@
 package appwatch
 
 import (
+	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -144,5 +147,31 @@ func TestNoticeFollowsPanelLanguage(t *testing.T) {
 	cfg.Language = "de" // not offered: falls back to Turkish instead of an empty text
 	if title, _, _ := Notice(cfg, discord); title != "Discord açıldı" {
 		t.Errorf("unknown language fallback: %q", title)
+	}
+}
+
+func TestRunningServicesSkipsSnapshotWithoutProcesses(t *testing.T) {
+	webOnly := []config.Service{{ID: "wattpad", Domains: []string{"wattpad.com"}}}
+	got := RunningServices(webOnly, func([]string) map[string]bool {
+		t.Fatal("no process names to look for: the process list must not be read")
+		return nil
+	})
+	if len(got) != 0 {
+		t.Errorf("running = %v, want none", got)
+	}
+}
+
+func TestSessionRunningFindsThisProcess(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("process list is read on Windows only")
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	self := strings.ToLower(filepath.Base(exe))
+	got := SessionRunning([]string{self, "surely-not-running-ozevpn.exe"})
+	if !got[self] || got["surely-not-running-ozevpn.exe"] {
+		t.Errorf("SessionRunning = %v, want only %s", got, self)
 	}
 }

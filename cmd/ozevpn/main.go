@@ -111,18 +111,9 @@ func startCatalogUpdates(store *config.Store, dir string) {
 // watchAppLaunches tells, through the tray, which route a catalog app (Discord, Roblox, ...) takes
 // when it is opened while connected. Clicking the notice opens the panel.
 func watchAppLaunches(store *config.Store, eng *engine.Manager, t *tray.Tray) {
-	self := winapi.CurrentSession()
 	appwatch.New(appwatch.Options{
 		Services: config.Services,
-		Running: func(names []string) map[string]bool {
-			out := map[string]bool{}
-			for _, p := range winapi.ProcessesNamed(names...) {
-				if p.Session == self {
-					out[p.Name] = true
-				}
-			}
-			return out
-		},
+		Running:  appwatch.SessionRunning,
 		Active: func() bool {
 			return !store.Get().DisableAppNotify && strings.EqualFold(eng.Status().State, "connected")
 		},

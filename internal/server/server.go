@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"ozevpn/assets"
+	"ozevpn/internal/appwatch"
 	"ozevpn/internal/config"
 	"ozevpn/internal/engine"
 	"ozevpn/internal/installer"
@@ -120,6 +121,7 @@ func NewHandler(opts Options) http.Handler {
 	mux.HandleFunc("/api/install/setup", srv.handleInstallSetup)
 	mux.HandleFunc("/api/config", srv.handleConfig)
 	mux.HandleFunc("/api/services", srv.handleServices)
+	mux.HandleFunc("/api/services/running", withConcurrencyLimit(2, srv.handleServicesRunning))
 	mux.HandleFunc("/api/connect", withRateLimit(10, 10*time.Second, srv.handleConnect))
 	mux.HandleFunc("/api/disconnect", srv.handleDisconnect)
 	mux.HandleFunc("/api/emergency-reset", srv.handleEmergencyReset)
@@ -423,6 +425,26 @@ func (s *apiServer) handleServices(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"services": config.Services()})
+}
+
+// runningApps reads which catalog apps are open; a test seam over the Windows process list.
+var runningApps = appwatch.SessionRunning
+
+// handleServicesRunning lists the catalog services whose desktop app is open now, for the
+// panel's "açık" marks. One process snapshot per call; the panel polls it every few seconds.
+func (s *apiServer) handleServicesRunning(w http.ResponseWriter, r *http.Request) {
+	if !requireMethod(w, r, http.MethodGet) {
+		return
+	}
+	ids := []string{}
+	svcs := config.Services()
+	up := appwatch.RunningServices(svcs, runningApps)
+	for _, svc := range svcs {
+		if up[svc.ID] {
+			ids = append(ids, svc.ID)
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"running": ids})
 }
 
 func (s *apiServer) handleConfigUpdate(w http.ResponseWriter, r *http.Request) {
