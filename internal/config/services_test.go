@@ -1,6 +1,9 @@
 package config
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestServiceCatalogIsWellFormed(t *testing.T) {
 	seen := map[string]bool{}
@@ -12,6 +15,9 @@ func TestServiceCatalogIsWellFormed(t *testing.T) {
 		seen[s.ID] = true
 		if len(s.Routes) == 0 {
 			t.Errorf("%s offers no routes", s.ID)
+		}
+		if s.Suggested != RouteAuto && !slices.Contains(s.Routes, s.Suggested) {
+			t.Errorf("%s suggests %q, which it does not offer", s.ID, s.Suggested)
 		}
 		for _, p := range s.Processes {
 			if CleanAppName(p) == "" {

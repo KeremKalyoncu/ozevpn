@@ -21,6 +21,9 @@ type Service struct {
 	Processes []string `json:"processes,omitempty"`
 	Domains   []string `json:"domains,omitempty"`
 	Routes    []Route  `json:"routes"` // choices that work for it, besides automatic
+	// Suggested is the route that usually works best for it in Turkey ("" = none); the app
+	// suggests it when the service starts on automatic, it never applies it unasked.
+	Suggested Route `json:"suggested,omitempty"`
 }
 
 // builtinServices is ordered from specific to generic: the engine emits rules in this order, so
@@ -32,7 +35,8 @@ var builtinServices = []Service{
 		Processes: []string{"Discord.exe", "DiscordPTB.exe", "DiscordCanary.exe"},
 		Domains:   []string{"discord.com", "discord.gg", "discordapp.com", "discordapp.net", "discord.media", "discordcdn.com"},
 		// Tor breaks voice and gets accounts flagged, so no Europe choice.
-		Routes: []Route{RouteDirect, RouteDPI, RouteTunnel},
+		Routes:    []Route{RouteDirect, RouteDPI, RouteTunnel},
+		Suggested: RouteDPI, // the block is DNS+SNI, which DPI tricks pass at full speed
 	},
 	{
 		ID:        "roblox",
@@ -40,6 +44,7 @@ var builtinServices = []Service{
 		Processes: []string{"RobloxPlayerBeta.exe", "RobloxPlayerLauncher.exe", "RobloxStudioBeta.exe"},
 		Domains:   []string{"roblox.com", "rbxcdn.com", "rbx.com", "robloxlabs.com"},
 		Routes:    []Route{RouteDirect, RouteDPI, RouteTunnel},
+		Suggested: RouteTunnel, // games need a European exit: Turkish IPs are geo-blocked in-game
 	},
 	{
 		ID:        "steam",

@@ -469,6 +469,7 @@ func applyIncomingConfig(c *config.Config, incoming config.Config) {
 	c.ShareLANProxy = incoming.ShareLANProxy
 	c.DisableStartupNetProbe = incoming.DisableStartupNetProbe
 	c.DisableUpdateCheck = incoming.DisableUpdateCheck
+	c.DisableAppNotify = incoming.DisableAppNotify
 	if incoming.InstallStyle != "" {
 		c.InstallStyle = incoming.InstallStyle
 	}
