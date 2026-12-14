@@ -2,11 +2,13 @@ package config
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
 func TestServiceCatalogIsWellFormed(t *testing.T) {
 	seen := map[string]bool{}
+	domainOwner := map[string]string{}
 	svcs := Services()
 	for _, s := range svcs {
 		if s.ID == "" || seen[s.ID] {
@@ -27,6 +29,16 @@ func TestServiceCatalogIsWellFormed(t *testing.T) {
 		for _, d := range s.Domains {
 			if CleanDomain(d) != d {
 				t.Errorf("%s: domain %q is not in clean form", s.ID, d)
+			}
+			// A domain in two services would follow whichever comes first, silently.
+			if owner, dup := domainOwner[d]; dup {
+				t.Errorf("domain %q is in both %s and %s", d, owner, s.ID)
+			}
+			domainOwner[d] = s.ID
+		}
+		for _, c := range s.BlockedIn {
+			if len(c) != 2 || strings.ToUpper(c) != c {
+				t.Errorf("%s: blocked_in %q is not an upper-case ISO country code", s.ID, c)
 			}
 		}
 	}
