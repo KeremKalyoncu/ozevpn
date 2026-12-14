@@ -30,3 +30,9 @@
      ```
 3. **Tam Temiz Kaldırma (Uninstall):**
    - `OzeVPN.exe -uninstall` — Görev Zamanlayıcı görevlerini (`\OzeVPN`, `\OzeVPN Launch`), eski başlangıç kaydını (`HKCU\...\Run\OzeVPN`), Masaüstü kısayolunu, Windows Sistem Proxy'yi, Kill Switch kurallarını ve `%LOCALAPPDATA%\OzeVPN` çalışma verilerini temizler.
+4. **Servis kataloğunu yayımlama (imzalı uzak katalog):**
+   - Özel anahtar yalnız bakımcının bilgisayarında durur (`%USERPROFILE%\.ozevpn-keys\catalog-signing.key`); CI'a ve depoya girmez. Açık anahtar `internal/catalog/pubkey.txt` ile uygulamaya derlenir; dosya boşken uygulama hiç katalog indirmez.
+   - İlk kurulum (bir kez): `go run ./cmd/catalog-sign -genkey`, ardından `pubkey.txt` commit edilip yeni sürüm yayımlanır. Özel anahtarı yedekle: kaybolursa yeni anahtar ancak yeni bir uygulama sürümüyle dağıtılabilir.
+   - Her güncelleme: `go run ./cmd/catalog-sign -export catalog/catalog.json` (ilk kez ya da yerleşik katalogdan başlamak için), dosyayı düzenle, `version` değerini artır (`yyyymmddNN`), `go run ./cmd/catalog-sign catalog/catalog.json` ile imzala, `catalog/catalog.json` ve `.sig` dosyasını `main` dalına gönder. Uygulamalar günde bir kez `raw.githubusercontent.com` üzerinden çeker.
+   - Uygulama yalnız imzası geçerli, `ValidateCatalog` denetiminden geçen ve sürümü çalışandan yüksek kataloğu kullanır; reddedilen katalog `catalog_update_failed` (WARN) olarak loglanır, son geçerli katalog kalır.
+   - Özel anahtar sızarsa: `pubkey.txt` boşaltılıp yeni `-genkey` ile yeni sürüm yayımlanır; eski sürümler sızan anahtara güvenmeye devam eder, bu yüzden kullanıcılara güncelleme duyurulur.
