@@ -21,10 +21,11 @@ const (
 	synchronize                    = 0x00100000
 )
 
-// Process is a running process, its full image path ("" when it could not be read) and the
-// Windows session it runs in.
+// Process is a running process, its lowercase image name, its full image path ("" when it
+// could not be read) and the Windows session it runs in.
 type Process struct {
 	PID     uint32
+	Name    string
 	Path    string
 	Session uint32
 }
@@ -62,7 +63,7 @@ func ProcessesNamed(names ...string) []Process {
 		if !want[name] {
 			continue
 		}
-		out = append(out, Process{PID: e.ProcessID, Path: processImagePath(e.ProcessID), Session: sessionOf(e.ProcessID)})
+		out = append(out, Process{PID: e.ProcessID, Name: name, Path: processImagePath(e.ProcessID), Session: sessionOf(e.ProcessID)})
 	}
 	return out
 }

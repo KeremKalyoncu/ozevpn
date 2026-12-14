@@ -22,6 +22,7 @@ const (
 
 type Process struct {
 	PID     uint32
+	Name    string
 	Path    string
 	Session uint32
 }

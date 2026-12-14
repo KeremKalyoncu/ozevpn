@@ -51,6 +51,9 @@ func TestProcessesNamedFindsSelf(t *testing.T) {
 	found := false
 	for _, p := range ProcessesNamed(filepath.Base(self)) {
 		if p.PID == uint32(os.Getpid()) {
+			if p.Name != strings.ToLower(filepath.Base(self)) {
+				t.Fatalf("name %q, want lowercase %q", p.Name, filepath.Base(self))
+			}
 			if p.Session != CurrentSession() {
 				t.Fatalf("session %d != %d", p.Session, CurrentSession())
 			}
