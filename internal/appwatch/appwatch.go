@@ -4,6 +4,7 @@ package appwatch
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -90,34 +91,74 @@ func (w *Watcher) Poll() {
 	w.prev = now
 }
 
-var routeLabels = map[config.Route]string{
-	config.RouteDirect: "Direkt · Türk IP",
-	config.RouteDPI:    "DPI kırıcı · Türk IP",
-	config.RouteTunnel: "Hızlı tünel (WARP)",
-	config.RouteEurope: "Avrupa (Tor, web)",
+// noticeText holds the tray strings in one language; the panel's language picks the set.
+type noticeText struct {
+	opened, applying, following string
+	routes                      map[config.Route]string
+	modes                       map[config.Mode]string
+	names                       map[string]string // catalog names that differ from the Turkish one
 }
 
-var modeLabels = map[config.Mode]string{
-	config.ModeGlobalUnrestricted: "Tam Koruma",
-	config.ModeSmartSplit:         "Hibrit TR",
-	config.ModeProxyPAC:           "Seçili Siteler",
-	config.ModeDPIBypass:          "Türk IP · Tam Hız",
+var noticeTexts = map[string]noticeText{
+	"tr": {
+		opened:    "%s açıldı",
+		applying:  "%s uygulanıyor. Değiştirmek için tıkla.",
+		following: "Şu an bağlantı modunu izliyor (%s). Önerilen: %s. Seçmek için tıkla, Servis Yolları'ndan uygula.",
+		routes: map[config.Route]string{
+			config.RouteDirect: "Direkt · Türk IP",
+			config.RouteDPI:    "DPI kırıcı · Türk IP",
+			config.RouteTunnel: "Hızlı tünel (WARP)",
+			config.RouteEurope: "Avrupa (Tor, web)",
+		},
+		modes: map[config.Mode]string{
+			config.ModeGlobalUnrestricted: "Tam Koruma",
+			config.ModeSmartSplit:         "Hibrit TR",
+			config.ModeProxyPAC:           "Seçili Siteler",
+			config.ModeDPIBypass:          "Türk IP · Tam Hız",
+		},
+	},
+	"en": {
+		opened:    "%s opened",
+		applying:  "%s is applied. Click to change it.",
+		following: "It follows the connection mode now (%s). Suggested: %s. Click, then pick it in Per-service Routes.",
+		routes: map[config.Route]string{
+			config.RouteDirect: "Direct · local IP",
+			config.RouteDPI:    "DPI bypass · local IP",
+			config.RouteTunnel: "Fast tunnel (WARP)",
+			config.RouteEurope: "Europe (Tor, web)",
+		},
+		modes: map[config.Mode]string{
+			config.ModeGlobalUnrestricted: "Full Protection",
+			config.ModeSmartSplit:         "Hybrid Split",
+			config.ModeProxyPAC:           "Selected Sites",
+			config.ModeDPIBypass:          "Local IP · Full Speed",
+		},
+		names: map[string]string{"browsers": "Web browsers"},
+	},
 }
 
-// Notice is the tray text for svc starting under cfg. ok is false when there is nothing worth
-// saying: the service is on automatic and has no suggestion (browsers open all day).
+// Notice is the tray text for svc starting under cfg, in the panel's language. ok is false when
+// there is nothing worth saying: the service is on automatic and has no suggestion (browsers
+// open all day).
 func Notice(cfg config.Config, svc config.Service) (title, text string, ok bool) {
-	title = svc.Name + " açıldı"
+	tx, found := noticeTexts[cfg.Language]
+	if !found {
+		tx = noticeTexts["tr"]
+	}
+	name := svc.Name
+	if n := tx.names[svc.ID]; n != "" {
+		name = n
+	}
+	title = fmt.Sprintf(tx.opened, name)
 	if r := cfg.ServiceRoute(svc.ID); r != config.RouteAuto {
-		return title, routeLabels[r] + " uygulanıyor. Değiştirmek için tıkla.", true
+		return title, fmt.Sprintf(tx.applying, tx.routes[r]), true
 	}
 	if svc.Suggested == config.RouteAuto {
 		return "", "", false
 	}
-	mode := modeLabels[cfg.Mode]
+	mode := tx.modes[cfg.Mode]
 	if mode == "" {
-		mode = modeLabels[config.ModeGlobalUnrestricted]
+		mode = tx.modes[config.ModeGlobalUnrestricted]
 	}
-	return title, "Şu an bağlantı modunu izliyor (" + mode + "). Önerilen: " + routeLabels[svc.Suggested] +
-		". Seçmek için tıkla, Servis Yolları'ndan uygula.", true
+	return title, fmt.Sprintf(tx.following, mode, tx.routes[svc.Suggested]), true
 }

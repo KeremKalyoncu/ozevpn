@@ -111,3 +111,38 @@ func TestNotice(t *testing.T) {
 		t.Errorf("pinned browsers: %q / %v", text, ok)
 	}
 }
+
+func TestNoticeFollowsPanelLanguage(t *testing.T) {
+	discord, _ := config.ServiceByID("discord")
+	browsers, _ := config.ServiceByID("browsers")
+	cfg := config.DefaultConfig()
+	cfg.Language = "en"
+	cfg.Mode = config.ModeSmartSplit
+
+	title, text, ok := Notice(cfg, discord)
+	if !ok || title != "Discord opened" || !strings.Contains(text, "Suggested: DPI bypass · local IP") || !strings.Contains(text, "Hybrid Split") {
+		t.Errorf("english suggestion: %q / %q / %v", title, text, ok)
+	}
+	cfg.ServiceRoutes = map[string]config.Route{"browsers": config.RouteEurope}
+	if title, text, ok := Notice(cfg, browsers); !ok || title != "Web browsers opened" || !strings.HasPrefix(text, "Europe (Tor, web) is applied") {
+		t.Errorf("english pinned browsers: %q / %q / %v", title, text, ok)
+	}
+	// Every language must name every route and mode, or a notice would read "Suggested: ."
+	for lang, tx := range noticeTexts {
+		for _, r := range []config.Route{config.RouteDirect, config.RouteDPI, config.RouteTunnel, config.RouteEurope} {
+			if tx.routes[r] == "" {
+				t.Errorf("%s: no label for route %q", lang, r)
+			}
+		}
+		for _, m := range []config.Mode{config.ModeGlobalUnrestricted, config.ModeSmartSplit, config.ModeProxyPAC, config.ModeDPIBypass} {
+			if tx.modes[m] == "" {
+				t.Errorf("%s: no label for mode %q", lang, m)
+			}
+		}
+	}
+
+	cfg.Language = "de" // not offered: falls back to Turkish instead of an empty text
+	if title, _, _ := Notice(cfg, discord); title != "Discord açıldı" {
+		t.Errorf("unknown language fallback: %q", title)
+	}
+}

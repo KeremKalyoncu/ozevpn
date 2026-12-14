@@ -83,6 +83,7 @@ type Config struct {
 	DisableStartupNetProbe bool          `json:"disable_startup_net_probe"`  // Opt-out of automatic startup external IP/country trace
 	DisableUpdateCheck     bool          `json:"disable_update_check"`       // Opt-out of the daily GitHub latest-release check
 	DisableAppNotify       bool          `json:"disable_app_notify"`         // Opt-out of the tray notice when a catalog app starts
+	Language               string        `json:"language,omitempty"`         // Panel language ("tr", "en"); the tray notices follow it
 	ProxyPort              int           `json:"proxy_port"`
 	ListenAddr             string        `json:"listen_addr"`
 	CustomServer           string        `json:"custom_server"`                 // vless://, socks5://, WireGuard .conf veya sing-box JSON (DPAPI protected on disk)
@@ -360,6 +361,9 @@ func ValidateConfig(c Config) error {
 	}
 	if c.TorExitCountry != "" && !torExitCountryRe.MatchString(c.TorExitCountry) {
 		return fmt.Errorf("geçersiz çıkış ülkesi: %q", c.TorExitCountry)
+	}
+	if c.Language != "" && c.Language != "tr" && c.Language != "en" {
+		return fmt.Errorf("geçersiz dil: %q", c.Language)
 	}
 	if c.Protocol != "" && c.Protocol != "Auto" && c.Protocol != "WireGuard" && c.Protocol != "MASQUE" {
 		return fmt.Errorf("geçersiz protokol: %s", c.Protocol)

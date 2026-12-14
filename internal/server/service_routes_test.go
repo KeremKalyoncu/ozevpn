@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"ozevpn/internal/config"
@@ -31,6 +32,9 @@ func TestServiceRoutesAPI(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || len(body.Services) == 0 {
 		t.Fatalf("catalog not returned: %v %s", err, rec.Body.String())
 	}
+	if d, _ := config.ServiceByID("discord"); len(d.BlockedIn) == 0 || !strings.Contains(rec.Body.String(), `"blocked_in":["TR"]`) {
+		t.Errorf("catalog must carry the blocked_in field: %s", rec.Body.String())
+	}
 
 	rec = httptest.NewRecorder()
 	h.ServeHTTP(rec, localReq(http.MethodPost, "/api/config", `{"service_routes":{"browsers":"dpi"}}`))
@@ -46,5 +50,17 @@ func TestServiceRoutesAPI(t *testing.T) {
 	got := store.Get().ServiceRoutes
 	if len(got) != 1 || got["discord"] != config.RouteDPI {
 		t.Errorf("stored routes = %v, want only discord=dpi", got)
+	}
+
+	// The panel language is stored so tray notices can follow it.
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, localReq(http.MethodPost, "/api/config", `{"language":"xx"}`))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("unknown language: status %d, want 400", rec.Code)
+	}
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, localReq(http.MethodPost, "/api/config", `{"language":"en"}`))
+	if rec.Code != http.StatusOK || store.Get().Language != "en" {
+		t.Errorf("language not stored: status %d, language %q", rec.Code, store.Get().Language)
 	}
 }

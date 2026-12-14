@@ -470,6 +470,7 @@ func applyIncomingConfig(c *config.Config, incoming config.Config) {
 	c.DisableStartupNetProbe = incoming.DisableStartupNetProbe
 	c.DisableUpdateCheck = incoming.DisableUpdateCheck
 	c.DisableAppNotify = incoming.DisableAppNotify
+	c.Language = incoming.Language
 	if incoming.InstallStyle != "" {
 		c.InstallStyle = incoming.InstallStyle
 	}

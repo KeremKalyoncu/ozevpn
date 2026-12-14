@@ -193,3 +193,11 @@ func TestSaveFailClosedWhenSecretProtectFails(t *testing.T) {
 		t.Fatalf("plaintext secret must never be written to disk when ProtectSecret fails")
 	}
 }
+
+func TestValidateConfigLanguage(t *testing.T) {
+	for lang, ok := range map[string]bool{"": true, "tr": true, "en": true, "de": false, "EN": false} {
+		if err := ValidateConfig(Config{Language: lang}); (err == nil) != ok {
+			t.Errorf("language %q: err = %v, want ok=%v", lang, err, ok)
+		}
+	}
+}
