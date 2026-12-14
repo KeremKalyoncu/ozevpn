@@ -341,6 +341,7 @@ export async function loadServices() {
     state.servicesError = true;
   }
   buildServiceRows();
+  void refreshRunningServices();
 }
 
 const svcName = (svc) => {
@@ -349,8 +350,10 @@ const svcName = (svc) => {
   return v === key ? svc.name : v;
 };
 
-// buildServiceRows creates one labelled select per service. Rows are rebuilt only when the
-// catalog or the language changes, so a select keeps focus while its value is being saved.
+const SUMMARY_ROUTES = ['direct', 'dpi', 'tunnel', 'europe', ''];
+
+// buildServiceRows creates one tile with a labelled select per service. Tiles are rebuilt only
+// when the catalog or the language changes, so a select keeps focus while its value is saved.
 export function buildServiceRows() {
   const list = els.serviceRoutesList;
   if (!list) return;
@@ -359,18 +362,30 @@ export function buildServiceRows() {
   if (!state.services) {
     els.serviceRoutesStatus.textContent = t(failed ? 'svc.error' : 'svc.loading');
     list.replaceChildren();
+    syncServiceRows();
     return;
   }
   els.serviceRoutesStatus.textContent = t(state.services.length ? 'svc.hint' : 'svc.empty');
+  if (els.serviceRouteNote) els.serviceRouteNote.textContent = '';
   list.replaceChildren(...state.services.map((svc) => {
-    const row = document.createElement('div');
-    row.className = 'switch-row svc-row';
-    const copy = document.createElement('span');
-    copy.className = 'switch-copy';
+    const tile = document.createElement('div');
+    tile.className = 'svc-tile';
+    tile.dataset.tile = svc.id;
+    const head = document.createElement('div');
+    head.className = 'svc-tile-head';
     const label = document.createElement('label');
-    label.className = 'switch-title';
+    label.className = 'svc-name';
     label.htmlFor = `svc-${svc.id}`;
     label.textContent = svcName(svc);
+    const live = document.createElement('span');
+    live.className = 'svc-live hidden';
+    live.title = t('svc.open');
+    const liveText = document.createElement('span');
+    liveText.className = 'sr-only';
+    liveText.textContent = ` (${t('svc.open')})`;
+    live.append(liveText);
+    // The marks live inside the label, so a screen reader announces them with the select.
+    label.append(live);
     // Turkey is the only country profile for now; other codes wait for country profiles.
     if ((svc.blocked_in || []).includes('TR')) {
       const badge = document.createElement('span');
@@ -378,34 +393,81 @@ export function buildServiceRows() {
       badge.textContent = t('svc.blockedTR');
       label.append(' ', badge);
     }
-    const note = document.createElement('span');
-    note.className = 'switch-desc';
-    note.id = `svc-${svc.id}-note`;
-    copy.append(label, note);
+    head.append(label);
     const sel = document.createElement('select');
     sel.id = `svc-${svc.id}`;
     sel.dataset.svc = svc.id;
-    sel.setAttribute('aria-describedby', note.id);
+    sel.setAttribute('aria-describedby', 'serviceRouteNote');
     sel.append(new Option(t('svc.route.auto'), ''));
     (svc.routes || []).forEach((r) => {
-      const label = t(`svc.route.${r}`);
-      sel.append(new Option(r === svc.suggested ? `${label} ${t('svc.suggestedTag')}` : label, r));
+      const text = t(`svc.route.${r}`);
+      sel.append(new Option(r === svc.suggested ? `${text} ${t('svc.suggestedTag')}` : text, r));
     });
-    row.append(copy, sel);
-    return row;
+    tile.append(head, sel);
+    return tile;
   }));
   syncServiceRows();
 }
 
+// syncServiceRows mirrors the config into the tiles: each select's value and route colour, the
+// summary of where services leave, and which open apps take which route.
 export function syncServiceRows() {
-  if (!els.serviceRoutesList || !state.appConfig) return;
-  const routes = state.appConfig.service_routes || {};
-  els.serviceRoutesList.querySelectorAll('select[data-svc]').forEach((sel) => {
-    const route = routes[sel.dataset.svc] || '';
-    sel.value = route;
-    const note = document.getElementById(`${sel.id}-note`);
-    if (note) note.textContent = t(`svc.note.${route || 'auto'}`);
-  });
+  const routes = (state.appConfig && state.appConfig.service_routes) || {};
+  const services = state.services || [];
+  const counts = { direct: 0, dpi: 0, tunnel: 0, europe: 0, '': 0 };
+  if (els.serviceRoutesList) {
+    els.serviceRoutesList.querySelectorAll('select[data-svc]').forEach((sel) => {
+      const route = routes[sel.dataset.svc] || '';
+      sel.value = route;
+      const tile = sel.closest('.svc-tile');
+      tile.dataset.route = route || 'auto';
+      tile.querySelector('.svc-live').classList.toggle('hidden', !state.runningServices.includes(sel.dataset.svc));
+    });
+  }
+  services.forEach((svc) => { counts[routes[svc.id] || ''] += 1; });
+
+  if (els.serviceRouteSummary) {
+    els.serviceRouteSummary.classList.toggle('hidden', !services.length);
+    els.serviceRouteSummary.replaceChildren(...SUMMARY_ROUTES.map((r) => {
+      const li = document.createElement('li');
+      const dot = document.createElement('span');
+      dot.className = 'svc-dot';
+      dot.dataset.route = r || 'auto';
+      const n = document.createElement('b');
+      n.textContent = String(counts[r]);
+      li.append(dot, `${t(`svc.short.${r || 'auto'}`)} `, n);
+      return li;
+    }));
+  }
+
+  if (els.serviceLiveLine) {
+    const open = services.filter((svc) => state.runningServices.includes(svc.id))
+      .map((svc) => `${svcName(svc)} → ${t(`svc.short.${routes[svc.id] || 'auto'}`)}`);
+    els.serviceLiveLine.classList.toggle('hidden', !open.length);
+    els.serviceLiveLine.textContent = open.length ? t('svc.liveNow', { list: open.join(' · ') }) : '';
+  }
+}
+
+// showServiceNote explains the route chosen for one service in the shared note under the tiles.
+export function showServiceNote(id) {
+  if (!els.serviceRouteNote) return;
+  const svc = (state.services || []).find((s) => s.id === id);
+  const route = (state.appConfig && state.appConfig.service_routes && state.appConfig.service_routes[id]) || '';
+  els.serviceRouteNote.textContent = svc ? `${svcName(svc)}: ${t(`svc.note.${route || 'auto'}`)}` : '';
+}
+
+export async function refreshRunningServices() {
+  if (!state.services || !state.services.length) return;
+  try {
+    const r = await api('/api/services/running', {}, 5000);
+    const next = Array.isArray(r.running) ? r.running : [];
+    if (next.join() === state.runningServices.join()) return;
+    state.runningServices = next;
+  } catch {
+    if (!state.runningServices.length) return;
+    state.runningServices = []; // unknown is shown as "not open", never as stale "open"
+  }
+  syncServiceRows();
 }
 
 export function serviceDisplayName(id) {

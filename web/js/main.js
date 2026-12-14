@@ -19,6 +19,7 @@ import {
 import { api, commitConfig, setRenderConfigHook } from './api.js';
 import {
   buildServiceRows,
+  showServiceNote,
   loadExitCountries,
   loadServices,
   renderConfig,
@@ -379,6 +380,11 @@ els.serviceRoutesList.addEventListener('change', async (e) => {
     else delete next[id];
     cfg.service_routes = next;
   }, msg, true);
+  showServiceNote(id);
+});
+els.serviceRoutesList.addEventListener('focusin', (e) => {
+  const sel = e.target.closest('select[data-svc]');
+  if (sel) showServiceNote(sel.dataset.svc);
 });
 els.appNotifyToggle.addEventListener('change', async () => {
   const enabled = els.appNotifyToggle.checked;

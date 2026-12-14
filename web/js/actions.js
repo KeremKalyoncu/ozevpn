@@ -2,7 +2,7 @@ import { els, state } from './state.js';
 import { cleanAppName, cleanClientDomain, maskLanAddr, nowStamp, scrubDiagnosticText } from './helpers.js';
 import { addLog, askConfirm, closeModal, openModal, setToolsMenuOpen, showInlineError, showToast } from './ui.js';
 import { api, commitConfig, setOfflineState } from './api.js';
-import { loadExitCountries, loadServices, renderConfig, renderExitCountry, renderInstall, renderNetInfo, renderProbeSummary, renderStatus, syncWizardChoicesUI } from './render.js';
+import { loadExitCountries, loadServices, refreshRunningServices, renderConfig, renderExitCountry, renderInstall, renderNetInfo, renderProbeSummary, renderStatus, syncWizardChoicesUI } from './render.js';
 import { getLang, t } from './i18n.js';
 
 export function maybeTrace(force) {
@@ -40,7 +40,10 @@ export async function refreshStatus(force) {
 export function startPolling() {
   if (state.pollTimer) clearInterval(state.pollTimer);
   state.pollTimer = setInterval(() => {
-    if (!document.hidden) void refreshStatus(false);
+    if (document.hidden) return;
+    void refreshStatus(false);
+    // The "open" marks are only on the home view; no process snapshots while it is not shown.
+    if (!document.getElementById('view-home')?.hidden) void refreshRunningServices();
   }, 5000);
 }
 

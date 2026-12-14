@@ -27,6 +27,7 @@ export const state = {
   announcedUpdate: '',
   services: null, // service catalog from /api/services; null until loaded
   servicesError: false,
+  runningServices: [], // ids of catalog apps open now, from /api/services/running
 };
 
 try {
@@ -55,7 +56,7 @@ export function initElements() {
     'uptimeBadge', 'powerBtn', 'statusText', 'statusSub', 'modeGrid', 'modeHintText',
     'adminTaskTitle', 'adminTaskSub', 'setupAdminTaskBtn', 'quickTestJumpBtn',
     'logCopyDiagBtn', 'logCheckUpdateBtn',
-    'engineProfileSelect', 'protocolSelect', 'wgMtuSelect', 'dnsFamiliesSelect', 'serviceRoutesList', 'serviceRoutesStatus', 'serviceRoutesRetry', 'appNotifyToggle',
+    'engineProfileSelect', 'protocolSelect', 'wgMtuSelect', 'dnsFamiliesSelect', 'serviceRoutesList', 'serviceRoutesStatus', 'serviceRoutesRetry', 'serviceRouteSummary', 'serviceLiveLine', 'serviceRouteNote', 'appNotifyToggle',
     'customServerBox', 'customServerInput', 'customServerErr', 'saveServerBtn',
     'residentTitle', 'residentSub', 'toggleResidentBtn',
     'logBox', 'modemHint', 'dnsInfo', 'ipv6Info', 'probeBtn', 'probeGrid', 'traceSummary',

@@ -230,7 +230,10 @@
 </div>
 <p class="mode-hint" id="serviceRoutesStatus" aria-live="polite" data-i18n="svc.loading">Servisler yükleniyor…</p>
 <button id="serviceRoutesRetry" type="button" class="btn ghost sm hidden" data-i18n="svc.retry">Tekrar dene</button>
-<div class="hairline-list" id="serviceRoutesList" role="group" aria-labelledby="svcTitle"></div>
+<ul class="svc-summary hidden" id="serviceRouteSummary" data-i18n-aria="svc.summaryLabel" aria-label="Yol özeti"></ul>
+<p class="svc-live-line hidden" id="serviceLiveLine" aria-live="polite"></p>
+<div class="svc-grid" id="serviceRoutesList" role="group" aria-labelledby="svcTitle"></div>
+<p class="mode-hint svc-note" id="serviceRouteNote" aria-live="polite"></p>
 <div class="hairline-list">
 <label class="switch-row">
 <span class="switch-copy">
