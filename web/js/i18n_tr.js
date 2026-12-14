@@ -224,7 +224,7 @@ export const TR = {
   'net.disableProbeTitle': 'Harici Başlangıç Sorgusunu Kapat',
   'net.disableProbeDesc': 'Açılışta otomatik ülke sorgusu gönderilmez.',
   'net.autoUpdateTitle': 'Otomatik Güncelleme Kontrolü',
-  'net.autoUpdateDesc': "Günde bir kez GitHub'da yeni sürüm var mı bakar, varsa bildirir. Yalnız sürüm etiketi okunur.",
+  'net.autoUpdateDesc': "Günde bir kez GitHub'da yeni sürüm var mı bakar, varsa bildirir; imzalı servis kataloğunu da günceller. Yalnız sürüm etiketi ve katalog okunur.",
   'net.engineTitle': 'Çıkış Motoru & Protokol',
   'net.engineLabel': 'Çıkış Motoru',
   'net.profHybrid': 'Hibrit: WARP WireGuard + Avrupa Tor',

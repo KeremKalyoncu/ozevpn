@@ -30,3 +30,6 @@ android/gradle/wrapper/gradle-wrapper.jar
 android/*.jks
 android/*.keystore
 .runtime-cache/
+# Catalog signing key belongs in ~/.ozevpn-keys, never in the repository
+*.key
+catalog-cache.json

@@ -224,7 +224,7 @@ export const EN = {
   'net.disableProbeTitle': 'Disable External Startup Probe',
   'net.disableProbeDesc': 'Skips automatic country lookup on startup.',
   'net.autoUpdateTitle': 'Automatic Update Check',
-  'net.autoUpdateDesc': 'Checks GitHub once daily for new releases. Only the tag version is fetched.',
+  'net.autoUpdateDesc': 'Checks GitHub once daily for new releases and refreshes the signed service catalog. Only the tag version and the catalog are fetched.',
   'net.engineTitle': 'Exit Engine & Protocol',
   'net.engineLabel': 'Exit Engine',
   'net.profHybrid': 'Hybrid: WARP WireGuard + European Tor',

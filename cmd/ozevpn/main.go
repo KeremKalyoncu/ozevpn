@@ -24,6 +24,7 @@ import (
 
 	"ozevpn/internal/appwatch"
 	"ozevpn/internal/appwin"
+	"ozevpn/internal/catalog"
 	"ozevpn/internal/config"
 	"ozevpn/internal/embedded"
 	"ozevpn/internal/engine"
@@ -70,6 +71,41 @@ func resolveAppPaths() (baseDir, cfgPath string) {
 	// share the same session token without 401 mismatches.
 	cfgPath = filepath.Join(filepath.Dir(installer.DefaultInstallPath()), "ozevpn.json")
 	return baseDir, cfgPath
+}
+
+// startCatalogUpdates applies the cached signed service catalog and then checks for a newer one
+// daily (opt-out: disable_update_check). Without a compiled-in public key it does nothing.
+func startCatalogUpdates(store *config.Store, dir string) {
+	pub, ok, err := catalog.PublicKey()
+	if err != nil {
+		slog.Warn("catalog_key_invalid", "error", err)
+		return
+	}
+	if !ok {
+		slog.Debug("catalog_updates_off", "reason", "no public key compiled in")
+		return
+	}
+	// A new catalog (or a lost cache) may drop a service or a route someone had pinned; forget
+	// those pins so the saved config still passes validation when the panel saves it next.
+	prune := func() {
+		cur := store.Get().ServiceRoutes
+		if len(config.PruneServiceRoutes(cur)) == len(cur) {
+			return // pruning only removes, so the same size means nothing changed
+		}
+		if err := store.Update(func(c *config.Config) {
+			c.ServiceRoutes = config.PruneServiceRoutes(c.ServiceRoutes)
+		}); err != nil {
+			slog.Warn("catalog_prune_save_failed", "error", err)
+		}
+	}
+	u := &catalog.Updater{Dir: dir, URL: catalog.DefaultURL, Pub: pub}
+	if applied, err := u.LoadCache(); err != nil {
+		slog.Warn("catalog_cache_rejected", "error", err)
+	} else if applied {
+		slog.Info("catalog_cache_loaded", "version", config.CatalogVersion())
+	}
+	prune()
+	u.Start(context.Background(), func() bool { return store.Get().DisableUpdateCheck }, prune)
 }
 
 // watchAppLaunches tells, through the tray, which route a catalog app (Discord, Roblox, ...) takes
@@ -389,6 +425,9 @@ func main() {
 	}
 	// Runs in the long-lived instance, so it also brands windows that a second launch opened.
 	panelWindows = appwin.Start(uiProfileDir())
+
+	// Before autoconnect, so the first connection already uses the last good signed catalog.
+	startCatalogUpdates(store, filepath.Dir(cfgPath))
 
 	// Daily GitHub latest-release check (opt-out: disable_update_check). On a new version the
 	// tray shows a notification once; clicking it opens the panel, which shows the details.
