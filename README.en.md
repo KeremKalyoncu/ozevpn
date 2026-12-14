@@ -126,6 +126,7 @@ Named after Turkish **"Öz"** *(core, pure, unadorned)* and **Oze** *(an unobstr
 | **External Dependencies** | Hundreds of npm / Electron / SDK packages | **`0` external Go/npm modules** (pure Go stdlib + `<120 KB` Vanilla UI) |
 | **Gaming UDP (Roblox / Discord Voice)** | Often TCP-only or geo-blocked exit POPs | **EU-POP prioritized WARP WireGuard (full L3 TCP+UDP, `MTU 1280`, `25s` keepalive)** |
 | **Smart Split Tunneling** | Routes everything through slow nodes | **Direct bypass** for banking, `.gov`, and 4K/Steam CDNs + EU Tor for geo-restricted TCP |
+| **DPI Bypass (GoodbyeDPI-style)** | Separate tool, no fallback when it fails | **Local IP · Full Speed mode:** no tunnel; blocked sites open through TLS ClientHello fragmentation + DoH, and any site that still fails a connect-time probe moves to the WARP tunnel automatically |
 | **Home Wi-Fi / Phone / TV Sharing** | Requires router flashing | **1-click LAN Proxy Sharing** (`192.168.x.x:10808`, opt-in, disabled by default) |
 | **Real-Time Telemetry** | Static or fake counters | **Live throughput (`↓/↑ B/s` & session total)** via authenticated loopback `sing-box` API |
 | **Leak & Crash Protection** | Silent leaks on crash | **Dual-stack IPv6 TUN + DoH detour + Windows Firewall WFP fail-closed Kill Switch** |

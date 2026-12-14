@@ -4,7 +4,16 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+### Added
+- **Türk IP · Tam Hız modu (DPI kırıcı, `mode: "dpi"`):** GoodbyeDPI benzeri dördüncü bağlantı modu. Trafik tünele girmez; hattın tam hızı ve Türk IP'si korunur. Tünel ön ayarlarındaki ve özel tünel listesindeki siteler `sing-box` `tls_fragment` + `tls_record_fragment` ile (ClientHello TCP segmentlerine ve TLS kayıtlarına bölünerek) doğrudan açılır, bu sitelere QUIC reddedilir ki tarayıcı parçalamanın işlediği TCP'ye düşsün. Bankalar ve e-Devlet hiç dokunulmadan direkt çıkar; oyun süreçleri (yönetici modunda) yine UDP tüneline gider. DNS, şifreli DoH ile yerel hattan çözülür.
+- **Otomatik yoklama ve tünele düşme:** DPI modunda bağlandıktan ~1,5 sn sonra her site grubu (ön ayar ya da özel alan adı) yerel `mixed` girişi üzerinden iki kez denenir; açılmayan gruplar kesintisiz yeniden yüklemeyle WARP tüneline alınır. Kontrol sitesi de açılmıyorsa hat kapalı sayılır ve hiçbir şey taşınmaz. Sonuç panelde *Bağlantı Sağlığı → DPI kırıcı* satırında görünür; GoodbyeDPI açıkken bağlantı günlüğü bunu not eder.
+- **Şifreli DNS filtresi seçimi:** *Ağ & Gelişmiş* altında Cloudflare `1.1.1.1` (filtresiz), `1.1.1.2` (zararlı yazılım) ve `1.1.1.3` (aile) DoH sunucuları seçilebilir.
+
 ### Fixed
+- **`dns_families` ayarı etkisizdi:** Yapılandırmada saklanıyor ama motora hiç geçmiyordu; DoH sunucusu her zaman `1.1.1.1` idi. Artık seçilen filtre her iki DoH sunucusuna uygulanır.
+- **Reklam Kalkanı DNS katmanında da çalışır:** Reklam/izleyici alan adları yalnız bağlantıda reddediliyordu; artık DNS sorgusu da anında `NXDOMAIN` ile yanıtlanır, uygulamalar zaman aşımı beklemez.
+- **Kurulum sihirbazı modu doğrulamıyordu:** `/api/install/setup` bilinmeyen bir mod dizesini de kaydediyordu; artık `ValidateConfig` ile `400` döner ve kurulum tamamlandı sayılmaz.
+- **Bağlıyken DNS satırı yanıltıcıydı:** *Ağ Bilgisi* bağlantı açıkken bile adaptörün DNS sunucularını gösteriyordu; artık kullanılan DoH sunucusunu gösterir.
 - **EXE sürüm bilgisi:** v6.3.0 `OzeVPN.exe` dosyası Windows *Özellikler → Ayrıntılar* bölümünde `6.2.5.0` görünüyordu; çünkü `assets/ozevpn.rc` güncellenmiş ama `cmd/ozevpn/rsrc_windows_amd64.syso` yeniden üretilmemişti. Kaynak `6.3.0.0` / `OzeVPN v6.3` olarak düzeltildi; `cmd/ozevpn/versionres_test.go` artık `.rc`, `.syso` ve `server.AppVersion` uyumsuzluğunda CI'ı kırar.
 - **Windows dışı derleme (CodeQL):** `internal/killswitch` Windows dışı yer tutucusunda `EngineMode()` eksik olduğu için `internal/engine` Linux'ta derlenmiyordu; Ubuntu'da çalışan CodeQL Go taraması bu yüzden motoru göremiyordu. Yer tutucu eklendi; yalnız Windows'ta anlamlı olan `killswitch` ve `procutil` testleri `//go:build windows` ile sınırlandı, `GOOS=linux go vet ./...` artık temiz.
 
