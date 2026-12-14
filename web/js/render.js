@@ -380,7 +380,10 @@ export function buildServiceRows() {
     sel.dataset.svc = svc.id;
     sel.setAttribute('aria-describedby', note.id);
     sel.append(new Option(t('svc.route.auto'), ''));
-    (svc.routes || []).forEach((r) => sel.append(new Option(t(`svc.route.${r}`), r)));
+    (svc.routes || []).forEach((r) => {
+      const label = t(`svc.route.${r}`);
+      sel.append(new Option(r === svc.suggested ? `${label} ${t('svc.suggestedTag')}` : label, r));
+    });
     row.append(copy, sel);
     return row;
   }));
@@ -429,6 +432,7 @@ export function renderConfig() {
   if (els.blockLanToggle) els.blockLanToggle.checked = !!cfg.block_lan;
   if (els.disableNetProbeToggle) els.disableNetProbeToggle.checked = !!cfg.disable_startup_net_probe;
   if (els.autoUpdateToggle) els.autoUpdateToggle.checked = !cfg.disable_update_check;
+  els.appNotifyToggle.checked = !cfg.disable_app_notify;
   if (els.clearServerBtn) els.clearServerBtn.classList.toggle('hidden', !cfg.custom_server_set);
   if (els.torBridgeToggle) els.torBridgeToggle.checked = !!cfg.tor_bridge;
   if (els.advancedSettings && (cfg.engine_profile === 'custom' || cfg.tor_bridge)) {

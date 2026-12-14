@@ -231,6 +231,15 @@
 <p class="mode-hint" id="serviceRoutesStatus" aria-live="polite" data-i18n="svc.loading">Servisler yükleniyor…</p>
 <button id="serviceRoutesRetry" type="button" class="btn ghost sm hidden" data-i18n="svc.retry">Tekrar dene</button>
 <div class="hairline-list" id="serviceRoutesList" role="group" aria-labelledby="svcTitle"></div>
+<div class="hairline-list">
+<label class="switch-row">
+<span class="switch-copy">
+<span class="switch-title" data-i18n="svc.notifyTitle">Uygulama açılınca bildir</span>
+<span class="switch-desc" data-i18n="svc.notifyDesc">Bağlıyken Discord, Roblox gibi bir uygulama açılınca hangi yoldan çıktığını ya da önerilen yolu bildirir.</span>
+</span>
+<input type="checkbox" class="switch-input" role="switch" id="appNotifyToggle" checked />
+</label>
+</div>
 </div>
 </section>
 <section class="view-panel" id="view-sites" role="tabpanel" aria-labelledby="navBtn-sites" tabindex="0" hidden>

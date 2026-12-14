@@ -378,6 +378,12 @@ els.serviceRoutesList.addEventListener('change', async (e) => {
     cfg.service_routes = next;
   }, msg, true);
 });
+els.appNotifyToggle.addEventListener('change', async () => {
+  const enabled = els.appNotifyToggle.checked;
+  els.appNotifyToggle.disabled = true;
+  await commitConfig((cfg) => { cfg.disable_app_notify = !enabled; }, t('msg.appNotifyToggled', { state: t(enabled ? 'state.on' : 'state.off') }));
+  els.appNotifyToggle.disabled = false;
+});
 els.serviceRoutesRetry.addEventListener('click', () => {
   state.servicesError = false;
   buildServiceRows();
