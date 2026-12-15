@@ -1,0 +1,5 @@
+v6.4.0 — Service Routes Release (desktop)
+
+- Android: No functional changes; version aligned with desktop v6.4.0.
+- Desktop: Per-service routes (Discord, Roblox, YouTube, Steam and more) with app-open tray notices, Local IP · Full Speed (DPI) mode, signed remote service catalog, service tiles UI.
+- Security: Built with Go 1.27.5 (stdlib net/http and encoding/json fixes).

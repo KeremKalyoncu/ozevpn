@@ -1,0 +1,5 @@
+v6.4.0 — Servis Yolları Sürümü (masaüstü)
+
+- Android: İşlevsel değişiklik yok; sürüm masaüstü v6.4.0 ile hizalandı.
+- Masaüstü: Servis başına yol seçimi (Discord, Roblox, YouTube, Steam ve diğerleri) ve uygulama açılış bildirimleri, Türk IP · Tam Hız (DPI kırıcı) modu, imzalı uzak servis kataloğu, servis kutucukları arayüzü.
+- Güvenlik: Go 1.27.5 ile derlendi (standart kütüphane net/http ve encoding/json düzeltmeleri).

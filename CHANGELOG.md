@@ -4,6 +4,8 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+## [6.4.0] - 2026-12-15
+
 ### Added
 - **Servis kutucukları:** *Servis Yolları* uzun satır listesi yerine kutucuk ızgarası oldu (masaüstünde 3, telefonda 1 sütun). Her kutucuğun sol şeridi seçili yolun rengini taşır; üstte "Direkt 1 · DPI kırıcı 2 · Tünel 1 · Avrupa 1 · Otomatik 8" özeti ve "Şu an açık: Discord → DPI kırıcı" satırı görünür. Açık uygulamalar yeşil noktayla işaretlenir (`GET /api/services/running`, yalnız ana sekme açıkken 5 sn'de bir); yolun açıklaması kutucuklar altındaki tek satırda gösterilir.
 - **İmzalı uzak servis kataloğu:** Servis listesi uygulama güncellemesi beklemeden depodaki `catalog/catalog.json` ile güncellenebilir. Katalog, özel anahtarı yalnız bakımcının bilgisayarında duran bir Ed25519 anahtarıyla imzalanır; uygulama yalnız imzası geçerli ve sürümü çalışandan yüksek kataloğu kullanır, son geçerli kataloğu önbellekte tutup her açılışta yeniden doğrular. Kontrol günde bir kez yapılır ve *Güncelleme kontrolü* kapalıysa yapılmaz. Yeni katalogda artık bulunmayan servis yolları kayıttan düşer. Yayımlama için `cmd/catalog-sign` aracı eklendi (`-genkey`, `-export`, imzalama); adımlar `docs/OPERATIONS.md` içinde. Açık anahtar (`internal/catalog/pubkey.txt`) eklenene kadar özellik kapalıdır.
