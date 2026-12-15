@@ -1,0 +1,235 @@
+{
+  "version": 2026121502,
+  "services": [
+    {
+      "id": "discord",
+      "name": "Discord",
+      "processes": [
+        "Discord.exe",
+        "DiscordPTB.exe",
+        "DiscordCanary.exe"
+      ],
+      "domains": [
+        "discord.com",
+        "discord.gg",
+        "discordapp.com",
+        "discordapp.net",
+        "discord.media",
+        "discordcdn.com"
+      ],
+      "routes": [
+        "direct",
+        "dpi",
+        "tunnel"
+      ],
+      "suggested": "dpi",
+      "blocked_in": [
+        "TR"
+      ]
+    },
+    {
+      "id": "roblox",
+      "name": "Roblox",
+      "processes": [
+        "RobloxPlayerBeta.exe",
+        "RobloxPlayerLauncher.exe",
+        "RobloxStudioBeta.exe"
+      ],
+      "domains": [
+        "roblox.com",
+        "rbxcdn.com",
+        "rbx.com",
+        "robloxlabs.com"
+      ],
+      "routes": [
+        "direct",
+        "dpi",
+        "tunnel"
+      ],
+      "suggested": "tunnel"
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "processes": [
+        "Telegram.exe"
+      ],
+      "domains": [
+        "telegram.org",
+        "t.me",
+        "telegram.me",
+        "telesco.pe"
+      ],
+      "routes": [
+        "direct",
+        "tunnel"
+      ]
+    },
+    {
+      "id": "x",
+      "name": "X (Twitter)",
+      "domains": [
+        "x.com",
+        "twitter.com",
+        "twimg.com",
+        "t.co"
+      ],
+      "routes": [
+        "direct",
+        "dpi",
+        "tunnel",
+        "europe"
+      ]
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "domains": [
+        "instagram.com",
+        "cdninstagram.com"
+      ],
+      "routes": [
+        "direct",
+        "dpi",
+        "tunnel",
+        "europe"
+      ]
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "domains": [
+        "youtube.com",
+        "googlevideo.com",
+        "ytimg.com",
+        "youtu.be",
+        "youtube-nocookie.com"
+      ],
+      "routes": [
+        "direct",
+        "dpi",
+        "tunnel"
+      ]
+    },
+    {
+      "id": "twitch",
+      "name": "Twitch",
+      "domains": [
+        "twitch.tv",
+        "ttvnw.net",
+        "jtvnw.net"
+      ],
+      "routes": [
+        "direct",
+        "tunnel"
+      ]
+    },
+    {
+      "id": "wattpad",
+      "name": "Wattpad",
+      "domains": [
+        "wattpad.com"
+      ],
+      "routes": [
+        "direct",
+        "dpi",
+        "tunnel",
+        "europe"
+      ],
+      "suggested": "dpi",
+      "blocked_in": [
+        "TR"
+      ]
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "processes": [
+        "Spotify.exe"
+      ],
+      "domains": [
+        "spotify.com",
+        "scdn.co",
+        "spotifycdn.com",
+        "spoti.fi"
+      ],
+      "routes": [
+        "direct",
+        "tunnel"
+      ]
+    },
+    {
+      "id": "riot",
+      "name": "Riot (LoL, Valorant)",
+      "processes": [
+        "RiotClientServices.exe",
+        "LeagueClient.exe",
+        "VALORANT-Win64-Shipping.exe"
+      ],
+      "domains": [
+        "riotgames.com",
+        "riotcdn.net",
+        "leagueoflegends.com",
+        "playvalorant.com"
+      ],
+      "routes": [
+        "direct",
+        "tunnel"
+      ]
+    },
+    {
+      "id": "epic",
+      "name": "Epic Games",
+      "processes": [
+        "EpicGamesLauncher.exe",
+        "FortniteClient-Win64-Shipping.exe"
+      ],
+      "domains": [
+        "epicgames.com",
+        "epicgames.dev",
+        "unrealengine.com"
+      ],
+      "routes": [
+        "direct",
+        "tunnel"
+      ]
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "processes": [
+        "steam.exe",
+        "steamwebhelper.exe"
+      ],
+      "domains": [
+        "steampowered.com",
+        "steamcommunity.com",
+        "steamserver.net",
+        "steamcontent.com",
+        "steamstatic.com"
+      ],
+      "routes": [
+        "direct",
+        "tunnel"
+      ]
+    },
+    {
+      "id": "browsers",
+      "name": "Web tarayıcıları",
+      "processes": [
+        "chrome.exe",
+        "msedge.exe",
+        "firefox.exe",
+        "brave.exe",
+        "opera.exe",
+        "vivaldi.exe",
+        "zen.exe"
+      ],
+      "routes": [
+        "direct",
+        "tunnel",
+        "europe"
+      ]
+    }
+  ]
+}
