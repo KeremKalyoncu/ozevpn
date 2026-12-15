@@ -5,6 +5,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 ## [Unreleased]
 
 ### Changed
+- **Windows ekran görüntüleri v6.4.1 arayüzüyle yenilendi** (README ve web sitesi). Görüntüler, `tools/screenshots` ile örnek verili panelden alınır.
 - **README baştan yazıldı:** Görseller `tools/readmeart` ile üretiliyor (Türkçe/İngilizce, koyu/açık); denetim panosu canlı sonuçlardan yenileniyor. Güncel olmayan puanlar, SHA-256 özetleri ve reddedilen IzzyOnDroid başvurusu kaldırıldı.
 
 ## [6.4.1] - 2026-12-15
