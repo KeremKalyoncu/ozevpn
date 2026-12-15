@@ -1,0 +1,4 @@
+v6.4.1 — İmzalı servis kataloğu
+
+- Android: İşlevsel değişiklik yok; sürüm masaüstü v6.4.1 ile hizalandı.
+- Masaüstü: İmzalı uzak servis kataloğu açıldı; servis listesi uygulama güncellemesi beklemeden güncellenebilir.

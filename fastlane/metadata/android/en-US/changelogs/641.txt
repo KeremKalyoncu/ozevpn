@@ -1,0 +1,4 @@
+v6.4.1 — Signed service catalog
+
+- Android: No functional changes; version aligned with desktop v6.4.1.
+- Desktop: The signed remote service catalog is now on, so the service list can be updated without an app update.
