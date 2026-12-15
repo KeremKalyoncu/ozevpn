@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-label="OzeVPN. Free, open-source VPN for blocked services">
+<style>.flow{stroke-dasharray:4 10;animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-28}}.pulse{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080b10"/><stop offset="1" stop-color="#0d1524"/></linearGradient></defs>
+<rect x="1" y="1" width="958" height="298" rx="22" fill="url(#bg)" stroke="#243044" stroke-width="1.5"/>
+<g transform="translate(56,66) scale(1.30)">
+<rect x="4" y="4" width="120" height="120" rx="30" fill="#080c14" stroke="#38bdf8" stroke-width="4"/>
+<path d="M26 18L34 32L50 46Q64 40 78 46L94 32L102 18L98 38L102 62L112 82L98 90L102 102L82 110L76 96Q64 102 52 96L46 110L26 102L30 90L16 82L26 62L30 38Z" fill="#f8fafc"/>
+<path d="M36 40L50 54Q64 49 78 54L92 40L92 62L96 80L86 90L78 100Q64 106 50 100L42 90L32 80L36 62Z" fill="#080c14"/>
+<polygon points="37,40 47,51 39,57" fill="#38bdf8"/><polygon points="91,40 81,51 89,57" fill="#10b981"/>
+<g class="pulse" fill="#34d399"><path d="M40 67L58 72L52 81L41 76Z"/><path d="M88 67L70 72L76 81L87 76Z"/></g>
+<polygon points="64,84 70,90 64,94 58,90" fill="#cbd5e1"/></g>
+<text x="260" y="128" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="72" font-weight="800" fill="#eef2f7" text-anchor="start">OzeVPN</text>
+<text x="264" y="172" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="24" font-weight="600" fill="#38bdf8" text-anchor="start">Free, open-source VPN for blocked services</text>
+<text x="264" y="206" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#9aa7bc" text-anchor="start">No account · no OzeVPN server · no telemetry</text>
+<rect x="264" y="228" width="98" height="32" rx="16" fill="#111a2b" stroke="#38bdf8"/>
+<text x="313" y="249" font-family="'Cascadia Mono','JetBrains Mono',Consolas,monospace" font-size="15" font-weight="600" fill="#38bdf8" text-anchor="middle">Windows</text>
+<rect x="374" y="228" width="98" height="32" rx="16" fill="#111a2b" stroke="#34d399"/>
+<text x="423" y="249" font-family="'Cascadia Mono','JetBrains Mono',Consolas,monospace" font-size="15" font-weight="600" fill="#34d399" text-anchor="middle">Android</text>
+<rect x="484" y="228" width="98" height="32" rx="16" fill="#111a2b" stroke="#a78bfa"/>
+<text x="533" y="249" font-family="'Cascadia Mono','JetBrains Mono',Consolas,monospace" font-size="15" font-weight="600" fill="#a78bfa" text-anchor="middle">GPL-3.0</text>
+<path class="flow" d="M620 74C690 20 760 128 830 74S900 60 920 74" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+<circle class="pulse" cx="920" cy="74" r="8" fill="#34d399"/>
+</svg>
