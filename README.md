@@ -51,7 +51,9 @@ OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servisleri engellenen ya da y
 ## Ekran görüntüleri
 
 <div align="center">
-  <img src="docs/screenshots/desktop-v62-lynx.png" alt="OzeVPN Windows arayüzü" width="88%">
+  <img src="docs/screenshots/desktop.png" alt="OzeVPN Windows arayüzü" width="88%">
+  <br><br>
+  <img src="docs/screenshots/services.png" alt="OzeVPN Windows servis yolları" width="88%">
   <br><br>
   <img src="docs/screenshots/android-v62-idle.png" alt="OzeVPN Android, hazır" width="270">
   <img src="docs/screenshots/android-v62-connected.png" alt="OzeVPN Android, bağlı" width="270">
@@ -192,7 +194,7 @@ Her sürümde yazılım malzeme listesi (`sbom.cdx.json`) bulunur.
 
 <br>
 
-Görseller elle çizilmez, [tools/readmeart](tools/readmeart) üretir. Metinler `text.go`, çizimler `art.go` içindedir.
+Görseller elle çizilmez, [tools/readmeart](tools/readmeart) üretir. Metinler `text.go`, çizimler `art.go` içindedir. Windows ekran görüntüleri `go run ./tools/screenshots` ile açılan, örnek verili panelden (`http://127.0.0.1:7788/`) alınır.
 
 ```powershell
 # metin ya da çizim değiştiyse yeniden üret
