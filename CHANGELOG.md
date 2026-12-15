@@ -4,6 +4,9 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+### Changed
+- **İmzalı uzak servis kataloğu açıldı:** Katalog imzalama açık anahtarı (`internal/catalog/pubkey.txt`) eklendi ve ilk imzalı katalog (`catalog/catalog.json`, sürüm `2026121502`, yerleşik katalogla aynı 13 servis) yayımlandı. Bu sürümden itibaren uygulama kataloğu günde bir kez depodan çeker; v6.4.0 ve öncesi açık anahtar içermediği için katalog indirmez.
+
 ## [6.4.0] - 2026-12-15
 
 ### Added
