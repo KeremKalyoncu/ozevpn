@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-15",
+  "best_practices_passing": 100,
+  "best_practices_silver": 65,
+  "scorecard": 8,
+  "scorecard_checks_at_10": 12,
+  "scorecard_checks": 18,
+  "sonar_quality_gate_passed": true,
+  "sonar_security_grade": "A",
+  "reuse_compliant": true
+}

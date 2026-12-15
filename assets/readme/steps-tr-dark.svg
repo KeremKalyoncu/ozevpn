@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" width="960" height="250" role="img" aria-label="Üç adımda hazır">
+<style>.flow{stroke-dasharray:4 10;animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-28}}.pulse{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080b10"/><stop offset="1" stop-color="#0d1524"/></linearGradient></defs>
+<rect x="1" y="1" width="958" height="248" rx="22" fill="url(#bg)" stroke="#243044" stroke-width="1.5"/>
+<text x="40" y="52" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="26" font-weight="800" fill="#eef2f7" text-anchor="start">Üç adımda hazır</text>
+<rect x="32" y="76" width="284" height="146" rx="16" fill="#111a2b" stroke="#243044" stroke-width="1.5"/>
+<circle cx="70" cy="112" r="19" fill="#38bdf8"/>
+<text x="70" y="119" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="800" fill="#080b10" text-anchor="middle">1</text>
+<text x="102" y="119" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="20" font-weight="700" fill="#eef2f7" text-anchor="start">İndir</text>
+<text x="52" y="168" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="400" fill="#9aa7bc" text-anchor="start">Releases sayfasından kurulum</text>
+<text x="52" y="194" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="400" fill="#9aa7bc" text-anchor="start">dosyasını ya da APK&#39;yı al</text>
+<path class="flow" d="M316 149h22" stroke="#38bdf8" stroke-width="3"/>
+<rect x="338" y="76" width="284" height="146" rx="16" fill="#111a2b" stroke="#243044" stroke-width="1.5"/>
+<circle cx="376" cy="112" r="19" fill="#38bdf8"/>
+<text x="376" y="119" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="800" fill="#080b10" text-anchor="middle">2</text>
+<text x="408" y="119" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="20" font-weight="700" fill="#eef2f7" text-anchor="start">İzin ver</text>
+<text x="358" y="168" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="400" fill="#9aa7bc" text-anchor="start">Windows&#39;ta yönetici onayı,</text>
+<text x="358" y="194" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="400" fill="#9aa7bc" text-anchor="start">Android&#39;de VPN izni</text>
+<path class="flow" d="M622 149h22" stroke="#38bdf8" stroke-width="3"/>
+<rect x="644" y="76" width="284" height="146" rx="16" fill="#111a2b" stroke="#243044" stroke-width="1.5"/>
+<circle cx="682" cy="112" r="19" fill="#38bdf8"/>
+<text x="682" y="119" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="800" fill="#080b10" text-anchor="middle">3</text>
+<text x="714" y="119" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="20" font-weight="700" fill="#eef2f7" text-anchor="start">Bağlan</text>
+<text x="664" y="168" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="400" fill="#9aa7bc" text-anchor="start">Vaşağa dokun, servislerin</text>
+<text x="664" y="194" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="400" fill="#9aa7bc" text-anchor="start">açılıp açılmadığını gör</text>
+</svg>

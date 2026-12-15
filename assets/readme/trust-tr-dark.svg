@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 396" width="960" height="396" role="img" aria-label="Denetim panosu">
+<style>.flow{stroke-dasharray:4 10;animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-28}}.pulse{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080b10"/><stop offset="1" stop-color="#0d1524"/></linearGradient></defs>
+<rect x="1" y="1" width="958" height="394" rx="22" fill="url(#bg)" stroke="#243044" stroke-width="1.5"/>
+<text x="40" y="52" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="26" font-weight="800" fill="#eef2f7" text-anchor="start">Denetim panosu</text>
+<text x="920" y="52" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="end">ölçüm: 2026-12-15</text>
+<rect x="32" y="76" width="292" height="136" rx="16" fill="#111a2b" stroke="#243044" stroke-width="1.5"/>
+<text x="54" y="110" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="600" fill="#9aa7bc" text-anchor="start">OpenSSF Best Practices</text>
+<text x="54" y="158" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="34" font-weight="800" fill="#34d399" text-anchor="start">Passing 100%</text>
+<text x="54" y="190" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="start">Silver 65% · öz değerlendirme</text>
+<rect x="334" y="76" width="292" height="136" rx="16" fill="#111a2b" stroke="#243044" stroke-width="1.5"/>
+<text x="356" y="110" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="600" fill="#9aa7bc" text-anchor="start">OpenSSF Scorecard</text>
+<text x="356" y="158" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="34" font-weight="800" fill="#34d399" text-anchor="start">8.0 / 10</text>
+<text x="356" y="190" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="start">12 / 18 kontrol tam puan</text>
+<rect x="636" y="76" width="292" height="136" rx="16" fill="#111a2b" stroke="#243044" stroke-width="1.5"/>
+<text x="658" y="110" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="600" fill="#9aa7bc" text-anchor="start">SonarCloud</text>
+<text x="658" y="158" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="34" font-weight="800" fill="#34d399" text-anchor="start">Geçti</text>
+<text x="658" y="190" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="start">Güvenlik notu A</text>
+<rect x="32" y="228" width="292" height="136" rx="16" fill="#111a2b" stroke="#243044" stroke-width="1.5"/>
+<text x="54" y="262" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="600" fill="#9aa7bc" text-anchor="start">FSFE REUSE</text>
+<text x="54" y="310" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="34" font-weight="800" fill="#34d399" text-anchor="start">Uyumlu</text>
+<text x="54" y="342" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="start">her dosyanın lisansı belli</text>
+<rect x="334" y="228" width="292" height="136" rx="16" fill="#111a2b" stroke="#243044" stroke-width="1.5"/>
+<text x="356" y="262" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="600" fill="#9aa7bc" text-anchor="start">Sigstore</text>
+<text x="356" y="310" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="34" font-weight="800" fill="#34d399" text-anchor="start">SLSA L2</text>
+<text x="356" y="342" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="start">derleme kanıtı + SBOM</text>
+<rect x="636" y="228" width="292" height="136" rx="16" fill="#111a2b" stroke="#243044" stroke-width="1.5"/>
+<text x="658" y="262" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="600" fill="#9aa7bc" text-anchor="start">CodeQL · CI</text>
+<text x="658" y="310" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="34" font-weight="800" fill="#34d399" text-anchor="start">Go + JS</text>
+<text x="658" y="342" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="start">her push&#39;ta güvenlik taraması</text>
+</svg>
