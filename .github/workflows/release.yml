@@ -175,6 +175,7 @@ jobs:
           }
 
       - name: Attest SLSA Build Provenance (GitHub Attestations)
+        id: attest
         if: github.event.repository.private == false
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -185,9 +186,15 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROVENANCE_BUNDLE: ${{ steps.attest.outputs.bundle-path }}
         run: |
           $files = @('dist\OzeVPN.exe', 'dist\OzeVPN.exe.sha256', 'dist\OzeVPN-Setup.exe', 'dist\OzeVPN-Setup.exe.sha256', 'dist\sbom.cdx.json')
           $files += Get-ChildItem -Path dist -Recurse -File -Filter '*.sigstore.json' | ForEach-Object { $_.FullName }
+          # Scorecard's Signed-Releases check looks for *.intoto.jsonl among the release assets.
+          if ($env:PROVENANCE_BUNDLE) {
+            Copy-Item $env:PROVENANCE_BUNDLE dist\OzeVPN-Windows.intoto.jsonl
+            $files += 'dist\OzeVPN-Windows.intoto.jsonl'
+          }
           gh release upload $env:GITHUB_REF_NAME @files --clobber
           if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
 
@@ -298,10 +305,20 @@ jobs:
           gh release upload "${GITHUB_REF_NAME}" android-dist/* --clobber
 
       - name: Attest Android APK SLSA Build Provenance
+        id: attest
         if: github.event.repository.private == false
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: 'android-dist/*.apk'
+
+      - name: Publish Android provenance bundle
+        if: startsWith(github.ref, 'refs/tags/v') && github.event.repository.private == false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROVENANCE_BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: |
+          cp "${PROVENANCE_BUNDLE}" OzeVPN-Android.intoto.jsonl
+          gh release upload "${GITHUB_REF_NAME}" OzeVPN-Android.intoto.jsonl --clobber
 
       - name: Upload Android build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
