@@ -44,6 +44,16 @@
 
 ---
 
+## 🧭 What OzeVPN Is
+
+OzeVPN is a free, open-source VPN client for people whose connection blocks or throttles everyday services such as chat, games and social media. It has no accounts, no backend of its own and no telemetry: the app runs on your device and connects through Cloudflare WARP (WireGuard), Tor or a server you run yourself. You choose which services go through the tunnel, while banking, e-government and local traffic stay direct.
+
+- **Who it is for:** Windows and Android 10+ users who need blocked services to work, including real-time voice and game traffic (UDP), without paying for a commercial VPN.
+- **What it replaces:** the usual mix of a DPI-bypass tool, a DNS changer and a separate VPN app. OzeVPN sets a route per service, and in DPI-bypass mode moves a site to the WARP tunnel automatically when the direct route fails.
+- **Project status:** actively maintained, with releases every one to two weeks; every change is listed in [CHANGELOG.md](CHANGELOG.md). Report bugs or request features through [GitHub Issues](https://github.com/KeremKalyoncu/ozevpn/issues/new/choose), and see [CONTRIBUTING.md](CONTRIBUTING.md) to send a patch.
+
+---
+
 ## 🏆 Certifications & Independent Audits
 
 OzeVPN is continuously audited on every commit against **Linux Foundation OpenSSF**, **GitHub CodeQL**, **SonarCloud**, **Sigstore SLSA**, and **FSFE REUSE** standards.

@@ -44,6 +44,16 @@
 
 ---
 
+## 🧭 OzeVPN Nedir?
+
+OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servislere erişimi engellenen ya da yavaşlatılan kullanıcılar için ücretsiz ve açık kaynaklı bir VPN istemcisidir. Hesap, kendine ait bir sunucu ve telemetri yoktur. Uygulama cihazında çalışır ve Cloudflare WARP (WireGuard), Tor ya da kendi kurduğun bir sunucu üzerinden bağlanır. Hangi servislerin tünelden geçeceğini sen seçersin; banka, e-Devlet ve yerel ağ trafiği doğrudan gider.
+
+- **Kimin için:** Ücretli bir VPN'e para vermeden, gerçek zamanlı ses ve oyun trafiği (UDP) dahil engelli servisleri kullanmak isteyen Windows ve Android 10+ kullanıcıları.
+- **Neyin yerine geçer:** Ayrı ayrı kurulan DPI aşma aracı, DNS değiştirici ve VPN uygulaması üçlüsünün. OzeVPN her servise ayrı yol atar; DPI aşma modunda doğrudan açılmayan siteyi kendiliğinden WARP tüneline alır.
+- **Proje durumu:** Aktif olarak geliştiriliyor, bir-iki haftada bir yeni sürüm çıkıyor; tüm değişiklikler [CHANGELOG.md](CHANGELOG.md) dosyasında. Hata bildirmek ya da özellik istemek için [GitHub Issues](https://github.com/KeremKalyoncu/ozevpn/issues/new/choose), kod katkısı için [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
 ## 🏆 Sertifikalar & Bağımsız Denetimler
 
 OzeVPN, yalnızca kod yazıp bırakılmış bir araç değil; **Linux Foundation OpenSSF**, **GitHub CodeQL**, **SonarCloud**, **Sigstore SLSA** ve **FSFE REUSE** standartlarıyla her commit'te otomatik olarak denetlenen, şeffaf ve doğrulanabilir bir güvenlik projesidir.
