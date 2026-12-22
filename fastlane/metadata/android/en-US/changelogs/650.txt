@@ -1,0 +1,4 @@
+v6.5.0 — Site Rescue and route advice
+
+- Android: No functional changes; version aligned with desktop v6.5.0.
+- Desktop: Europe route fix, four-route site test, route advice for services that do not open, and less memory.
