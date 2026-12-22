@@ -13,8 +13,13 @@ import (
 	"ozevpn/internal/probe"
 )
 
-// adviseTimeout covers the current-path test plus the ladder, where a sleeping Tor may start.
-const adviseTimeout = 45 * time.Second
+const (
+	// The current path may be Tor, and a sleeping Tor takes over 20 s: a shorter wait would
+	// report a working service as broken.
+	currentTimeout = 30 * time.Second
+	// adviseTimeout covers the current-path test plus the ladder, each possibly waking Tor.
+	adviseTimeout = 65 * time.Second
+)
 
 // Advisor checks whether a launched service opens on its current path and, if not, tells which
 // route does. It only tells: no setting changes. Web (TCP) only, so voice and game UDP
@@ -44,7 +49,7 @@ func (a *Advisor) Check(ctx context.Context, svc config.Service) {
 	ctx, cancel := context.WithTimeout(ctx, adviseTimeout)
 	defer cancel()
 	host := svc.Domains[0]
-	now := a.Test(ctx, host, []probe.Path{{Name: "current", Proxy: current}})
+	now := a.Test(ctx, host, []probe.Path{{Name: "current", Proxy: current, Timeout: currentTimeout}})
 	// A dead path (or line) says nothing about the service, so there is nothing to advise.
 	if len(now.Paths) != 1 || now.Paths[0].Reachable || now.Paths[0].PathDown {
 		return

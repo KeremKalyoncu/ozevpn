@@ -124,6 +124,8 @@ func RunSpeedTest(ctx context.Context, proxyPort int) SpeedResult {
 type Path struct {
 	Name  string
 	Proxy *url.URL
+	// Timeout overrides the default for this path name.
+	Timeout time.Duration
 }
 
 type RescuePath struct {
@@ -158,6 +160,9 @@ func TestDomainPaths(ctx context.Context, domain string, paths []Path) RescueRep
 			timeout := 9 * time.Second
 			if p.Name == "europe" {
 				timeout = 30 * time.Second // a sleeping Tor has to start first
+			}
+			if p.Timeout > 0 {
+				timeout = p.Timeout
 			}
 			tr := &http.Transport{
 				DialContext:         (&net.Dialer{Timeout: timeout}).DialContext,

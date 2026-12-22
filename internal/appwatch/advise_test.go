@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"ozevpn/internal/config"
 	"ozevpn/internal/probe"
@@ -17,6 +18,7 @@ type fakeAdvisor struct {
 	tested     []string
 	texts      []string
 	connected  bool
+	short      bool // the current path was tried with too short a wait for Tor
 }
 
 func newFakeAdvisor(cfg config.Config) *fakeAdvisor {
@@ -36,6 +38,9 @@ func newFakeAdvisor(cfg config.Config) *fakeAdvisor {
 		rep := probe.RescueReport{Domain: domain}
 		for _, p := range paths {
 			f.tested = append(f.tested, p.Name)
+			if p.Name == "current" && p.Timeout < 30*time.Second {
+				f.short = true
+			}
 			rep.Paths = append(rep.Paths, probe.RescuePath{Path: p.Name, Reachable: f.open[p.Name], PathDown: f.down[p.Name]})
 		}
 		return rep
@@ -54,6 +59,9 @@ func TestAdvisorSuggestsTheCheapestWorkingRouteOnce(t *testing.T) {
 	f.open["dpi"], f.open["tunnel"] = true, true
 	f.Check(context.Background(), testService)
 	f.Check(context.Background(), testService)
+	if f.short {
+		t.Error("the current path must wait long enough for a sleeping Tor")
+	}
 	// The pinned route is not offered again and europe is not one of the service's routes.
 	if got := strings.Join(f.tested, ","); got != "current,dpi,tunnel" {
 		t.Errorf("tested %q", got)
