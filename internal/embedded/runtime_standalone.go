@@ -3,9 +3,7 @@
 package embedded
 
 import (
-	"crypto/sha256"
 	_ "embed"
-	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -15,8 +13,11 @@ import (
 	"ozevpn/internal/winapi"
 )
 
+// A string, not []byte: it stays in the read-only section, so Windows does not charge the whole
+// archive to the process's private memory.
+//
 //go:embed runtime.zip
-var runtimeZip []byte
+var runtimeZip string
 
 // EnsureRuntime extracts the embedded sing-box and Tor binaries into a protected
 // runtime directory and verifies SHA-256 integrity of every extracted binary on
@@ -29,8 +30,7 @@ func EnsureRuntime(fallbackDir string) (string, error) {
 	if len(runtimeZip) == 0 {
 		return fallbackDir, nil
 	}
-	sum := sha256.Sum256(runtimeZip)
-	tag := hex.EncodeToString(sum[:6])
+	tag := archiveTag(runtimeZip)
 
 	targetRoot, underProgramFiles := selectRuntimeRoot(tag)
 	// Older versions' folders are dead weight; drop them in the background (in-use ones stay).
