@@ -21,3 +21,7 @@ func cmdlineUsesProfile(cmdline, profile string) bool {
 	rest := val[len(profile):]
 	return rest == "" || strings.ContainsAny(rest[:1], `"\/ `)
 }
+
+// lastPanelClosed reports whether the panel windows seen before are now all gone. A hidden or
+// minimized window still exists, so it does not count as closed.
+func lastPanelClosed(before, now int) bool { return before > 0 && now == 0 }

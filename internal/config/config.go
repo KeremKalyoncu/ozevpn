@@ -84,6 +84,7 @@ type Config struct {
 	DisableUpdateCheck     bool          `json:"disable_update_check"`       // Opt-out of the daily GitHub latest-release and service catalog checks
 	DisableAppNotify       bool          `json:"disable_app_notify"`         // Opt-out of the tray notice when a catalog app starts
 	Language               string        `json:"language,omitempty"`         // Panel language ("tr", "en"); the tray notices follow it
+	TrayHintShown          bool          `json:"tray_hint_shown,omitempty"`  // The "still running in the tray" notice was shown once
 	ProxyPort              int           `json:"proxy_port"`
 	ListenAddr             string        `json:"listen_addr"`
 	CustomServer           string        `json:"custom_server"`                 // vless://, socks5://, WireGuard .conf veya sing-box JSON (DPAPI protected on disk)

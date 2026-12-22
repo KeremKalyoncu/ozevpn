@@ -120,82 +120,92 @@ func RunSpeedTest(ctx context.Context, proxyPort int) SpeedResult {
 	return res
 }
 
+// Path is one way to reach a site. A nil Proxy dials from this process.
+type Path struct {
+	Name  string
+	Proxy *url.URL
+	// Timeout overrides the default for this path name.
+	Timeout time.Duration
+}
+
 type RescuePath struct {
-	Path       string `json:"path"` // "direct", "active_tunnel", "tor_eu"
+	Path       string `json:"path"` // "direct", "dpi", "tunnel", "europe"
 	Reachable  bool   `json:"reachable"`
 	StatusCode int    `json:"status_code"`
 	LatencyMS  int64  `json:"latency_ms"`
 	Error      string `json:"error,omitempty"`
+	// PathDown: the control host did not open either, so the path itself is not working and
+	// the failure says nothing about the domain.
+	PathDown bool `json:"path_down,omitempty"`
 }
+
+// controlURL is a small page that no country blocks; tests replace it.
+var controlURL = "https://cp.cloudflare.com/generate_204"
 
 type RescueReport struct {
 	Domain      string       `json:"domain"`
-	Recommended string       `json:"recommended"` // "direct", "active_tunnel", "tor_eu", "none"
+	Recommended string       `json:"recommended"` // a path name, or "none"
 	Paths       []RescuePath `json:"paths"`
 }
 
-// TestDomainPaths tests a specific domain across direct, active sing-box proxy, and Tor EU
-// in parallel so the user immediately sees which path unblocks it fastest (~2-6s total).
-func TestDomainPaths(ctx context.Context, domain string, mixedPort, torPort int) RescueReport {
-	targetURL := "https://" + domain + "/"
-	type pathDef struct {
-		name     string
-		proxyURL string
-	}
-	activePaths := []pathDef{
-		{name: "direct", proxyURL: ""},
-	}
-	if mixedPort > 0 {
-		activePaths = append(activePaths, pathDef{name: "active_tunnel", proxyURL: fmt.Sprintf("http://127.0.0.1:%d", mixedPort)})
-	}
-	if torPort > 0 {
-		activePaths = append(activePaths, pathDef{name: "tor_eu", proxyURL: fmt.Sprintf("socks5://127.0.0.1:%d", torPort)})
-	}
-
-	report := RescueReport{
-		Domain:      domain,
-		Recommended: "none",
-		Paths:       make([]RescuePath, len(activePaths)),
-	}
-
+// TestDomainPaths tries a domain over every path in parallel. The recommendation is the first
+// reachable one, so callers list the cheapest path first.
+func TestDomainPaths(ctx context.Context, domain string, paths []Path) RescueReport {
+	report := RescueReport{Domain: domain, Recommended: "none", Paths: make([]RescuePath, len(paths))}
 	var wg sync.WaitGroup
-	for i, p := range activePaths {
+	for i, p := range paths {
 		wg.Add(1)
-		go func(idx int, pd pathDef) {
+		go func() {
 			defer wg.Done()
+			timeout := 9 * time.Second
+			if p.Name == "europe" {
+				timeout = 30 * time.Second // a sleeping Tor has to start first
+			}
+			if p.Timeout > 0 {
+				timeout = p.Timeout
+			}
 			tr := &http.Transport{
-				DialContext:         (&net.Dialer{Timeout: 6 * time.Second}).DialContext,
-				TLSHandshakeTimeout: 6 * time.Second,
+				DialContext:         (&net.Dialer{Timeout: timeout}).DialContext,
+				TLSHandshakeTimeout: timeout,
 				DisableKeepAlives:   true,
 			}
-			if pd.proxyURL != "" {
-				if u, err := url.Parse(pd.proxyURL); err == nil {
-					tr.Proxy = http.ProxyURL(u)
-				}
+			if p.Proxy != nil {
+				tr.Proxy = http.ProxyURL(p.Proxy)
 			}
 			client := &http.Client{
-				Timeout:   9 * time.Second,
+				Timeout:   timeout,
 				Transport: tr,
-				CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				CheckRedirect: func(*http.Request, []*http.Request) error {
 					return http.ErrUseLastResponse
 				},
 			}
-			res := probeTarget(ctx, client, target{Name: pd.name, URL: targetURL})
-			report.Paths[idx] = RescuePath{
-				Path:       pd.name,
+			// Alongside the domain, so a dead path does not cost a second timeout.
+			controlCtx, stopControl := context.WithCancel(ctx)
+			defer stopControl()
+			control := make(chan bool, 1)
+			go func() {
+				control <- probeTarget(controlCtx, client, target{Name: p.Name, URL: controlURL}).Reachable
+			}()
+			res := probeTarget(ctx, client, target{Name: p.Name, URL: "https://" + domain + "/"})
+			pathDown := false
+			if !res.Reachable {
+				pathDown = !<-control
+			}
+			report.Paths[i] = RescuePath{
+				Path:       p.Name,
 				Reachable:  res.Reachable,
 				StatusCode: res.StatusCode,
 				LatencyMS:  res.LatencyMS,
 				Error:      res.Error,
+				PathDown:   pathDown,
 			}
-		}(i, p)
+		}()
 	}
 	wg.Wait()
-
-	// Pick fastest reachable path, preferring active_tunnel / tor_eu if direct is blocked
 	for _, rp := range report.Paths {
-		if rp.Reachable && report.Recommended == "none" {
+		if rp.Reachable {
 			report.Recommended = rp.Path
+			break
 		}
 	}
 	return report

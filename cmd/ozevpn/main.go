@@ -11,12 +11,14 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"syscall"
@@ -31,6 +33,7 @@ import (
 	"ozevpn/internal/installer"
 	"ozevpn/internal/killswitch"
 	"ozevpn/internal/netinfo"
+	"ozevpn/internal/probe"
 	"ozevpn/internal/procutil"
 	"ozevpn/internal/server"
 	"ozevpn/internal/tray"
@@ -111,6 +114,19 @@ func startCatalogUpdates(store *config.Store, dir string) {
 // watchAppLaunches tells, through the tray, which route a catalog app (Discord, Roblox, ...) takes
 // when it is opened while connected. Clicking the notice opens the panel.
 func watchAppLaunches(store *config.Store, eng *engine.Manager, t *tray.Tray) {
+	advisor := &appwatch.Advisor{
+		Current: func() *url.URL {
+			st := eng.Status()
+			if !st.Running || st.ProxyPort <= 0 {
+				return nil
+			}
+			return &url.URL{Scheme: "http", Host: net.JoinHostPort("127.0.0.1", strconv.Itoa(st.ProxyPort))}
+		},
+		Routes: eng.ProbeProxies,
+		Config: store.Get,
+		Test:   probe.TestDomainPaths,
+		Notify: t.Notify,
+	}
 	appwatch.New(appwatch.Options{
 		Services: config.Services,
 		Running:  appwatch.SessionRunning,
@@ -118,6 +134,7 @@ func watchAppLaunches(store *config.Store, eng *engine.Manager, t *tray.Tray) {
 			return !store.Get().DisableAppNotify && strings.EqualFold(eng.Status().State, "connected")
 		},
 		OnStart: func(svc config.Service) {
+			go advisor.Check(context.Background(), svc)
 			title, text, ok := appwatch.Notice(store.Get(), svc)
 			if !ok {
 				return
@@ -415,7 +432,7 @@ func main() {
 		go watchAppLaunches(store, eng, trayHandle)
 	}
 	// Runs in the long-lived instance, so it also brands windows that a second launch opened.
-	panelWindows = appwin.Start(uiProfileDir())
+	panelWindows = appwin.Start(uiProfileDir(), func() { hintStillRunning(store, trayHandle.Notify) })
 
 	// Before autoconnect, so the first connection already uses the last good signed catalog.
 	startCatalogUpdates(store, filepath.Dir(cfgPath))

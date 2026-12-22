@@ -4,6 +4,18 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+## [6.5.0] - 2026-12-22
+
+### Added
+- **Tepsi hatırlatması:** Panel penceresi ilk kez kapatıldığında OzeVPN'in tepside çalışmaya devam ettiği bir kez bildirilir.
+- **Açılmayan servis için yol önerisi:** Bağlıyken bir katalog uygulaması açıldığında servis seçili yolda açılmıyor ama başka bir yolda açılıyorsa tepsiden o yol önerilir. Ayarlar kendiliğinden değişmez; yalnız web (TCP) erişimi denetlenir.
+- **Site Kurtarıcı dört yolu ayrı ayrı test ediyor:** Direkt, DPI kırıcı, hızlı tünel ve Avrupa (Tor). Test, seçili ayarları değiştirmeden her yola özel, parola korumalı ve yalnız bu bilgisayara açık bir giriş kullanır. Öneri, açılan en ucuz yoldur. Yolun kendisi çalışmıyorsa site "engelli" yerine "bu yol şu an çalışmıyor" diye gösterilir.
+
+### Fixed
+- **Avrupa (Tor) yolu ilk bağlantıda çalışmıyordu:** `hybrid_eu` ve `warp_fast` profillerinde sing-box, uyuyan Tor'un bekleme portu yerine boş olan Tor portuna bağlanıyordu; bu yüzden Tor hiç uyanmıyor, Wattpad gibi siteler açılmıyordu.
+- **Gereksiz bellek kullanımı:** Gömülü çalışma zamanı arşivi artık sürecin özel belleğine sayılmıyor (denemede yaklaşık 49 MB daha az).
+- **Site Kurtarıcı'nın "direkt" sonucu yanıltıcıydı:** Bağlıyken test isteği uygulamanın kendisinden çıktığı için yönlendirme kurallarına (çoğunlukla tünele) giriyordu.
+
 ### Changed
 - **Sürümlere derleme kanıtı dosyası eklenecek:** Bir sonraki sürümden itibaren `OzeVPN-Windows.intoto.jsonl` ve `OzeVPN-Android.intoto.jsonl` yayımlanır.
 - **Windows ekran görüntüleri v6.4.1 arayüzüyle yenilendi** (README ve web sitesi). Görüntüler, `tools/screenshots` ile örnek verili panelden alınır.

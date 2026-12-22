@@ -118,6 +118,7 @@ func (w *Watcher) Poll() {
 // noticeText holds the tray strings in one language; the panel's language picks the set.
 type noticeText struct {
 	opened, applying, following string
+	blocked, works              string
 	routes                      map[config.Route]string
 	modes                       map[config.Mode]string
 	names                       map[string]string // catalog names that differ from the Turkish one
@@ -128,6 +129,8 @@ var noticeTexts = map[string]noticeText{
 		opened:    "%s açıldı",
 		applying:  "%s uygulanıyor. Değiştirmek için tıkla.",
 		following: "Şu an bağlantı modunu izliyor (%s). Önerilen: %s. Seçmek için tıkla, Servis Yolları'ndan uygula.",
+		blocked:   "%s açılmıyor olabilir",
+		works:     "%s yolu çalışıyor. Seçmek için tıkla, Servis Yolları'ndan uygula.",
 		routes: map[config.Route]string{
 			config.RouteDirect: "Direkt · Türk IP",
 			config.RouteDPI:    "DPI kırıcı · Türk IP",
@@ -145,6 +148,8 @@ var noticeTexts = map[string]noticeText{
 		opened:    "%s opened",
 		applying:  "%s is applied. Click to change it.",
 		following: "It follows the connection mode now (%s). Suggested: %s. Click, then pick it in Per-service Routes.",
+		blocked:   "%s may not be opening",
+		works:     "The %s route works. Click, then pick it in Per-service Routes.",
 		routes: map[config.Route]string{
 			config.RouteDirect: "Direct · local IP",
 			config.RouteDPI:    "DPI bypass · local IP",
@@ -161,19 +166,26 @@ var noticeTexts = map[string]noticeText{
 	},
 }
 
+func textsFor(language string) noticeText {
+	if tx, found := noticeTexts[language]; found {
+		return tx
+	}
+	return noticeTexts["tr"]
+}
+
+func (tx noticeText) name(svc config.Service) string {
+	if n := tx.names[svc.ID]; n != "" {
+		return n
+	}
+	return svc.Name
+}
+
 // Notice is the tray text for svc starting under cfg, in the panel's language. ok is false when
 // there is nothing worth saying: the service is on automatic and has no suggestion (browsers
 // open all day).
 func Notice(cfg config.Config, svc config.Service) (title, text string, ok bool) {
-	tx, found := noticeTexts[cfg.Language]
-	if !found {
-		tx = noticeTexts["tr"]
-	}
-	name := svc.Name
-	if n := tx.names[svc.ID]; n != "" {
-		name = n
-	}
-	title = fmt.Sprintf(tx.opened, name)
+	tx := textsFor(cfg.Language)
+	title = fmt.Sprintf(tx.opened, tx.name(svc))
 	if r := cfg.ServiceRoute(svc.ID); r != config.RouteAuto {
 		return title, fmt.Sprintf(tx.applying, tx.routes[r]), true
 	}

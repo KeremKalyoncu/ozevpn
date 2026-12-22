@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -655,10 +656,25 @@ func (s *apiServer) handleRescue(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "domain": dom, "message": msg, "config": s.store.Get().Redacted()})
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 18*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), 32*time.Second)
 	defer cancel()
-	rep := probe.TestDomainPaths(ctx, dom, activeProxyPort(s.eng), s.eng.TorPort())
+	rep := probe.TestDomainPaths(ctx, dom, rescuePaths(s.eng.ProbeProxies()))
 	writeJSON(w, http.StatusOK, rep)
+}
+
+// rescuePaths lists the routes to test, cheapest first. With no test inbounds (disconnected)
+// nothing captures our traffic, so dialing from the process is the direct path.
+func rescuePaths(proxies map[config.Route]*url.URL) []probe.Path {
+	if len(proxies) == 0 {
+		return []probe.Path{{Name: string(config.RouteDirect)}}
+	}
+	var paths []probe.Path
+	for _, r := range []config.Route{config.RouteDirect, config.RouteDPI, config.RouteTunnel, config.RouteEurope} {
+		if u := proxies[r]; u != nil {
+			paths = append(paths, probe.Path{Name: string(r), Proxy: u})
+		}
+	}
+	return paths
 }
 
 func (s *apiServer) handleNewIdentity(w http.ResponseWriter, r *http.Request) {

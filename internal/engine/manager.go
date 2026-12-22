@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -75,6 +76,7 @@ type Manager struct {
 	killSwitchActive bool
 	torNeeded        bool
 	torLazyActive    bool
+	probeProxies     map[config.Route]*url.URL
 	lazyTor          *lazyTorProxy
 	torBinPath       string
 	sbBinPath        string
@@ -319,7 +321,9 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 
 	telemetryAddr := pickLoopbackTelemetryAddr()
 	telemetrySecret := generateTelemetrySecret()
+	probeProxies := newProbeProxies()
 	cfgBytes, err := BuildSingBoxConfig(cfg, BuildOptions{
+		ProbeProxies:       probeProxies,
 		WarpAvailable:      prep.warpAvailable,
 		WarpWG:             prep.nativeWG,
 		TorAvailable:       prep.torAvailable,
@@ -389,7 +393,7 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 	m.warpWG = prep.nativeWG
 	m.warpCLIUsed = prep.warpCLIStarted
 	m.torNeeded = prep.torAvailable && !prep.torLazy
-	m.torLazyActive = prep.torLazy
+	m.probeProxies = probeProxiesIn(cfgBytes, probeProxies)
 	m.torBinPath = torBin
 	m.sbBinPath = sbBin
 	m.sbCfgPath = sbCfgPath
@@ -461,7 +465,9 @@ func (m *Manager) reloadRoutingLocked(cfg config.Config) (string, error) {
 		telemetryAddr = pickLoopbackTelemetryAddr()
 		telemetrySecret = generateTelemetrySecret()
 	}
+	probeProxies := newProbeProxies()
 	cfgBytes, err := BuildSingBoxConfig(cfg, BuildOptions{
+		ProbeProxies:       probeProxies,
 		WarpAvailable:      m.warpWG != nil || (m.warpClient != nil && m.warpClient.Status().State == "Connected"),
 		WarpWG:             m.warpWG,
 		TorAvailable:       procAlive(m.torCmd) || m.torLazyActive,
@@ -513,6 +519,7 @@ func (m *Manager) reloadRoutingLocked(cfg config.Config) (string, error) {
 	bindChild(cmd)
 	m.sbCmd = cmd
 	m.sbLogFile = sbLogFile
+	m.probeProxies = probeProxiesIn(cfgBytes, probeProxies)
 	m.adBlockActive = cfg.AdBlockSpeed
 	m.lanShareActive = cfg.ShareLANProxy && !cfg.BlockLAN
 	if m.lanShareActive {

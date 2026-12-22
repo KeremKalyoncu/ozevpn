@@ -3,12 +3,14 @@ package embedded
 import (
 	"archive/zip"
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
 	"path/filepath"
 	"testing"
 )
 
-func buildTestRuntimeZip(t *testing.T, files map[string][]byte) []byte {
+func buildTestRuntimeZip(t *testing.T, files map[string][]byte) string {
 	t.Helper()
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
@@ -24,7 +26,7 @@ func buildTestRuntimeZip(t *testing.T, files map[string][]byte) []byte {
 	if err := zw.Close(); err != nil {
 		t.Fatalf("zip close: %v", err)
 	}
-	return buf.Bytes()
+	return buf.String()
 }
 
 func TestVerifyExtractedZipDetectsSingleByteTampering(t *testing.T) {
@@ -73,5 +75,14 @@ func TestExtractZipSafeRejectsZipSlip(t *testing.T) {
 	})
 	if err := extractZipSafe(badZip, t.TempDir()); err == nil {
 		t.Fatal("expected Zip Slip path traversal to be rejected")
+	}
+}
+
+// The tag names the runtime folder, so it must stay the digest of the whole archive.
+func TestArchiveTagIsDigestPrefix(t *testing.T) {
+	data := buildTestRuntimeZip(t, map[string][]byte{"sing-box.exe": []byte("payload")})
+	sum := sha256.Sum256([]byte(data))
+	if got, want := archiveTag(data), hex.EncodeToString(sum[:6]); got != want {
+		t.Fatalf("archiveTag = %q, want %q", got, want)
 	}
 }

@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"net/url"
 	"sync"
 	"time"
 
@@ -58,7 +59,7 @@ func (tunnel) EmergencyReset()                             {}
 func (tunnel) ReloadRouting(config.Config) (string, error) { return "", nil }
 func (tunnel) RotateTorIdentity() (string, error)          { return "", nil }
 func (tunnel) TorGeoFiles() (string, string)               { return "", "" }
-func (tunnel) TorPort() int                                { return 9050 }
+func (tunnel) ProbeProxies() map[config.Route]*url.URL     { return nil }
 func (tunnel) OpSeq() uint64                               { return 0 }
 func (tunnel) StopForHandoff() bool                        { return false }
 

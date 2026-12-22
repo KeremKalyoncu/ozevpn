@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync"
 	"testing"
@@ -107,10 +108,10 @@ func (f *fakeEngine) RotateTorIdentity() (string, error) {
 	return "rotated", nil
 }
 
-func (f *fakeEngine) TorGeoFiles() (string, string) { return "", "" }
-func (f *fakeEngine) TorPort() int                  { return 0 }
-func (f *fakeEngine) OpSeq() uint64                 { return 1 }
-func (f *fakeEngine) StopForHandoff() bool          { return false }
+func (f *fakeEngine) TorGeoFiles() (string, string)           { return "", "" }
+func (f *fakeEngine) ProbeProxies() map[config.Route]*url.URL { return nil }
+func (f *fakeEngine) OpSeq() uint64                           { return 1 }
+func (f *fakeEngine) StopForHandoff() bool                    { return false }
 
 func authedFakeReq(method, path, body, tok string) *http.Request {
 	req := localReq(method, path, body)
@@ -224,5 +225,13 @@ func TestFakeInterfacesControlPlaneLifecycle(t *testing.T) {
 	h.ServeHTTP(rec, authedFakeReq(http.MethodPost, "/api/connect", "", tok))
 	if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "boom") {
 		t.Fatalf("expected 500 boom on connect failure, got %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestApplyIncomingConfigKeepsTrayHint(t *testing.T) {
+	c := config.Config{TrayHintShown: true}
+	applyIncomingConfig(&c, config.Config{})
+	if !c.TrayHintShown {
+		t.Fatal("saving settings from the panel must not reset the tray hint")
 	}
 }

@@ -1,0 +1,4 @@
+v6.5.0 — Site Kurtarıcı ve yol önerisi
+
+- Android: İşlevsel değişiklik yok; sürüm masaüstü v6.5.0 ile hizalandı.
+- Masaüstü: Avrupa yolu düzeltmesi, dört yollu site testi, açılmayan servis için yol önerisi ve daha az bellek.

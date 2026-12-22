@@ -13,7 +13,7 @@ const AppID = "KeremKalyoncu.OzeVPN"
 type Brander struct{}
 
 // Start returns a no-op Brander.
-func Start(string) *Brander { return &Brander{} }
+func Start(string, func()) *Brander { return &Brander{} }
 
 // Kick does nothing outside Windows.
 func (*Brander) Kick() {}

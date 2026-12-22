@@ -278,18 +278,10 @@ func (m *Manager) startLazyTorLocked(torBin string, useBridge bool, addLog func(
 		return false
 	}
 	m.lazyTor = p
+	// Set here, not by the caller: the sing-box config built next must already point at p.
+	m.torLazyActive = true
 	addLog(fmt.Sprintf("Avrupa Çıkış Motoru (Tor) RAM tasarrufu için beklemede — ilk AB isteğinde otomatik uyanır (127.0.0.1:%d).", port))
 	return true
-}
-
-// TorPort returns the active local Tor SOCKS5 port, or 0 when Tor is not running.
-func (m *Manager) TorPort() int {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if procAlive(m.torCmd) {
-		return m.torPort
-	}
-	return 0
 }
 
 // RotateTorIdentity restarts Tor to obtain a new European exit circuit.

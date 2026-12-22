@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"os"
@@ -11,10 +12,18 @@ import (
 	"strings"
 )
 
+// archiveTag names the runtime folder after the archive's digest. The reader is wrapped so
+// hashing goes through a small buffer instead of copying the whole archive.
+func archiveTag(data string) string {
+	h := sha256.New()
+	_, _ = io.Copy(h, io.NewSectionReader(strings.NewReader(data), 0, int64(len(data))))
+	return hex.EncodeToString(h.Sum(nil)[:6])
+}
+
 // verifyExtractedZip validates that every file entry inside zipData exists under destDir
 // and matches its exact SHA-256 digest byte-for-byte.
-func verifyExtractedZip(data []byte, destDir string) bool {
-	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+func verifyExtractedZip(data string, destDir string) bool {
+	zr, err := zip.NewReader(strings.NewReader(data), int64(len(data)))
 	if err != nil {
 		return false
 	}
@@ -59,8 +68,8 @@ func verifyExtractedZip(data []byte, destDir string) bool {
 	return true
 }
 
-func extractZipSafe(data []byte, destDir string) error {
-	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+func extractZipSafe(data string, destDir string) error {
+	zr, err := zip.NewReader(strings.NewReader(data), int64(len(data)))
 	if err != nil {
 		return err
 	}
