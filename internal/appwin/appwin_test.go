@@ -26,3 +26,14 @@ func TestCmdlineUsesProfile(t *testing.T) {
 		t.Error("empty profile must never match")
 	}
 }
+
+func TestLastPanelClosed(t *testing.T) {
+	for _, c := range []struct {
+		before, now int
+		want        bool
+	}{{0, 0, false}, {1, 1, false}, {2, 1, false}, {1, 0, true}, {2, 0, true}, {0, 1, false}} {
+		if got := lastPanelClosed(c.before, c.now); got != c.want {
+			t.Errorf("lastPanelClosed(%d, %d) = %v, want %v", c.before, c.now, got, c.want)
+		}
+	}
+}

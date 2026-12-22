@@ -140,16 +140,20 @@ type Brander struct {
 	stop    chan struct{}
 	once    sync.Once
 
+	onClosed func()
+
 	// Owned by the run goroutine.
 	icons    map[uint32]iconPair // by window DPI; kept alive for the process lifetime
 	branded  map[uintptr]bool
 	pidMatch map[uint32]bool
 }
 
-// Start begins watching for windows of the browser profile in profileDir.
-func Start(profileDir string) *Brander {
+// Start begins watching for windows of the browser profile in profileDir. onClosed, if not
+// nil, runs each time the last panel window goes away.
+func Start(profileDir string, onClosed func()) *Brander {
 	exe, _ := os.Executable()
 	b := &Brander{
+		onClosed: onClosed,
 		profile:  strings.ToLower(strings.TrimRight(profileDir, `\/`)),
 		exe:      exe,
 		kick:     make(chan struct{}, 1),
@@ -216,6 +220,7 @@ func (b *Brander) run() {
 }
 
 func (b *Brander) scan() {
+	before := len(b.branded)
 	for hwnd := range b.branded {
 		if alive, _, _ := procIsWindow.Call(hwnd); alive == 0 {
 			delete(b.branded, hwnd)
@@ -231,6 +236,9 @@ func (b *Brander) scan() {
 			}
 		}
 		b.ensureIcon(hwnd)
+	}
+	if lastPanelClosed(before, len(b.branded)) && b.onClosed != nil {
+		b.onClosed()
 	}
 }
 

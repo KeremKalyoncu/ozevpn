@@ -227,3 +227,11 @@ func TestFakeInterfacesControlPlaneLifecycle(t *testing.T) {
 		t.Fatalf("expected 500 boom on connect failure, got %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestApplyIncomingConfigKeepsTrayHint(t *testing.T) {
+	c := config.Config{TrayHintShown: true}
+	applyIncomingConfig(&c, config.Config{})
+	if !c.TrayHintShown {
+		t.Fatal("saving settings from the panel must not reset the tray hint")
+	}
+}

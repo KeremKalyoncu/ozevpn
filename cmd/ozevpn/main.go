@@ -415,7 +415,7 @@ func main() {
 		go watchAppLaunches(store, eng, trayHandle)
 	}
 	// Runs in the long-lived instance, so it also brands windows that a second launch opened.
-	panelWindows = appwin.Start(uiProfileDir())
+	panelWindows = appwin.Start(uiProfileDir(), func() { hintStillRunning(store, trayHandle.Notify) })
 
 	// Before autoconnect, so the first connection already uses the last good signed catalog.
 	startCatalogUpdates(store, filepath.Dir(cfgPath))
