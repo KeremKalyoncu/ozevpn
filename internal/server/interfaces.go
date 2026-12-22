@@ -1,6 +1,8 @@
 package server
 
 import (
+	"net/url"
+
 	"ozevpn/internal/config"
 	"ozevpn/internal/engine"
 )
@@ -20,7 +22,7 @@ type TunnelEngine interface {
 	ReloadRouting(cfg config.Config) (string, error)
 	RotateTorIdentity() (string, error)
 	TorGeoFiles() (consensus, geoip string)
-	TorPort() int
+	ProbeProxies() map[config.Route]*url.URL
 	OpSeq() uint64
 	StopForHandoff() (killSwitchHeld bool)
 }

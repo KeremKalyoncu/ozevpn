@@ -4,6 +4,12 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+### Added
+- **Site Kurtarıcı dört yolu ayrı ayrı test ediyor:** Direkt, DPI kırıcı, hızlı tünel ve Avrupa (Tor). Test, seçili ayarları değiştirmeden her yola özel, parola korumalı ve yalnız bu bilgisayara açık bir giriş kullanır. Öneri, açılan en ucuz yoldur.
+
+### Fixed
+- **Site Kurtarıcı'nın "direkt" sonucu yanıltıcıydı:** Bağlıyken test isteği uygulamanın kendisinden çıktığı için yönlendirme kurallarına (çoğunlukla tünele) giriyordu.
+
 ### Changed
 - **Sürümlere derleme kanıtı dosyası eklenecek:** Bir sonraki sürümden itibaren `OzeVPN-Windows.intoto.jsonl` ve `OzeVPN-Android.intoto.jsonl` yayımlanır.
 - **Windows ekran görüntüleri v6.4.1 arayüzüyle yenilendi** (README ve web sitesi). Görüntüler, `tools/screenshots` ile örnek verili panelden alınır.

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync"
 	"testing"
@@ -107,10 +108,10 @@ func (f *fakeEngine) RotateTorIdentity() (string, error) {
 	return "rotated", nil
 }
 
-func (f *fakeEngine) TorGeoFiles() (string, string) { return "", "" }
-func (f *fakeEngine) TorPort() int                  { return 0 }
-func (f *fakeEngine) OpSeq() uint64                 { return 1 }
-func (f *fakeEngine) StopForHandoff() bool          { return false }
+func (f *fakeEngine) TorGeoFiles() (string, string)           { return "", "" }
+func (f *fakeEngine) ProbeProxies() map[config.Route]*url.URL { return nil }
+func (f *fakeEngine) OpSeq() uint64                           { return 1 }
+func (f *fakeEngine) StopForHandoff() bool                    { return false }
 
 func authedFakeReq(method, path, body, tok string) *http.Request {
 	req := localReq(method, path, body)

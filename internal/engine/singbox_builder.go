@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/url"
 	"slices"
 	"strings"
 
@@ -90,6 +91,8 @@ type BuildOptions struct {
 	// DPITunnelDomains are the DPI-mode targets whose fragmented direct probe failed on this line;
 	// they leave through the tunnel instead.
 	DPITunnelDomains []string
+	// ProbeProxies are the per-route test inbounds; routes these exits lack are left out.
+	ProbeProxies map[config.Route]*url.URL
 }
 
 type dnsPlan struct {
@@ -117,6 +120,8 @@ func BuildSingBoxConfig(cfg config.Config, opts BuildOptions) ([]byte, error) {
 	}
 	inbounds := buildInbounds(cfg, opts, len(exits.endpoints) > 0)
 	rules, dns, finalOut := buildRouteAndDNSRules(cfg, opts, exits)
+	probeIn, _ := probeInboundsAndRules(opts.ProbeProxies, exits)
+	inbounds = append(inbounds, probeIn...)
 	sbConfig := assembleSingBoxConfig(inbounds, exits, rules, dns, finalOut, opts)
 
 	b, err := json.MarshalIndent(sbConfig, "", "  ")
@@ -315,6 +320,9 @@ func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfi
 	} else {
 		rules = append(rules, map[string]any{"ip_is_private": true, "outbound": "direct"})
 	}
+	// Ahead of everything that picks by app or domain: a test must take the route it names.
+	_, probeRules := probeInboundsAndRules(opts.ProbeProxies, exits)
+	rules = append(rules, probeRules...)
 	if opts.IsAdmin && cfg.Mode != config.ModeProxyPAC {
 		if bypassApps := config.CleanAppList(cfg.CustomBypassApps); len(bypassApps) > 0 {
 			rules = append(rules, map[string]any{"process_name": bypassApps, "outbound": "direct"})

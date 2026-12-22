@@ -282,16 +282,6 @@ func (m *Manager) startLazyTorLocked(torBin string, useBridge bool, addLog func(
 	return true
 }
 
-// TorPort returns the active local Tor SOCKS5 port, or 0 when Tor is not running.
-func (m *Manager) TorPort() int {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if procAlive(m.torCmd) {
-		return m.torPort
-	}
-	return 0
-}
-
 // RotateTorIdentity restarts Tor to obtain a new European exit circuit.
 func (m *Manager) RotateTorIdentity() (string, error) {
 	m.mu.Lock()

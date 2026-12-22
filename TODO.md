@@ -4,3 +4,5 @@
 - On the next release, check that both `*.intoto.jsonl` assets were uploaded (added to `release.yml`, not run yet).
 - Android README screenshots are from v6.2; retake them from a phone. `docs/screenshots/demo.gif` and `signal-cockpit-*.png` are no longer used.
 - README graphics are 960 px wide, so their text is small on phones; consider narrow variants.
+- `PROGRESS.md` roadmap row 3c still says the catalog key is not generated; it is.
+- Site Kurtarici: when the tunnel or Tor itself is down, its path reads "blocked (DPI)"; probe a control host per path to tell the two apart.

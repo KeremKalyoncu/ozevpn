@@ -229,9 +229,10 @@ export async function runRescueTest() {
   els.rescueTestBtn.textContent = t('sites.rescueTesting');
   els.rescueResult.textContent = t('rescue.testingMsg');
   try {
-    const r = await api('/api/rescue', { method: 'POST', body: JSON.stringify({ domain: dom, add_to_eu: false }) }, 25000);
-    const parts = (r.paths || []).map((p) => `${p.path}: ${p.reachable ? 'OK ' + p.latency_ms + ' ms' : `${t('probe.blocked')} (${p.error || 'Error'})`}`);
-    els.rescueResult.textContent = `${r.domain} → ${parts.join(' | ')} (${t('rescue.rec', { rec: r.recommended })})`;
+    const r = await api('/api/rescue', { method: 'POST', body: JSON.stringify({ domain: dom, add_to_eu: false }) }, 40000);
+    const routeName = (id) => (id === 'none' ? t('rescue.none') : t(`svc.route.${id}`));
+    const parts = (r.paths || []).map((p) => `${routeName(p.path)}: ${p.reachable ? 'OK ' + p.latency_ms + ' ms' : `${t('probe.blocked')} (${p.error || 'Error'})`}`);
+    els.rescueResult.textContent = `${r.domain} → ${parts.join(' | ')} (${t('rescue.rec', { rec: routeName(r.recommended) })})`;
   } catch (err) {
     els.rescueResult.textContent = t('probe.errText', { err: err.message });
   } finally {
