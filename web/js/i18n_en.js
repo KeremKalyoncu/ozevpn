@@ -335,6 +335,7 @@ export const EN = {
   'rescue.emptyAdd': 'Enter a domain to route through EU Tor (e.g. wattpad.com).',
   'rescue.testingMsg': 'Testing direct, DPI bypass, tunnel and Europe routes (up to 30 s)...',
   'rescue.none': 'no route opened it',
+  'rescue.pathDown': 'this route is not working right now',
   'rescue.rec': 'Suggested: {rec}',
   'rescue.addedMsg': '{domain} added to EU exit — {msg}',
   'rescue.addedToast': '{domain} routed via EU exit.',

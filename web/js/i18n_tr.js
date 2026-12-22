@@ -335,6 +335,7 @@ export const TR = {
   'rescue.emptyAdd': 'Avrupa çıkışına almak istediğin site adresini yaz (örn: wattpad.com).',
   'rescue.testingMsg': 'Direkt, DPI kırıcı, tünel ve Avrupa yolları test ediliyor (30 sn sürebilir)...',
   'rescue.none': 'hiçbir yol açmadı',
+  'rescue.pathDown': 'bu yol şu an çalışmıyor',
   'rescue.rec': 'Öneri: {rec}',
   'rescue.addedMsg': '{domain} Avrupa çıkışına eklendi — {msg}',
   'rescue.addedToast': '{domain} Avrupa çıkışına eklendi.',

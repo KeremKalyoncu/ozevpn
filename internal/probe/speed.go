@@ -132,7 +132,13 @@ type RescuePath struct {
 	StatusCode int    `json:"status_code"`
 	LatencyMS  int64  `json:"latency_ms"`
 	Error      string `json:"error,omitempty"`
+	// PathDown: the control host did not open either, so the path itself is not working and
+	// the failure says nothing about the domain.
+	PathDown bool `json:"path_down,omitempty"`
 }
+
+// controlURL is a small page that no country blocks; tests replace it.
+var controlURL = "https://cp.cloudflare.com/generate_204"
 
 type RescueReport struct {
 	Domain      string       `json:"domain"`
@@ -168,13 +174,25 @@ func TestDomainPaths(ctx context.Context, domain string, paths []Path) RescueRep
 					return http.ErrUseLastResponse
 				},
 			}
+			// Alongside the domain, so a dead path does not cost a second timeout.
+			controlCtx, stopControl := context.WithCancel(ctx)
+			defer stopControl()
+			control := make(chan bool, 1)
+			go func() {
+				control <- probeTarget(controlCtx, client, target{Name: p.Name, URL: controlURL}).Reachable
+			}()
 			res := probeTarget(ctx, client, target{Name: p.Name, URL: "https://" + domain + "/"})
+			pathDown := false
+			if !res.Reachable {
+				pathDown = !<-control
+			}
 			report.Paths[i] = RescuePath{
 				Path:       p.Name,
 				Reachable:  res.Reachable,
 				StatusCode: res.StatusCode,
 				LatencyMS:  res.LatencyMS,
 				Error:      res.Error,
+				PathDown:   pathDown,
 			}
 		}()
 	}

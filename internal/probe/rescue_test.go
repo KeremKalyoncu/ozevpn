@@ -31,3 +31,38 @@ func TestDomainPathsGoThroughTheirProxy(t *testing.T) {
 		t.Fatalf("report = %+v", rep)
 	}
 }
+
+func TestDomainPathsTellDeadPathFromBlockedSite(t *testing.T) {
+	control := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer control.Close()
+	old := controlURL
+	controlURL = "http://control.invalid/generate_204"
+	defer func() { controlURL = old }()
+
+	proxy := func(controlOpens bool) *url.URL {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Host == "control.invalid" && controlOpens {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+			w.WriteHeader(http.StatusBadGateway)
+		}))
+		t.Cleanup(srv.Close)
+		u, err := url.Parse(srv.URL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return u
+	}
+
+	rep := TestDomainPaths(context.Background(), "example.invalid",
+		[]Path{{Name: "direct", Proxy: proxy(true)}, {Name: "tunnel", Proxy: proxy(false)}})
+	if rep.Paths[0].Reachable || rep.Paths[0].PathDown {
+		t.Errorf("blocked site on a working path = %+v", rep.Paths[0])
+	}
+	if rep.Paths[1].Reachable || !rep.Paths[1].PathDown {
+		t.Errorf("dead path = %+v", rep.Paths[1])
+	}
+}
