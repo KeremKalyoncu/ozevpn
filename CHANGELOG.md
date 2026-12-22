@@ -8,6 +8,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 - **Site Kurtarıcı dört yolu ayrı ayrı test ediyor:** Direkt, DPI kırıcı, hızlı tünel ve Avrupa (Tor). Test, seçili ayarları değiştirmeden her yola özel, parola korumalı ve yalnız bu bilgisayara açık bir giriş kullanır. Öneri, açılan en ucuz yoldur.
 
 ### Fixed
+- **Avrupa (Tor) yolu ilk bağlantıda çalışmıyordu:** `hybrid_eu` ve `warp_fast` profillerinde sing-box, uyuyan Tor'un bekleme portu yerine boş olan Tor portuna bağlanıyordu; bu yüzden Tor hiç uyanmıyor, Wattpad gibi siteler açılmıyordu.
 - **Site Kurtarıcı'nın "direkt" sonucu yanıltıcıydı:** Bağlıyken test isteği uygulamanın kendisinden çıktığı için yönlendirme kurallarına (çoğunlukla tünele) giriyordu.
 
 ### Changed

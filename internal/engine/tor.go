@@ -278,6 +278,8 @@ func (m *Manager) startLazyTorLocked(torBin string, useBridge bool, addLog func(
 		return false
 	}
 	m.lazyTor = p
+	// Set here, not by the caller: the sing-box config built next must already point at p.
+	m.torLazyActive = true
 	addLog(fmt.Sprintf("Avrupa Çıkış Motoru (Tor) RAM tasarrufu için beklemede — ilk AB isteğinde otomatik uyanır (127.0.0.1:%d).", port))
 	return true
 }

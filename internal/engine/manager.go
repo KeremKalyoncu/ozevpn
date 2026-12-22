@@ -393,7 +393,6 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 	m.warpWG = prep.nativeWG
 	m.warpCLIUsed = prep.warpCLIStarted
 	m.torNeeded = prep.torAvailable && !prep.torLazy
-	m.torLazyActive = prep.torLazy
 	m.probeProxies = probeProxiesIn(cfgBytes, probeProxies)
 	m.torBinPath = torBin
 	m.sbBinPath = sbBin
