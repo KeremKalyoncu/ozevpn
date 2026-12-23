@@ -17,7 +17,7 @@
 
 ## 3. Anonimlik ve Sızıntı Sınırları (Dürüst Beyan)
 - OzeVPN bir **sansür aşma ve trafik şifreleme aracıdır**; devlet düzeyi küresel trafik korelasyonuna karşı mutlak anonimlik garantisi vermez.
-- **Tam Sistem TUN Modu (v6.3+):** Windows uygulaması artık yalnızca yönetici izniyle çift yığınlı (`IPv4 + IPv6`) sanal ağ kartı (`ozevpn0`) açarak tüm sistem trafiğini (tarayıcı, oyun UDP, uygulamalar) tüneller; **Kill Switch** etkinleştirildiğinde WFP/Windows Güvenlik Duvarı üzerinden fail-closed koruma uygular. (Ayrı proxy-only modu v6.3'te kaldırılmıştır; yalnızca geliştirici derlemelerinde fallback olarak bulunabilir.)
+- **Tam Sistem TUN Modu (v6.3+):** Windows uygulaması artık yalnızca yönetici izniyle çift yığınlı (`IPv4 + IPv6`) sanal ağ kartı (`ozevpn0`) açarak tüm sistem trafiğini (tarayıcı, oyun UDP, uygulamalar) yakalar ve seçili moda göre yönlendirir; e-Devlet ve TR bankalar her modda tünele girmeden direkt çıkar, bu yüzden gerçek IP adresini görürler (banka listesi kapatılmadıkça). **Kill Switch** etkinleştirildiğinde WFP/Windows Güvenlik Duvarı üzerinden fail-closed koruma uygular. (Ayrı proxy-only modu v6.3'te kaldırılmıştır; yalnızca geliştirici derlemelerinde fallback olarak bulunabilir.)
 - **Çıkış Sağlayıcıları:** Cloudflare WARP veya üçüncü parti özel sunucu kullanıldığında çıkış trafiği o sağlayıcının politikasına tabidir.
 
 ## 4. Yerel Veri ve Log Saklama (Retention)

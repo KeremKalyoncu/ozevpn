@@ -4,6 +4,9 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+### Fixed
+- **Bankalar ve e-Devlet her modda direkt gidiyor:** Varsayılan "Tam" modda ve "Seçili siteler" modunda da tünele girmez, sabitlenen servislerin önüne geçer. Bu yüzden banka, "Tam" modda da gerçek IP adresini görür. Banka listesini kapatanlarda davranış değişmez.
+
 ## [6.5.0] - 2026-12-22
 
 ### Added
