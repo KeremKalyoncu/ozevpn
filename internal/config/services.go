@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strings"
 	"sync"
 	"unicode/utf8"
 )
@@ -106,9 +107,11 @@ var builtinServices = []Service{
 		Routes:    []Route{RouteDirect, RouteTunnel},
 	},
 	{
-		ID:        "riot",
-		Name:      "Riot (LoL, Valorant)",
-		Processes: []string{"RiotClientServices.exe", "LeagueClient.exe", "VALORANT-Win64-Shipping.exe"},
+		ID:   "riot",
+		Name: "Riot (LoL, Valorant)",
+		// The match itself runs in "League of Legends.exe"; names as in Riot's firewall article:
+		// https://support.riotgames.com/en-us/riot/security/configure-your-firewall
+		Processes: []string{"RiotClientServices.exe", "LeagueClient.exe", "LeagueClientUx.exe", "League of Legends.exe", "VALORANT-Win64-Shipping.exe"},
 		Domains:   []string{"riotgames.com", "riotcdn.net", "leagueoflegends.com", "playvalorant.com"},
 		Routes:    []Route{RouteDirect, RouteTunnel},
 	},
@@ -137,7 +140,7 @@ var builtinServices = []Service{
 
 // BuiltinCatalogVersion is the version of builtinServices, as yyyymmddNN. A downloaded catalog
 // replaces the built-in one only when its version is higher. Raise it when builtinServices changes.
-const BuiltinCatalogVersion int64 = 2026121501
+const BuiltinCatalogVersion int64 = 2026122301
 
 // Catalog is a versioned service list, the form a signed remote catalog arrives in.
 type Catalog struct {
@@ -239,7 +242,7 @@ func ValidateCatalog(c Catalog) error {
 			return fmt.Errorf("%s: çok fazla süreç ya da alan adı", s.ID)
 		}
 		for _, p := range s.Processes {
-			if CleanAppName(p) == "" {
+			if !validCatalogProcess(p) {
 				return fmt.Errorf("%s: geçersiz süreç adı %q", s.ID, p)
 			}
 		}
@@ -259,6 +262,17 @@ func ValidateCatalog(c Catalog) error {
 		}
 	}
 	return nil
+}
+
+// validCatalogProcess is CleanAppName plus single inner spaces, which real game executables have.
+// Names typed by the user stay under the stricter rule.
+func validCatalogProcess(p string) bool {
+	for _, word := range strings.Split(p, " ") {
+		if word == "" {
+			return false
+		}
+	}
+	return CleanAppName(strings.ReplaceAll(p, " ", "")) != ""
 }
 
 func knownRoute(r Route) bool {

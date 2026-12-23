@@ -10,6 +10,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 ### Fixed
 - **sing-box günlüğü yeniden başlatmada siliniyordu:** Çökme anındaki kayıt kayboluyordu. Önceki günlük artık `sing-box.log.1` (Tor için `tor.log.1`) olarak saklanır; iki dosyanın toplamı yine en fazla 2 MB'tır.
 - **Ağ değişimi çoğu zaman fark edilmiyordu:** Her ağ kartının yalnız ilk adresine bakılıyor, ağ geçidi hiç hesaba katılmıyordu. Artık bütün adresler ve ağ geçidi izlenir; ağ yokken başlayan bağlantıda ağın geri gelişi de görülür. Aynı IPv6 ağında dönen geçici adresler değişiklik sayılmaz.
+- **LoL maçı Riot yoluna uymuyordu:** Riot satırında yalnız istemci süreçleri vardı; maçın çalıştığı `League of Legends.exe` ile `LeagueClientUx.exe` eklendi. Yerleşik katalog sürümü `2026122301` oldu.
 - **Bankalar ve e-Devlet her modda direkt gidiyor:** Varsayılan "Tam" modda ve "Seçili siteler" modunda da tünele girmez, sabitlenen servislerin önüne geçer. Bu yüzden banka, "Tam" modda da gerçek IP adresini görür. Banka listesini kapatanlarda davranış değişmez.
 
 ## [6.5.0] - 2026-12-22
