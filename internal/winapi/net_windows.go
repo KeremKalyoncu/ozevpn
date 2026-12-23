@@ -128,13 +128,13 @@ func adapterList() ([]byte, error) {
 	return nil, syscall.Errno(errBufferOverflow)
 }
 
-// DefaultNetwork finds the up adapter with an IPv4 gateway and the lowest
-// IPv4 metric, skipping loopback and OzeVPN's own TUN adapter. It replaces a
-// Get-NetIPConfiguration PowerShell call (about 2 s) with one API call.
-func DefaultNetwork() (Network, bool) {
+// defaultAdapter finds the up adapter with an IPv4 gateway and the lowest IPv4 metric,
+// skipping loopback and OzeVPN's own TUN adapter. The returned pointer points into the
+// buffer Windows filled, which it keeps alive.
+func defaultAdapter() (*ipAdapterAddresses, net.IP) {
 	buf, err := adapterList()
 	if err != nil {
-		return Network{}, false
+		return nil, nil
 	}
 	var best *ipAdapterAddresses
 	var bestGW net.IP
@@ -160,6 +160,22 @@ func DefaultNetwork() (Network, bool) {
 			best, bestGW = a, gw
 		}
 	}
+	return best, bestGW
+}
+
+// DefaultGateway returns the IPv4 default gateway, or "" without one. Unlike DefaultNetwork
+// it sends nothing (no ARP lookup), so it is cheap enough to poll.
+func DefaultGateway() string {
+	if best, gw := defaultAdapter(); best != nil {
+		return gw.String()
+	}
+	return ""
+}
+
+// DefaultNetwork describes the default adapter. It replaces a Get-NetIPConfiguration
+// PowerShell call (about 2 s) with one API call.
+func DefaultNetwork() (Network, bool) {
+	best, bestGW := defaultAdapter()
 	if best == nil {
 		return Network{}, false
 	}

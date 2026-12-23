@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"ozevpn/internal/config"
+	"ozevpn/internal/logfile"
 	"ozevpn/internal/procutil"
 	"ozevpn/internal/secfs"
 	"ozevpn/internal/warp"
@@ -68,9 +69,9 @@ type Manager struct {
 	warpWG           *warp.NativeWGProfile
 	warpCLIUsed      bool
 	torCmd           *exec.Cmd
-	torLogFile       *cappedFileWriter
+	torLogFile       *logfile.Writer
 	sbCmd            *exec.Cmd
-	sbLogFile        *cappedFileWriter
+	sbLogFile        *logfile.Writer
 	running          bool
 	isAdmin          bool
 	killSwitchActive bool
@@ -81,7 +82,7 @@ type Manager struct {
 	torBinPath       string
 	sbBinPath        string
 	sbCfgPath        string
-	lastNetSig       string
+	lastNetSig       netSignature
 	watchdogRestarts int64
 	torRestarts      int64
 	state            string
@@ -269,11 +270,18 @@ func (m *Manager) Status() EngineState {
 	return st
 }
 
-func (m *Manager) Start(cfg config.Config) ([]string, error) {
+func (m *Manager) Start(cfg config.Config) (_ []string, startErr error) {
 	m.opSeq.Add(1)
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
+	began := time.Now()
+	defer func() {
+		if startErr != nil {
+			slog.Warn("connect_failed", "error", startErr, "duration_ms", time.Since(began).Milliseconds())
+		}
+	}()
+	m.logDisconnectLocked("reconnect")
 	m.stopLocked()
 	m.state = "Connecting"
 	m.lastErr = ""
@@ -308,6 +316,7 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 	if cfg.EngineProfile == "" {
 		cfg.EngineProfile = "hybrid_eu"
 	}
+	slog.Info("connect_start", "mode", cfg.Mode, "profile", cfg.EngineProfile)
 
 	admin := IsAdmin()
 	if admin {
@@ -397,7 +406,7 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 	m.torBinPath = torBin
 	m.sbBinPath = sbBin
 	m.sbCfgPath = sbCfgPath
-	m.lastNetSig = currentNetSignature()
+	m.lastNetSig, _ = currentNetSignature()
 	m.startedAt = time.Now()
 	m.stopWatch = make(chan struct{})
 	m.routeCfg = cfg
@@ -411,8 +420,30 @@ func (m *Manager) Start(cfg config.Config) ([]string, error) {
 		go m.lateTorLoop(m.stopWatch)
 	}
 
+	slog.Info("connect_ok", "duration_ms", time.Since(began).Milliseconds(), "reason", exitKind(cfg, prep))
 	addLog("OzeVPN v6 (sing-box + DoH + 4K Hız Bypass + Hız Kalkanı) aktif!")
 	return logs, nil
+}
+
+// exitKind names what carries tunneled traffic for this connection.
+func exitKind(cfg config.Config, prep exitPrepResult) string {
+	switch {
+	case cfg.EngineProfile == "custom" && strings.TrimSpace(cfg.CustomServer) != "":
+		return "custom"
+	case prep.nativeWG != nil:
+		return "warp_wg"
+	case prep.warpCLIStarted:
+		return "warp_cli"
+	case prep.torAvailable:
+		return "tor"
+	}
+	return "none"
+}
+
+func (m *Manager) logDisconnectLocked(reason string) {
+	if m.running {
+		slog.Info("disconnect", "reason", reason)
+	}
 }
 
 func (m *Manager) failStartLocked(msg string) error {
@@ -438,10 +469,19 @@ func (m *Manager) ReloadRouting(cfg config.Config) (string, error) {
 	return m.reloadRoutingLocked(cfg)
 }
 
-func (m *Manager) reloadRoutingLocked(cfg config.Config) (string, error) {
+func (m *Manager) reloadRoutingLocked(cfg config.Config) (_ string, reloadErr error) {
 	if !m.running {
 		return "Ayarlar kaydedildi (bağlandığında uygulanacak).", nil
 	}
+	// A reload restarts sing-box and cuts live calls, so it is part of the evidence.
+	began := time.Now()
+	defer func() {
+		if reloadErr != nil {
+			slog.Warn("routing_reload_failed", "error", reloadErr)
+		} else {
+			slog.Info("routing_reload", "duration_ms", time.Since(began).Milliseconds())
+		}
+	}()
 	sbBin := m.findBin("sing-box.exe")
 	if sbBin == "" {
 		return "", errors.New("bin/sing-box.exe bulunamadı")
@@ -492,7 +532,7 @@ func (m *Manager) reloadRoutingLocked(cfg config.Config) (string, error) {
 		return "", fmt.Errorf("sing-box yapılandırma doğrulaması başarısız: %s", strings.TrimSpace(string(chkOut)))
 	}
 	if m.sbCmd != nil && m.sbCmd.Process != nil {
-		_ = m.sbCmd.Process.Kill()
+		killChild(m.sbCmd)
 		m.sbCmd = nil
 		if m.sbLogFile != nil {
 			_ = m.sbLogFile.Close()
@@ -535,10 +575,11 @@ func (m *Manager) reloadRoutingLocked(cfg config.Config) (string, error) {
 		m.traffic.Start(telemetryAddr, telemetrySecret)
 	}
 	FlushDNSCache()
-	go func(c *exec.Cmd, f *cappedFileWriter) {
-		_ = c.Wait()
+	wait := trackChild(childSingBox, cmd)
+	go func(f *logfile.Writer) {
+		_ = wait()
 		_ = f.Close()
-	}(cmd, sbLogFile)
+	}(sbLogFile)
 	m.routeCfg = cfg
 	if reprobe && m.stopWatch != nil {
 		m.dpiState = "probing"
@@ -555,6 +596,7 @@ func (m *Manager) Stop() {
 	m.opSeq.Add(1)
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.logDisconnectLocked("user")
 	m.stopLocked()
 }
 
@@ -575,6 +617,7 @@ func (m *Manager) StopForHandoff() (killSwitchHeld bool) {
 	defer m.mu.Unlock()
 	ks := m.killSwitch()
 	keep := ks.IsActive() && ks.EngineMode() == "wfp-native"
+	m.logDisconnectLocked("handoff")
 	m.stopWithKillSwitchLocked(keep)
 	return keep
 }
@@ -598,7 +641,7 @@ func (m *Manager) stopWithKillSwitchLocked(keepKillSwitch bool) {
 	}
 	m.killSwitchActive = false
 	if m.sbCmd != nil && m.sbCmd.Process != nil {
-		_ = m.sbCmd.Process.Kill()
+		killChild(m.sbCmd)
 		m.sbCmd = nil
 	}
 	if m.sbLogFile != nil {
@@ -606,7 +649,7 @@ func (m *Manager) stopWithKillSwitchLocked(keepKillSwitch bool) {
 		m.sbLogFile = nil
 	}
 	if m.torCmd != nil && m.torCmd.Process != nil {
-		_ = m.torCmd.Process.Kill()
+		killChild(m.torCmd)
 		m.torCmd = nil
 	}
 	if m.torLogFile != nil {

@@ -22,6 +22,9 @@
 
 ## 4. Yerel Veri ve Log Saklama (Retention)
 - `ozevpn.json` içindeki `custom_server` alanı Windows **DPAPI** (`CryptProtectData`) ile kullanıcıya özel şifrelenir ve NTFS DACL ile yalnızca mevcut kullanıcı + `SYSTEM` + `Administrators` erişimine kısıtlanır.
-- `bin/sing-box.log` ve `bin/tor.log` dosyaları **en fazla 2 MB** ile sınırlandırılır (`cappedFileWriter`), `sing-box` yalnızca `warn` düzeyinde log tutar (ziyaret edilen site listesi saklanmaz) ve dosya izinleri sahibiyle kısıtlanır.
+- `bin/sing-box.log` ve `bin/tor.log` yeniden başlatmada silinmez, bir önceki günlük `.1` uzantısıyla saklanır; her günlük, `.1` kopyasıyla birlikte **en fazla 2 MB** tutar. `sing-box` yalnızca `warn` düzeyinde log tutar (ziyaret edilen site listesi saklanmaz) ve dosya izinleri sahibiyle kısıtlanır.
+- `ozevpn.log` ve `ozevpn.log.1` (ayar dosyasının klasörü, kurulu sürümde `%LOCALAPPDATA%\OzeVPN`; her biri **en fazla 1 MB**, yalnız sahibi, `SYSTEM` ve `Administrators` okuyabilir) uygulamanın olay günlüğüdür ve hiçbir yere gönderilmez.
+  - **İçerir:** saat; uygulama açılış/kapanış ve sürümü; bağlanma, bağlantı kesme ve hata türü (ör. `timeout`); bağlantı modu ve profil; seçilen WARP ucunun gecikmesi ve veri merkezi kodu (ör. `IST`, yaklaşık bölgeni gösterebilir); sing-box/Tor kapanma ve yeniden başlatmaları; uyku, uyanma ve ağ değişimi; açtığın katalog uygulamasının veya yol önerisi verilen servisin adı (ör. `discord`).
+  - **Asla içermez:** ziyaret edilen alan adları, IP adresleri, kullanıcı adı, dosya yolları, anahtarlar ve serbest metin. Günlüğe yalnız izin verilen alanlar yazılır.
 - `bin/sing-box-active.json` bağlantı kesildiğinde diskten otomatik silinir.
 - Tüm yerel verileri tek komutla kaldırmak için: `OzeVPN.exe -uninstall`.

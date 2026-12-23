@@ -3,6 +3,7 @@ package engine
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"os"
 	"os/exec"
@@ -13,6 +14,7 @@ import (
 
 	"ozevpn/internal/config"
 	"ozevpn/internal/killswitch"
+	"ozevpn/internal/logfile"
 	"ozevpn/internal/procutil"
 	"ozevpn/internal/secfs"
 	"ozevpn/internal/warp"
@@ -181,6 +183,8 @@ func (m *Manager) tryNativeWarpWG(sbBin string, addLog func(string)) *warp.Nativ
 	prof.LastColo = res.Colo
 	prof.LastProbedUnix = time.Now().Unix()
 	_ = warp.SaveNativeWGProfile(profPath, prof)
+	slog.Info("warp_endpoint_selected", "rtt_ms", res.RTTMs, "colo", res.Colo,
+		"tested", res.TestedCount, "reachable", res.ReachableCount)
 	coloLabel := res.Colo
 	if coloLabel == "" {
 		coloLabel = "WARP"
@@ -274,11 +278,12 @@ func (m *Manager) launchSingBoxLocked(sbBin string, cfgBytes []byte) (string, er
 	}
 
 	doneCh := make(chan error, 1)
-	go func(c *exec.Cmd, f *cappedFileWriter) {
-		err := c.Wait()
+	wait := trackChild(childSingBox, cmd)
+	go func(f *logfile.Writer) {
+		err := wait()
 		_ = f.Close()
 		doneCh <- err
-	}(cmd, sbLogFile)
+	}(sbLogFile)
 
 	select {
 	case err := <-doneCh:

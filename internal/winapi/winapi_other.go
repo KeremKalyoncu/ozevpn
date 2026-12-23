@@ -60,3 +60,4 @@ type Network struct {
 }
 
 func DefaultNetwork() (Network, bool) { return Network{}, false }
+func DefaultGateway() string          { return "" }

@@ -17,6 +17,7 @@ type Options struct {
 	OnToggleConnect     func()
 	OnEmergencyReset    func()
 	OnPowerResume       func()
+	OnPowerSuspend      func()
 	OnQuit              func()
 	OnNotificationClick func()
 }

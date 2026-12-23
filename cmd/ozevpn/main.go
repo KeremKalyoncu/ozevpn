@@ -24,6 +24,7 @@ import (
 	"syscall"
 	"time"
 
+	"ozevpn/internal/applog"
 	"ozevpn/internal/appwatch"
 	"ozevpn/internal/appwin"
 	"ozevpn/internal/catalog"
@@ -74,6 +75,18 @@ func resolveAppPaths() (baseDir, cfgPath string) {
 	// share the same session token without 401 mismatches.
 	cfgPath = filepath.Join(filepath.Dir(installer.DefaultInstallPath()), "ozevpn.json")
 	return baseDir, cfgPath
+}
+
+// startAppLog adds ozevpn.log to the default logger; records still go to stderr.
+func startAppLog(dir string) {
+	// Not slog.Default().Handler(): wrapping it deadlocks once log is routed into slog.
+	h, err := applog.Open(dir, slog.NewTextHandler(os.Stderr, nil))
+	if err != nil {
+		slog.Warn("app_log_open_failed", "error", err)
+		return
+	}
+	slog.SetDefault(slog.New(h))
+	slog.Info("app_start", "version", server.AppVersion)
 }
 
 // startCatalogUpdates applies the cached signed service catalog and then checks for a newer one
@@ -176,7 +189,11 @@ func startSystemTray(store *config.Store, eng *engine.Manager, authURL string, g
 			eng.EmergencyReset()
 		},
 		OnPowerResume: func() {
+			slog.Info("power_resume")
 			eng.OnPowerResume()
+		},
+		OnPowerSuspend: func() {
+			slog.Info("power_suspend")
 		},
 		OnQuit: gracefulExit,
 	})
@@ -236,7 +253,7 @@ func main() {
 		if appwin.ClosePanel(uiProfileDir()) > 0 {
 			time.Sleep(time.Second)
 		}
-		_ = installer.Uninstall(cfgPath, tokenPath)
+		_ = installer.Uninstall(append(applog.Paths(filepath.Dir(cfgPath)), cfgPath, tokenPath)...)
 		fmt.Println("OzeVPN tamamen temizlendi (başlangıç kaydı, kısayol, proxy, kill-switch ve yerel dosyalar kaldırıldı).")
 		return
 	case *registerStartup:
@@ -292,6 +309,10 @@ func main() {
 		}
 		listenAddr = addr
 	}
+
+	// Only the long-running instance opens the app log: a one-shot command or the launcher
+	// would rotate the file under it.
+	startAppLog(filepath.Dir(cfgPath))
 
 	baseURL := "http://" + listenAddr // NOSONAR: loopback-only local control panel
 
@@ -354,6 +375,8 @@ func main() {
 	}
 	var trayHandle *tray.Tray
 	gracefulExit := func() {
+		// First: main may return as soon as the listener closes.
+		slog.Info("app_stop")
 		// Remove system tray icon & close listener FIRST so -takeover binds immediately with 0 ghost icons
 		if trayHandle != nil {
 			trayHandle.Stop()
@@ -401,6 +424,7 @@ func main() {
 		}
 		server.RecordDisconnect()
 		ksHeld := eng.StopForHandoff()
+		slog.Info("app_stop")
 		_ = srv.Close()
 		slog.Info("audit_action", "action", "update_handoff", "version", st.Version, "kill_switch_held", ksHeld)
 
@@ -469,6 +493,7 @@ func main() {
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	go func() {
 		<-stop
+		slog.Info("app_stop")
 		if trayHandle != nil {
 			trayHandle.Stop()
 		}

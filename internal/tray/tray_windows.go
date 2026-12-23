@@ -36,6 +36,7 @@ type Options struct {
 	OnToggleConnect  func()
 	OnEmergencyReset func()
 	OnPowerResume    func()
+	OnPowerSuspend   func() // optional
 	OnQuit           func()
 	// OnNotificationClick runs when the user clicks a balloon shown via Notify (defaults to OnOpenPanel).
 	OnNotificationClick func()
@@ -62,6 +63,7 @@ const (
 	wmNull                = 0x0000
 	wmCommand             = 0x0111
 	wmPowerBroadcast      = 0x0218
+	pbtApmSuspend         = 0x0004
 	pbtApmResumeSuspend   = 0x0007
 	pbtApmResumeAutomatic = 0x0012
 	wmLButtonUp           = 0x0202
@@ -482,6 +484,10 @@ func trayWndProc(hwnd uintptr, uMsg uint32, wParam uintptr, lParam uintptr) uint
 			t.addOrUpdateIcon(nimModify)
 			return 0
 		case wmPowerBroadcast:
+			// Called inline: a new goroutine might not run before the machine sleeps.
+			if wParam == pbtApmSuspend && t.opts.OnPowerSuspend != nil {
+				t.opts.OnPowerSuspend()
+			}
 			if wParam == pbtApmResumeAutomatic || wParam == pbtApmResumeSuspend {
 				if t.opts.OnPowerResume != nil {
 					go t.opts.OnPowerResume()
