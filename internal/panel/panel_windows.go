@@ -24,6 +24,7 @@ import (
 const (
 	wmDestroy     = 0x0002
 	wmActivate    = 0x0006
+	wmSetText     = 0x000C
 	wmPaint       = 0x000F
 	wmClose       = 0x0010
 	wmEraseBkgnd  = 0x0014

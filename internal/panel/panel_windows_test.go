@@ -261,6 +261,34 @@ func TestKeyboard(t *testing.T) {
 	f.await("Alt+C disconnects", f.stateIs("Not connected"))
 }
 
+// A STATIC control paints itself white the moment its text changes, without waiting for wmPaint.
+func TestNewTextDoesNotFlash(t *testing.T) {
+	f := open(t, "tr", Options{theme: "dark"})
+	f.await("ready", f.ready)
+	corner := func(c *control) uint32 {
+		var r [4]int32
+		_, _, _ = user32.NewProc("GetClientRect").Call(c.hwnd, uintptr(unsafe.Pointer(&r)))
+		dc, _, _ := user32.NewProc("GetDC").Call(c.hwnd)
+		color, _, _ := gdi32.NewProc("GetPixel").Call(dc, uintptr(r[2]-2), uintptr(r[3]-2))
+		_, _, _ = user32.NewProc("ReleaseDC").Call(c.hwnd, dc)
+		return uint32(color)
+	}
+	bright := func(color uint32) bool { return color&255 > 128 && color>>8&255 > 128 && color>>16&255 > 128 }
+	for i, c := range f.win.controls {
+		if c.list != 0 {
+			continue
+		}
+		f.await("painted for the first time", func() bool { return !bright(corner(c)) })
+		_, _, _ = setWindowText.Call(c.hwnd, uintptr(unsafe.Pointer(wide("x"))))
+		if color := corner(c); bright(color) {
+			t.Errorf("control %d turned %06x in the dark window", i, color)
+		}
+		if got := windowText(c.hwnd); got != "x" {
+			t.Errorf("control %d: screen readers would hear %q", i, got)
+		}
+	}
+}
+
 func TestLanguageFollowsTheWebPanel(t *testing.T) {
 	f := open(t, "tr")
 	f.await("starts in Turkish", f.stateIs("Bağlı değil"))

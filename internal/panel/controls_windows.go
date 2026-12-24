@@ -272,7 +272,7 @@ var (
 	controlProc     = syscall.NewCallback(func(hwnd, msg, wParam, lParam, _, _ uintptr) uintptr {
 		if w := current; w != nil {
 			if c := w.byHandle[hwnd]; c != nil {
-				if r, done := w.controlMessage(c, msg, wParam); done {
+				if r, done := w.controlMessage(c, msg, wParam, lParam); done {
 					return r
 				}
 			}
@@ -285,7 +285,7 @@ var (
 	})
 )
 
-func (p *window) controlMessage(c *control, msg, wParam uintptr) (result uintptr, done bool) {
+func (p *window) controlMessage(c *control, msg, wParam, lParam uintptr) (result uintptr, done bool) {
 	switch msg {
 	case wmPaint:
 		if c.list == 0 && c.focusable() {
@@ -296,6 +296,13 @@ func (p *window) controlMessage(c *control, msg, wParam uintptr) (result uintptr
 		return 0, true
 	case wmEraseBkgnd:
 		return 1, true
+	case wmSetText:
+		if c.focusable() {
+			return 0, false
+		}
+		// A STATIC would paint itself in the system colors at once, outside wmPaint: a white flash.
+		r, _, _ := defWindowProc.Call(c.hwnd, msg, wParam, lParam)
+		return r, true
 	case wmSetCursor:
 		if !c.focusable() {
 			return 0, false
