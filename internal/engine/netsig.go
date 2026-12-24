@@ -6,6 +6,7 @@ import (
 	"net/netip"
 	"slices"
 	"strings"
+	"time"
 
 	"ozevpn/internal/winapi"
 )
@@ -15,6 +16,7 @@ type netSignature struct {
 	addrs   string // "interface=prefix" entries, sorted
 	gateway string // IPv4 default gateway, "" without one
 	ipv6    bool   // a routable IPv6 prefix exists
+	route   string // adapter, gateway and own addresses of the IPv4 default route, "" without one
 }
 
 type netIface struct {
@@ -90,7 +92,56 @@ func currentNetSignature() (netSignature, bool) {
 		}
 		list = append(list, entry)
 	}
-	return networkSignature(list, winapi.DefaultGateway()), true
+	gateway, route, err := winapi.DefaultRoute()
+	if err != nil {
+		return netSignature{}, false
+	}
+	sig := networkSignature(list, gateway)
+	sig.route = route
+	return sig, true
+}
+
+const (
+	netSettle = time.Second
+	// WireGuard replaces a stale session by itself after 15 s, so restarting more often than
+	// that on a flapping network would only add interruptions.
+	netRestartMinGap = 15 * time.Second
+)
+
+// routeWatch decides when sing-box must restart because the PC moved to another network. WARP
+// ignores the running WireGuard session once its source address or port changes. Only the
+// default route counts: a virtual adapter coming or going must not cut a call.
+type routeWatch struct {
+	used      string // route the running sing-box was started on
+	lost      bool   // there was no route since then
+	settling  string // new route seen once, not yet confirmed
+	restarted time.Time
+}
+
+// due is called with every reading. again asks for the next one after netSettle, because an
+// adapter that just came up may still be getting its address.
+func (w *routeWatch) due(route string, now time.Time) (restart, again bool) {
+	switch {
+	case route == "":
+		w.lost, w.settling = true, ""
+		return false, false
+	case route == w.used && !w.lost:
+		w.settling = ""
+		return false, false
+	case route != w.settling:
+		w.settling = route
+		return false, true
+	}
+	w.startedOn(route)
+	if now.Sub(w.restarted) < netRestartMinGap {
+		return false, false
+	}
+	w.restarted = now
+	return true, false
+}
+
+func (w *routeWatch) startedOn(route string) {
+	w.used, w.lost, w.settling = route, route == "", ""
 }
 
 // noteNetworkLocked stores sig and records a change; it reports whether there was one.

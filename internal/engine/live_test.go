@@ -22,6 +22,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -331,10 +332,9 @@ func (s *stunStream) summary(from int, sentBefore int) string {
 	return fmt.Sprintf("%d/%d answered, p50 %d ms, p95 %d ms", len(r), s.sent-sentBefore, r[len(r)/2].Milliseconds(), r[len(r)*95/100].Milliseconds())
 }
 
-// TestLiveTunnelSurvivesNetworkChanges answers whether a cut line or a new source port leaves the
-// real tunnel dead while sing-box runs, which is when a health check would be needed.
-func TestLiveTunnelSurvivesNetworkChanges(t *testing.T) {
-	base := liveBase(t)
+// liveRelayConfig writes the app's own sing-box config with the best WARP endpoint behind a relay.
+func liveRelayConfig(t *testing.T, base string) (relay *udpRelay, cfgPath, api, secret string, mixed int) {
+	t.Helper()
 	sbBin := filepath.Join(base, "bin", "sing-box.exe")
 	prof, err := warp.LoadNativeWGProfile(warp.DefaultWGProfilePath(""))
 	if err != nil {
@@ -346,12 +346,12 @@ func TestLiveTunnelSurvivesNetworkChanges(t *testing.T) {
 	}
 	t.Logf("full endpoint race: best %d ms at %s, %d of %d answered", best.RTTMs, best.Colo, best.ReachableCount, best.TestedCount)
 	target := net.JoinHostPort(best.Endpoint, strconv.Itoa(best.Port))
-	relay := newRelay(t, target)
+	relay = newRelay(t, target)
 	front := relay.front.LocalAddr().(*net.UDPAddr)
 	prof.Endpoint, prof.Port = "127.0.0.1", front.Port
 
-	api := net.JoinHostPort("127.0.0.1", strconv.Itoa(labPort(t, "tcp")))
-	secret, mixed := generateTelemetrySecret(), labPort(t, "tcp")
+	api = net.JoinHostPort("127.0.0.1", strconv.Itoa(labPort(t, "tcp")))
+	secret, mixed = generateTelemetrySecret(), labPort(t, "tcp")
 	raw, err := BuildSingBoxConfig(config.DefaultConfig(), BuildOptions{WarpAvailable: true, WarpWG: prof, MixedPort: mixed, TelemetryAddr: api, TelemetrySecret: secret})
 	if err != nil {
 		t.Fatal(err)
@@ -365,10 +365,20 @@ func TestLiveTunnelSurvivesNetworkChanges(t *testing.T) {
 	if raw, err = json.Marshal(tree); err != nil {
 		t.Fatal(err)
 	}
-	cfgPath := filepath.Join(base, "live.json")
+	cfgPath = filepath.Join(base, "live.json")
 	if err := os.WriteFile(cfgPath, raw, 0o600); err != nil {
 		t.Fatal(err)
 	}
+	return relay, cfgPath, api, secret, mixed
+}
+
+// TestLiveTunnelSurvivesNetworkChanges answers whether a cut line or a new source port leaves the
+// real tunnel dead while sing-box runs, which is when a health check would be needed.
+func TestLiveTunnelSurvivesNetworkChanges(t *testing.T) {
+	base := liveBase(t)
+	sbBin := filepath.Join(base, "bin", "sing-box.exe")
+	relay, cfgPath, api, secret, mixed := liveRelayConfig(t, base)
+	target := relay.target
 	client := startLab(t, sbBin, cfgPath, io.Discard)
 	for end := time.Now().Add(20 * time.Second); ; time.Sleep(200 * time.Millisecond) {
 		if on, _ := liveTrace(mixed); on {
@@ -426,4 +436,50 @@ func TestLiveTunnelSurvivesNetworkChanges(t *testing.T) {
 		time.Sleep(50 * time.Millisecond)
 	}
 	t.Logf("new source port and sing-box restarted at once: web back after %.1fs", time.Since(moved).Seconds())
+}
+
+// TestLiveWatchdogShortensNetworkChange measures the same source port change with the app's own
+// watchdog in charge: only the reading of the network is replaced, the tunnel is the real one.
+func TestLiveWatchdogShortensNetworkChange(t *testing.T) {
+	base := liveBase(t)
+	sbBin := filepath.Join(base, "bin", "sing-box.exe")
+	relay, cfgPath, _, _, mixed := liveRelayConfig(t, base)
+	home := netSignature{gateway: "192.168.1.1", route: "home"}
+	var network atomic.Value
+	network.Store(home)
+	m := watchedManager(t, sbBin, cfgPath, &network)
+	for end := time.Now().Add(20 * time.Second); ; time.Sleep(200 * time.Millisecond) {
+		if on, _ := liveTrace(mixed); on {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatal("tunnel never came up")
+		}
+	}
+	for i := range 3 {
+		time.Sleep(netRestartMinGap + time.Duration(i)*1300*time.Millisecond) // different watchdog phases
+		before := m.runningChild()
+		relay.moveTo(t, relay.target)
+		network.Store(netSignature{gateway: "10.0.0.1", route: fmt.Sprint("network ", i)})
+		moved := time.Now()
+		for on := false; !on; {
+			if time.Since(moved) > 30*time.Second {
+				t.Fatal("no tunnel after the network change")
+			}
+			if resp, err := proxied(mixed, time.Second).Get("https://www.cloudflare.com/cdn-cgi/trace"); err == nil {
+				body, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+				_ = resp.Body.Close()
+				on, _ = warp.ParseCloudflareTrace(string(body))
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+		took := time.Since(moved)
+		t.Logf("network change %d: web back through WARP after %.1fs", i+1, took.Seconds())
+		if m.runningChild() == before {
+			t.Error("sing-box was not restarted")
+		}
+		if took > 12*time.Second {
+			t.Errorf("no faster than WireGuard's own 15 s timer: %s", took)
+		}
+	}
 }

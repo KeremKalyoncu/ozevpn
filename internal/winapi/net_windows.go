@@ -130,11 +130,11 @@ func adapterList() ([]byte, error) {
 
 // defaultAdapter finds the up adapter with an IPv4 gateway and the lowest IPv4 metric,
 // skipping loopback and OzeVPN's own TUN adapter. The returned pointer points into the
-// buffer Windows filled, which it keeps alive.
-func defaultAdapter() (*ipAdapterAddresses, net.IP) {
+// buffer Windows filled, which it keeps alive; it is nil without a default route.
+func defaultAdapter() (*ipAdapterAddresses, net.IP, error) {
 	buf, err := adapterList()
 	if err != nil {
-		return nil, nil
+		return nil, nil, err
 	}
 	var best *ipAdapterAddresses
 	var bestGW net.IP
@@ -160,23 +160,32 @@ func defaultAdapter() (*ipAdapterAddresses, net.IP) {
 			best, bestGW = a, gw
 		}
 	}
-	return best, bestGW
+	return best, bestGW, nil
 }
 
-// DefaultGateway returns the IPv4 default gateway, or "" without one. Unlike DefaultNetwork
-// it sends nothing (no ARP lookup), so it is cheap enough to poll.
-func DefaultGateway() string {
-	if best, gw := defaultAdapter(); best != nil {
-		return gw.String()
+// DefaultRoute returns the IPv4 default gateway and an id of the whole route (adapter, gateway
+// and own IPv4 addresses); both are "" without one. Unlike DefaultNetwork it sends nothing
+// (no ARP lookup), so it is cheap enough to poll.
+func DefaultRoute() (gateway, id string, err error) {
+	best, gw, err := defaultAdapter()
+	if err != nil || best == nil {
+		return "", "", err
 	}
-	return ""
+	var own []string
+	for u := best.FirstUnicastAddress; u != nil; u = u.Next {
+		if ip := sockaddrIP(u.Address).To4(); ip != nil {
+			own = append(own, ip.String())
+		}
+	}
+	slices.Sort(own)
+	return gw.String(), wideString(best.FriendlyName) + "|" + gw.String() + "|" + strings.Join(own, ","), nil
 }
 
 // DefaultNetwork describes the default adapter. It replaces a Get-NetIPConfiguration
 // PowerShell call (about 2 s) with one API call.
 func DefaultNetwork() (Network, bool) {
-	best, bestGW := defaultAdapter()
-	if best == nil {
+	best, bestGW, err := defaultAdapter()
+	if err != nil || best == nil {
 		return Network{}, false
 	}
 	n := Network{

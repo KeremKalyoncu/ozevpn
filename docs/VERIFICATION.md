@@ -48,7 +48,7 @@ The test only exercises the native WFP backend, whose dynamic session Windows re
 
 ## Live WARP test (no administrator rights)
 
-`internal/engine/live_test.go` connects to the real Cloudflare WARP without the TUN adapter. It checks which exit banks, Discord, Wattpad and other sites use, how fast traffic returns after sing-box ends, and what a cut line or a new source port does to the tunnel. It uses a copy of the saved WARP identity and sets the Windows proxy while it runs; disconnect OzeVPN first. It takes about six minutes.
+`internal/engine/live_test.go` connects to the real Cloudflare WARP without the TUN adapter. It checks which exit banks, Discord, Wattpad and other sites use, how fast traffic returns after sing-box ends, what a cut line or a new source port does to the tunnel, and how fast the watchdog restores it after a (simulated) network change. It uses a copy of the saved WARP identity and sets the Windows proxy while it runs; disconnect OzeVPN first. It takes about seven minutes.
 
 ```powershell
 $env:OZEVPN_LIVE = "1"; go test -count=1 -tags integration -run TestLive -v ./internal/engine/

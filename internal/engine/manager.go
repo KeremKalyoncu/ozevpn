@@ -83,6 +83,8 @@ type Manager struct {
 	sbBinPath        string
 	sbCfgPath        string
 	lastNetSig       netSignature
+	readNet          func() (netSignature, bool)
+	routeWatch       routeWatch
 	watchdogRestarts int64
 	torRestarts      int64
 	state            string
@@ -121,6 +123,7 @@ func NewManager(baseDir string, wc WarpController) *Manager {
 		warpPort:   defaultWarpPort,
 		traffic:    newTrafficTracker(),
 		flows:      newFlowMonitor(),
+		readNet:    currentNetSignature,
 	}
 }
 
@@ -412,7 +415,9 @@ func (m *Manager) Start(cfg config.Config) (_ []string, startErr error) {
 	m.torBinPath = torBin
 	m.sbBinPath = sbBin
 	m.sbCfgPath = sbCfgPath
-	m.lastNetSig, _ = currentNetSignature()
+	m.lastNetSig, _ = m.readNet()
+	m.routeWatch = routeWatch{}
+	m.routeWatch.startedOn(m.lastNetSig.route)
 	m.startedAt = time.Now()
 	m.stopWatch = make(chan struct{})
 	m.routeCfg = cfg

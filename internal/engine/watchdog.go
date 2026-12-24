@@ -29,10 +29,21 @@ func (m *Manager) OnPowerResume() {
 		return
 	}
 	FlushDNSCache()
-	if sig, ok := currentNetSignature(); ok {
+	if sig, ok := m.readNet(); ok {
 		m.noteNetworkLocked(sig)
 	}
 	m.recoverProcessesLocked()
+}
+
+// restartForNetworkLocked gives WARP a fresh session on the new network. The Kill Switch has its
+// own Windows session and stays up meanwhile.
+func (m *Manager) restartForNetworkLocked() {
+	slog.Info("tunnel_restart", "reason", "net_change")
+	killChild(m.sbCmd)
+	m.sbCmd = nil
+	time.Sleep(250 * time.Millisecond)
+	m.recoverProcessesLocked()
+	FlushDNSCache()
 }
 
 func (m *Manager) recoverProcessesLocked() {
@@ -96,7 +107,7 @@ func (m *Manager) watchdogLoop(stopCh chan struct{}, sbBin, sbCfgPath string) {
 				slog.Info("sleep_gap", "gap_s", int64(gap.Seconds()))
 			}
 			// Outside the lock: enumerating adapters must not stall the panel.
-			sig, sigOK := currentNetSignature()
+			sig, sigOK := m.readNet()
 			m.mu.Lock()
 			if !m.running {
 				m.mu.Unlock()
@@ -106,12 +117,22 @@ func (m *Manager) watchdogLoop(stopCh chan struct{}, sbBin, sbCfgPath string) {
 			if sigOK && m.noteNetworkLocked(sig) {
 				FlushDNSCache()
 			}
+			restart, again := false, false
+			if sigOK {
+				restart, again = m.routeWatch.due(sig.route, time.Now())
+			}
 			sbDead := !procAlive(m.sbCmd)
 			torDead := m.torNeeded && !procAlive(m.torCmd)
-			if sbDead || torDead {
+			if restart && !sbDead && m.warpWG != nil {
+				m.restartForNetworkLocked()
+				backoff = 5 * time.Second
+			} else if sbDead || torDead {
 				m.sbBinPath = sbBin
 				m.sbCfgPath = sbCfgPath
 				m.recoverProcessesLocked()
+				if sbDead && sigOK {
+					m.routeWatch.startedOn(sig.route)
+				}
 				backoff *= 2
 				if backoff > maxBackoff {
 					backoff = maxBackoff
@@ -120,8 +141,12 @@ func (m *Manager) watchdogLoop(stopCh chan struct{}, sbBin, sbCfgPath string) {
 				backoff = 5 * time.Second
 			}
 			m.mu.Unlock()
-			period, armed = backoff, time.Now()
-			timer.Reset(backoff)
+			period = backoff
+			if again {
+				period = netSettle
+			}
+			armed = time.Now()
+			timer.Reset(period)
 		}
 	}
 }
