@@ -11,3 +11,4 @@
 - `TestStateChangesAreAnnounced` fails with `-count=2`: the `heard` list is not reset between runs.
 - Native window: the owner sees a few UI gaps (2026-12-24, not listed yet); collect the list before the next UI change.
 - The signed remote catalog is still `2026121502`, older than the built-in `2026122301`, so v6.5.0 does not get the Riot process names. v6.5.0 rejects a catalog with a process name that contains a space; publish only once most users are on v6.6.0.
+- Winget submission (microsoft/winget-pkgs#491333) is still open but for v6.1.2; update it to the current release or it will install an old version.
