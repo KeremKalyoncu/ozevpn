@@ -45,8 +45,8 @@ func TestSingBoxLogCountsErrorsAndKeepsTheFileUnchanged(t *testing.T) {
 		"+0300 2026-01-01 12:00:01 WARN [1] connection: dial tcp 203.0.113.7:443: i/o timeout\n" +
 			"ERROR[0001] dial tcp [2001:db8::1]:443: connectex: No connection could be made because the target machine actively refused it.\n",
 		"+0300 2026-01-01 12:00:02 ERROR read udp 203.0.113.7:2408: An existing connection was forcibly closed by the remote host.\n",
-		"+0300 2026-01-01 12:00:03 ERROR write C:\\Users\\kerem\\x: A socket operation was attempted to an unreachable network.\n",
-		"+0300 2026-01-01 12:00:04 ERROR open C:\\Users\\kerem\\x: Access is denied.\n",
+		"+0300 2026-01-01 12:00:03 ERROR write C:\\Users\\someone\\x: A socket operation was attempted to an unreachable network.\n",
+		"+0300 2026-01-01 12:00:04 ERROR open C:\\Users\\someone\\x: Access is denied.\n",
 		"+0300 2026-01-01 12:00:05 INFO outbound connection to example.org says ERROR in its name\n",
 		"+0300 2026-01-01 12:00:06 FATAL start service: boom", // no newline: the process died
 	}
