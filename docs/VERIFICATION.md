@@ -4,7 +4,7 @@ This document records repeatable, real-world Windows host verification results f
 
 ## How to Reproduce Locally
 
-While OzeVPN is running (ideally in Administrator **Oyun TUN** mode), run the read-only verification harness from the repository root:
+While OzeVPN is running and connected, run the read-only verification harness from the repository root:
 
 ```powershell
 .\tools\verify-live.ps1
@@ -26,7 +26,7 @@ The test only exercises the native WFP backend, whose dynamic session Windows re
 
 **Latest run (`2026-12-01`, Windows 11 `amd64`, elevated, `wfp-native`):** `5 / 5` subtests passed — `loopback_allowed`, `ipv4_tcp_blocked`, `plain_dns_blocked`, `ipv6_blocked` (native IPv6 present), `allowlisted_program_passes`; host fully restored afterwards. This run was the first to exercise the native WFP path end-to-end and uncovered the WFP constant/layout bug fixed in the same change (see CHANGELOG).
 
-## Latest Live Windows Run (`2026-11-28`, Windows 11 `amd64`, Admin `Oyun TUN`)
+## Latest Live Windows Run (`2026-11-28`, Windows 11 `amd64`, administrator TUN mode)
 
 | Check | Status | Verified Evidence (Redacted) |
 | :--- | :---: | :--- |
@@ -39,6 +39,16 @@ The test only exercises the native WFP backend, whose dynamic session Windows re
 | **WFP Firewall Residue Inspection** | **PASS** | Clean rule state (`0` orphaned `OzeVPN-KS-*` rules when Kill Switch disabled) |
 
 **Result:** `7 / 7` checks passed.
+
+## v6.6.0 checks (`2026-12-24`)
+
+| Check | Result |
+| :--- | :--- |
+| Recovery after a network change (real WARP, change simulated, no TUN adapter) | back in 3.7-6.3 s, 3 of 3 tries; 15.3-15.6 s before the fix |
+| Release files | SHA-256, GitHub attestations, both `*.intoto.jsonl` bundles and the signed update manifest verified after download |
+| Elevated run by the maintainer | connected through WARP in 2.3-3.0 s, 3 of 3; made with a build two small fixes older than the release |
+
+Not tried in this version: a real Wi-Fi or cable change, sleep and wake, the Kill Switch while the tunnel restarts, a real screen reader, a Windows contrast theme, and the Android package on a phone (its code did not change). The harness table above was not repeated for v6.6.0.
 
 ## Scope & Limitations
 

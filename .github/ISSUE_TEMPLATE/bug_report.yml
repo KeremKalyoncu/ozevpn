@@ -18,8 +18,9 @@ body:
     attributes:
       label: Çalışma Modu
       options:
-        - Standart Proxy Modu (127.0.0.1:10808)
-        - Yönetici Modu (Oyun TUN — ozevpn0)
+        - Windows · Tam Koruma
+        - Windows · başka bir bağlantı modu (adımlarda yaz)
+        - Android
         - OpenWrt Router / VPS
     validations:
       required: true
@@ -27,7 +28,7 @@ body:
     id: version
     attributes:
       label: OzeVPN Sürümü & Windows Sürümü
-      placeholder: "Örn: v6.1.0 · Windows 11 24H2"
+      placeholder: "Örn: v6.6.0 · Windows 11 24H2"
     validations:
       required: true
   - type: textarea

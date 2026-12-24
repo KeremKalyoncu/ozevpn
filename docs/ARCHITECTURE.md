@@ -1,11 +1,13 @@
 # OzeVPN — Mimari Karar Kaydı (ADR)
 
 ## ADR-001: Tek Binary Go Monoliti + Gömülü Vanilla Web UI
+> v6.6 ile ana pencere yerel oldu (ADR-011); web paneli diğer ayarlar için duruyor.
+
 - **Karar:** Electron/Chromium yerine Go standart kütüphanesi + `//go:embed web/*` kullanıldı.
 - **Gerekçe:** Düşük RAM kullanımı, `<200 ms` başlangıç süresi, `0` üçüncü parti Go/npm bağımlılığı (sıfır tedarik zinciri şişkinliği).
 
 ## ADR-002: `sing-box` 1.14+ Hibrit Yönlendirme (Yerleşik WARP WireGuard + Avrupa Tor + Direkt TR/4K Bypass)
-- **Karar:** Tüm trafik yerel `sing-box 1.14+` çekirdeğinden geçer; TR resmi (`.gov.tr`/`.edu.tr`), bankalar ve engelsiz 4K video/indirme CDN'leri `direct` çıkar; Roblox, Discord ve genel internet yerleşik Cloudflare WARP WireGuard (`warp-fast`, tam TCP+UDP) üzerinden; AB konumu gerektiren siteler (`paypal.com`, `booking.com`, `wattpad.com`, özel kullanıcı listesi) yalnızca TCP olarak `tor-eu` (`DE/NL/BG/RO/AT`) üzerinden akar.
+- **Karar:** Tüm trafik yerel `sing-box 1.14+` çekirdeğinden geçer; TR resmi siteler ve bankalar her modda `direct` çıkar, 4K video/indirme CDN'leri ve kullanıcının direkt listesi yalnız akıllı ve DPI modlarında; Roblox, Discord ve genel internet yerleşik Cloudflare WARP WireGuard (`warp-fast`, tam TCP+UDP) üzerinden; AB konumu gerektiren siteler (`paypal.com`, `booking.com`, `wattpad.com`, özel kullanıcı listesi) yalnızca TCP olarak `tor-eu` (`DE/NL/BG/RO/AT`) üzerinden akar.
 - **Gerekçe:** Hem oyun/ses UDP uyumluluğu ve yüksek hız korunur hem de bölgesel/engelli siteler tek tıkla açılır.
 
 ## ADR-003: Her Zaman Yönetici (TUN) — Bir Kez Onay, Görev Zamanlayıcı ile Başlatma
@@ -14,7 +16,7 @@
 - **Takas:** Yönetici izni olmayan bilgisayarlarda (ör. iş bilgisayarı) Windows sürümü çalışmaz; Android etkilenmez. Geliştirici derlemesi (`go run`) bu kapıdan muaftır.
 
 ## ADR-004: Tek Kaynaklı `BuildSingBoxConfig` + Ön Doğrulamalı Hot-Reload
-- **Karar:** `Start()` ve `ReloadRouting()` aynı `BuildSingBoxConfig()` fonksiyonunu kullanır, başlatmadan önce resmi `sing-box check` ile doğrular ve `engine_test.go` içinde 36 kombinasyonluk matrisle sürekli test edilir.
+- **Karar:** `Start()` ve `ReloadRouting()` aynı `BuildSingBoxConfig()` fonksiyonunu kullanır, başlatmadan önce resmi `sing-box check` ile doğrular ve `engine_test.go` içinde 48 kombinasyonluk (4 mod × 3 profil × yönetici × LAN izolasyonu) matrisle sürekli test edilir.
 - **Gerekçe:** Yapılandırma sapmasını (drift) ve bozuk config başlatmayı önler.
 
 ## ADR-005: Dual-Stack IPv6 TUN + DoH Tünel Detour + OS DNS Önbellek Temizliği
@@ -26,7 +28,7 @@
 - **Gerekçe:** Ayrı Windows Servisi karmaşıklığına girmeden çok kullanıcılı Windows makinelerde yerel IPC/LPE ve özel anahtar okuma risklerini kapatır.
 
 ## ADR-007: Opsiyonel Windows Firewall/WFP Fail-Closed Kill Switch + Çift Watchdog
-- **Karar:** Yönetici (`Oyun TUN`) modunda isteğe bağlı olarak `OzeVPN-KS-*` allowlist + `blockoutbound` (WFP tabanlı Windows Güvenlik Duvarı) kilidi kurulur; `watchdogLoop` hem `sing-box` hem `tor` süreçlerini üstel backoff ile izler ve `WM_POWERBROADCAST` uyku/uyanma olaylarını yakalar.
+- **Karar:** İsteğe bağlı olarak `OzeVPN-KS-*` allowlist + `blockoutbound` (WFP tabanlı Windows Güvenlik Duvarı) kilidi kurulur; `watchdogLoop` hem `sing-box` hem `tor` süreçlerini üstel backoff ile izler ve `WM_POWERBROADCAST` uyku/uyanma olaylarını yakalar.
 - **Gerekçe:** `CGO=0` tek-ikili sadeliğini koruyarak tünel kopması, çökme ve Hot-Reload anlarında fail-closed koruma ve tek komutluk acil kurtarma sağlar.
 
 ## ADR-008: Yerleşik Saf-Go Cloudflare WARP WireGuard (`internal/warp/wg_native.go`)
@@ -46,3 +48,22 @@
 - **Gerekçe:** Aynı ekran Edge'de 11 süreç ve yaklaşık 332 MB özel bellek tutuyordu; yerel pencere açıkken sürece yaklaşık 15 MB ekler (2026-12-24 ölçümü; ilk, stok denetimli sürüm yaklaşık 2 MB ekliyordu, fark Direct2D/DirectWrite ve pencere resminden gelir). Dış modül gerekmez.
 - **Ayrıntı:** Her yol değişikliği sing-box'ı yeniden başlattığı için seçim 0,7 saniye bekledikten sonra uygulanır; ok tuşlarıyla listede gezmek bağlantıyı tekrar tekrar kesmez.
 - **Çizim:** Pencerenin tek resmi Direct2D/DirectWrite ile bellekte çizilir, gerçek Win32 denetimleri (düğme, açılır liste, metin) kendi parçasını oradan kopyalar. Böylece klavye, odak ve ekran okuyucu desteği Windows'tan gelir, titreme olmaz, yazı her ölçekte keskindir. Çizim yazılımla yapılır; ekran kartı sürücüsü sürece yüklenmez.
+
+## ADR-012: DPI Kırıcı — TLS Parçalama, Olmazsa Tünel
+- **Karar:** `mode: "dpi"` ve servislerin "DPI kırıcı" yolu, `sing-box`'ın `tls_fragment` + `tls_record_fragment` seçenekleriyle ClientHello'yu bölerek Türk IP'siyle doğrudan çıkar. Bu sitelerde QUIC (UDP 443) reddedilir ki tarayıcı TCP'ye düşsün; kalan UDP (ses, oyun) hızlı tünele gider. DPI modunda bağlandıktan sonra site grupları denenir, açılmayan grup WARP tüneline alınır; kontrol sitesi de açılmıyorsa hiçbir şey taşınmaz (`internal/engine/dpi.go`).
+- **Gerekçe:** Çekirdek sürücüsü (WinDivert) ve ek ikili gerektirmez, hattın tam hızı korunur.
+- **Sınır:** Parçalama yalnız TLS üzerinde çalışır ve her operatörde yeterli olmayabilir.
+
+## ADR-013: Servis Başına Yol ve Kural Sırası
+- **Karar:** Katalogdaki her servis (`internal/config/services.go`) *Otomatik*, *Direkt*, *DPI kırıcı*, *Hızlı tünel* ya da *Avrupa (Tor, yalnız web)* yoluna sabitlenebilir. Kural sırası: bankalar ve e-Devlet → sabitlenen servisler → diğer direkt listeler → tarayıcı gibi tüm uygulama sabitlemeleri. Masaüstü uygulaması süreç adıyla, web sürümü alan adıyla eşlenir.
+- **Yalnız öneri:** Açılan servis seçili yolunda yanıt vermezse başka bir yol tepsiden önerilir (`internal/appwatch`); ayar kendiliğinden değişmez.
+- **Gerekçe:** Tek tünel yerine her servis çalışan en ucuz yoldan çıkar; bankalar hiçbir seçimle tünele girmez.
+
+## ADR-014: İmzalı Uzak Servis Kataloğu
+- **Karar:** Katalog `catalog/catalog.json` dosyasından günde bir kez çekilir. Yalnız Ed25519 imzası geçerli, `ValidateCatalog` denetiminden geçen ve sürümü çalışandan yüksek katalog kullanılır; aksi halde son geçerli katalog kalır (`internal/catalog`).
+- **Gerekçe:** Katalog trafiğin nereye gideceğini belirler; imzasız dağıtım trafik yönlendirme saldırısına açık olurdu. Yayımlama adımları: [OPERATIONS.md](OPERATIONS.md).
+
+## ADR-015: Ağ Değişince sing-box'ı Yeniden Başlatma
+- **Karar:** Varsayılan IPv4 yolu değişince ya da geri gelince `routeWatch` (`internal/engine/netsig.go`) `sing-box`'ı bir kez yeniden başlatır; en sık 15 saniyede bir. Sanal ağ kartları ve ses takılması neden sayılmaz.
+- **Gerekçe:** WARP, kaynak adresi ya da portu değişen WireGuard oturumunu yok sayar ve tünel yaklaşık 15 saniye susar. Yeniden başlatma bunu taklit değişimle yapılan ölçümde 3,7-6,3 saniyeye indirdi.
+- **Takas:** Açık bağlantılar bir kez kopar. Kill Switch kapalıysa trafik yaklaşık 1 saniye tünelsiz çıkabilir. Modem ya da operatörün kendi içindeki port değişimi bilgisayardan görünmez, bu durumda 15 saniyelik bekleme sürer.

@@ -102,7 +102,7 @@ The small window that opens connects, shows the speed and sets the route of each
 <br>
 
 ```powershell
-# Requirements: Go 1.26.11+ (Windows amd64) and bin/ binaries matching BINARY_CHECKSUMS.txt
+# Requirements: Go 1.26.11+ (Windows amd64; Go fetches the 1.27.5 toolchain itself) and bin/ binaries matching BINARY_CHECKSUMS.txt
 go run ./cmd/ozevpn
 
 # Format, static analysis, race detector and all tests
@@ -116,7 +116,7 @@ go test -race -cover ./...
 .\scripts\build-single-exe.ps1
 ```
 
-- **Whole home (OpenWrt router):** export `sing-box-openwrt.json` from the panel, then follow [router/README.md](router/README.md).
+- **Whole home (OpenWrt router):** export `sing-box-openwrt.json` from *More settings → Network & Advanced*, then follow [router/README.md](router/README.md).
 - **Your own VPS (WireGuard):** run [vps/setup-vps.sh](vps/setup-vps.sh) on Ubuntu or Debian.
 
 `cmd/ozevpn/rsrc_windows_amd64.syso` is generated from `assets/ozevpn.rc` with `windres`; regenerate both when you bump the version (`cmd/ozevpn/versionres_test.go` checks this).
@@ -171,7 +171,7 @@ Every release ships a software bill of materials (`sbom.cdx.json`).
 - **Local IPC Hardening:** Per-session 256-bit `crypto/rand` token (`/auth?t=...` → `HttpOnly; SameSite=Strict` cookie + required `X-OzeVPN-Token` header with `subtle.ConstantTimeCompare`), loopback-only `Host` check, `Origin`/`Sec-Fetch-Site` CSRF guard, rate & concurrency limiting.
 - **Secret Isolation:** Custom server credentials and native WARP WireGuard private keys are encrypted via Windows **DPAPI** (`CryptProtectData`) and restricted with owner-only **NTFS DACL**. Active `sing-box-active.json` is deleted on disconnect.
 - **Protocol Hardening:** Rejects plaintext `vless://`, remote plaintext `socks5://`, `allowInsecure=1`, and `tls.insecure: true`; supports WireGuard Post-Quantum `PresharedKey`; masks secrets in error logs (`RedactSecrets`).
-- **Leak Protection & Kill Switch:** Dual-stack `IPv4 + IPv6` TUN (`fdfe:dcba:9876::1/126`), tunnel-detoured DoH DNS (`1.1.1.1`), `ipconfig /flushdns` on state transitions, WebRTC non-proxied UDP restriction, and a fail-closed native **WFP** (Windows Filtering Platform) sublayer Kill Switch in Admin `Oyun TUN` mode (dynamic session: Windows removes the filters if the process dies; Windows Firewall `OzeVPN-KS-*` fallback), leak behavior verified by an elevated e2e test ([VERIFICATION.md](docs/VERIFICATION.md)).
+- **Leak Protection & Kill Switch:** Dual-stack `IPv4 + IPv6` TUN (`fdfe:dcba:9876::1/126`), tunnel-detoured DoH DNS (`1.1.1.1`), `ipconfig /flushdns` on state transitions, WebRTC non-proxied UDP restriction, and a fail-closed native **WFP** (Windows Filtering Platform) sublayer Kill Switch (dynamic session: Windows removes the filters if the process dies; Windows Firewall `OzeVPN-KS-*` fallback), leak behavior verified by an elevated e2e test ([VERIFICATION.md](docs/VERIFICATION.md)).
 - **Anti-SSRF & Strict CSP:** Blocks RFC1918/loopback/link-local/`.local`/`.internal` on `/api/rescue`; strict `default-src 'self'` CSP with zero unsafe inline DOM sinks.
 
 See [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md), [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md), and the live Windows field report in [docs/VERIFICATION.md](docs/VERIFICATION.md) for full details.
