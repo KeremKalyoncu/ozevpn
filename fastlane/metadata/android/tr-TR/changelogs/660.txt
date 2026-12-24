@@ -1,0 +1,4 @@
+v6.6.0 — Yerel Windows penceresi ve daha hızlı toparlanma
+
+- Android: İşlevsel değişiklik yok; sürüm masaüstü v6.6.0 ile hizalandı.
+- Masaüstü: OzeVPN kendi hafif penceresinde açılıyor, ağ değişince daha hızlı toparlanıyor, bankalar her modda direkt gidiyor.

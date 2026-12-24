@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 716" width="480" height="716" role="img" aria-label="Tek uygulama, birçok yol">
+<style>.flow{stroke-dasharray:4 10;animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-28}}.pulse{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080b10"/><stop offset="1" stop-color="#0d1524"/></linearGradient></defs>
+<rect x="1" y="1" width="478" height="714" rx="22" fill="url(#bg)" stroke="#243044" stroke-width="1.5"/>
+<text x="28" y="52" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="800" fill="#eef2f7" text-anchor="start">Tek uygulama, birçok yol</text>
+<text x="28" y="82" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="16" font-weight="400" fill="#9aa7bc" text-anchor="start">Windows&#39;ta her servisin nereden çıkacağını sen seçersin</text>
+<path d="M40 190V278H64" fill="none" stroke="#9aa7bc" stroke-width="2" opacity=".3"/>
+<path class="flow" d="M40 190V278H64" fill="none" stroke="#9aa7bc" stroke-width="3" stroke-linecap="round"/>
+<path d="M40 190V362H64" fill="none" stroke="#38bdf8" stroke-width="2" opacity=".3"/>
+<path class="flow" d="M40 190V362H64" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+<path d="M40 190V446H64" fill="none" stroke="#34d399" stroke-width="2" opacity=".3"/>
+<path class="flow" d="M40 190V446H64" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
+<path d="M40 190V530H64" fill="none" stroke="#a78bfa" stroke-width="2" opacity=".3"/>
+<path class="flow" d="M40 190V530H64" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+<path d="M40 190V614H64" fill="none" stroke="#fbbf24" stroke-width="2" opacity=".3"/>
+<path class="flow" d="M40 190V614H64" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+<rect x="20" y="104" width="440" height="112" rx="16" fill="#111a2b" stroke="#38bdf8" stroke-width="1.5"/>
+<g transform="translate(40,116) scale(0.70)">
+<rect x="4" y="4" width="120" height="120" rx="30" fill="#080c14" stroke="#38bdf8" stroke-width="4"/>
+<path d="M26 18L34 32L50 46Q64 40 78 46L94 32L102 18L98 38L102 62L112 82L98 90L102 102L82 110L76 96Q64 102 52 96L46 110L26 102L30 90L16 82L26 62L30 38Z" fill="#f8fafc"/>
+<path d="M36 40L50 54Q64 49 78 54L92 40L92 62L96 80L86 90L78 100Q64 106 50 100L42 90L32 80L36 62Z" fill="#080c14"/>
+<polygon points="37,40 47,51 39,57" fill="#38bdf8"/><polygon points="91,40 81,51 89,57" fill="#10b981"/>
+<g class="pulse" fill="#34d399"><path d="M40 67L58 72L52 81L41 76Z"/><path d="M88 67L70 72L76 81L87 76Z"/></g>
+<polygon points="64,84 70,90 64,94 58,90" fill="#cbd5e1"/></g>
+<text x="150" y="156" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="25" font-weight="800" fill="#eef2f7" text-anchor="start">OzeVPN</text>
+<text x="150" y="184" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="17" font-weight="400" fill="#9aa7bc" text-anchor="start">senin cihazında</text>
+<rect x="64" y="242" width="396" height="72" rx="16" fill="#111a2b" stroke="#9aa7bc" stroke-width="1.5"/>
+<text x="80" y="273" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="21" font-weight="700" fill="#9aa7bc" text-anchor="start">Direkt</text>
+<text x="80" y="298" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="start">Bankalar, e-Devlet, yerel ağ</text>
+<rect x="64" y="326" width="396" height="72" rx="16" fill="#111a2b" stroke="#38bdf8" stroke-width="1.5"/>
+<text x="80" y="357" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="21" font-weight="700" fill="#38bdf8" text-anchor="start">DPI kırıcı</text>
+<text x="80" y="382" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="start">Türk IP kalır, engelli site parçalanmış TLS ile açılır</text>
+<rect x="64" y="410" width="396" height="72" rx="16" fill="#111a2b" stroke="#34d399" stroke-width="1.5"/>
+<text x="80" y="441" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="21" font-weight="700" fill="#34d399" text-anchor="start">Hızlı tünel (WARP)</text>
+<text x="80" y="466" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="start">TCP ve UDP: oyun, ses, genel trafik</text>
+<rect x="64" y="494" width="396" height="72" rx="16" fill="#111a2b" stroke="#a78bfa" stroke-width="1.5"/>
+<text x="80" y="525" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="21" font-weight="700" fill="#a78bfa" text-anchor="start">Avrupa (Tor + Snowflake)</text>
+<text x="80" y="550" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="start">Avrupa konumu isteyen web siteleri</text>
+<rect x="64" y="578" width="396" height="72" rx="16" fill="#111a2b" stroke="#fbbf24" stroke-width="1.5"/>
+<text x="80" y="609" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="21" font-weight="700" fill="#fbbf24" text-anchor="start">Kendi sunucun</text>
+<text x="80" y="634" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="400" fill="#9aa7bc" text-anchor="start">VLESS veya WireGuard</text>
+<text x="240" y="690" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="600" fill="#34d399" text-anchor="middle">IPv6 koruması · şifreli DNS · Windows&#39;ta Kill Switch</text>
+</svg>

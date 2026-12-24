@@ -4,6 +4,29 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+## [6.6.0] - 2026-12-24
+
+> Android: işlevsel değişiklik yok; sürüm numarası masaüstü ile hizalandı.
+
+### Added
+- **Yerel ana pencere:** OzeVPN artık tarayıcı yerine kendi Windows penceresini açar: vaşaklı bağlan düğmesi, durum ve süre, çıkış ülkesi, kapsam, canlı trafik, web gecikmesi (oyun ya da ses pingi değildir) ve renkli servis yolu kutucukları. Türkçe/İngilizcedir; Windows'un açık/koyu ve yüksek karşıtlık temasını izler, %100-%200 ölçekte keskin kalır, klavyeyle kullanılır ve durum değişikliklerini ekran okuyucuya duyurur. Pencere açıkken yaklaşık 15 MB bellek ekler, Edge paneli açıkken yaklaşık 330 MB tutuyordu. Öteki bütün ayarlar yerinde duruyor: **Diğer ayarlar** düğmesi eski paneli Edge'de açar. Kurulum sihirbazı ve güncelleme bildirimi de o panelde açılır.
+- **Uygulama günlüğü (`ozevpn.log`):** Bağlanma, kopma, sing-box/Tor kapanmaları (bilerek mi, kendiliğinden mi), yeniden başlatmalar, kural yenilemeleri, uyku/uyanma ve ağ değişimleri saatleriyle kaydedilir; kopmanın nedenini ayırt etmek içindir. Ayar dosyasının klasöründe durur, en fazla 2 × 1 MB'tır ve ziyaret edilen site adreslerini, IP adreslerini, kullanıcı adını, dosya yollarını ve anahtarları içermez. Açtığın katalog uygulamasının adı (ör. `discord`) yazılır; ayrıntı `PRIVACY.md` içinde.
+- **Ses ve tünel kesintisi kaydı:** Discord sesinin başlaması, bitmesi ve yanıtsız kalması, tünelin tümünün yanıt vermemesi ve sing-box hata sayıları günlüğe yazılır. Böylece sing-box çalışırken tünelin ölmesi de görünür. Bilgi sing-box'ın bu bilgisayardaki bağlantı listesinden okunur, dışarıya istek gönderilmez; adresler ve uygulama yolları yazılmaz.
+
+### Fixed
+- **sing-box günlüğü yeniden başlatmada siliniyordu:** Çökme anındaki kayıt kayboluyordu. Önceki günlük artık `sing-box.log.1` (Tor için `tor.log.1`) olarak saklanır; iki dosyanın toplamı yine en fazla 2 MB'tır.
+- **Ağ değişimi çoğu zaman fark edilmiyordu:** Her ağ kartının yalnız ilk adresine bakılıyor, ağ geçidi hiç hesaba katılmıyordu. Artık bütün adresler ve ağ geçidi izlenir; ağ yokken başlayan bağlantıda ağın geri gelişi de görülür. Aynı IPv6 ağında dönen geçici adresler değişiklik sayılmaz.
+- **Ağ değişince tünel yaklaşık 15 saniye susuyordu:** WARP, bilgisayarın ağı değişince açık oturumu yok sayıyor ve bağlantı ancak WireGuard'ın 15 saniyelik zamanlayıcısıyla düzeliyordu. OzeVPN artık varsayılan ağ yolu değişince ya da ağ geri gelince sing-box'ı bir kez yeniden başlatır (gerçek WARP'ta, ağ değişimi taklit edilerek 3 denemede 3,7-6,3 sn). WSL, Docker gibi sanal kartlar ve ses takılması yeniden başlatma nedeni değildir; art arda değişimlerde en sık 15 saniyede bir yapılır. Yeniden başlarken açık bağlantılar kopar. Kill Switch kapalıysa trafik yaklaşık 1 saniye tünelsiz gidebilir; Kill Switch açıkken engeli yerinde kalır.
+- **Geliştirici testleri çalışan OzeVPN'i kesiyordu:** `go test`, kurulu uygulamanın sing-box sürecini eski kalıntı sanıp kapatıyordu. Kalıntı temizliği artık yalnız uygulama açılırken çalışır.
+- **LoL maçı Riot yoluna uymuyordu:** Riot satırında yalnız istemci süreçleri vardı; maçın çalıştığı `League of Legends.exe` ile `LeagueClientUx.exe` eklendi. Yerleşik katalog sürümü `2026122301` oldu.
+- **Bankalar ve e-Devlet her modda direkt gidiyor:** Varsayılan "Tam" modda ve "Seçili siteler" modunda da tünele girmez, sabitlenen servislerin önüne geçer. Bu yüzden banka, "Tam" modda da gerçek IP adresini görür. Banka listesini kapatanlarda davranış değişmez.
+
+### Changed
+- **Yol önerisi zaten açık uygulamaları da denetliyor:** Bağlanırken açık olan ya da kapatılıp yeniden açılan uygulama da sınanır. Bildirim yağmuru olmaması için bağlantı başına en fazla bir toplu öneri, servis başına oturumda bir öneri gösterilir; aynı servis en sık 2 dakikada bir sınanır.
+- **Tarayıcılar "Direkt" seçilince ne olacağı panelde yazıyor:** Bu seçimin varsayılan Avrupa sitelerinin ve "Avrupa'ya Al" ile eklenenlerin önüne geçtiği artık belirtilir.
+- **Gömülü arşiv açılırken yol denetimi sıkılaştı:** Sürücü harfi, NTFS akışı, ağ yolu ve aygıt adı içeren kayıtlar da reddedilir.
+- **Ekran görüntüleri ve web sitesi yenilendi:** README ve ozevpn.tech yeni pencereyi gösteriyor; sitede v6.3'te kaldırılan proxy modunu anlatan cümleler düzeltildi.
+
 ## [6.5.0] - 2026-12-22
 
 ### Added

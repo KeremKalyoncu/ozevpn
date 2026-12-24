@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"ozevpn/internal/config"
+	"ozevpn/internal/logfile"
 	"ozevpn/internal/procutil"
 	"ozevpn/internal/secfs"
 )
@@ -39,7 +40,7 @@ func (m *Manager) startTorLocked(torBin string, useBridge bool, warpReadyCh <-ch
 
 	killStalledTor := func() {
 		if m.torCmd == cmd && cmd.Process != nil {
-			_ = cmd.Process.Kill()
+			killChild(cmd)
 			m.torCmd = nil
 		}
 	}
@@ -123,6 +124,11 @@ func (m *Manager) spawnTorLocked(torBin string, useBridge bool) (*exec.Cmd, stri
 		return nil, "", nil, err
 	}
 
+	// The log of a Tor killed just now may still be open, and Windows cannot rotate an open file.
+	if m.torLogFile != nil {
+		_ = m.torLogFile.Close()
+		m.torLogFile = nil
+	}
 	logFile, err := newCappedFileWriter(logPath, defaultMaxLogBytes)
 	if err != nil {
 		return nil, "", nil, err
@@ -139,11 +145,12 @@ func (m *Manager) spawnTorLocked(torBin string, useBridge bool) (*exec.Cmd, stri
 	m.torCmd = cmd
 	m.torLogFile = logFile
 	exitedCh := make(chan error, 1)
-	go func(c *exec.Cmd, f *cappedFileWriter) {
-		err := c.Wait()
+	wait := trackChild(childTor, cmd)
+	go func(f *logfile.Writer) {
+		err := wait()
 		_ = f.Close()
 		exitedCh <- err
-	}(cmd, logFile)
+	}(logFile)
 	return cmd, logPath, exitedCh, nil
 }
 
@@ -180,7 +187,7 @@ func (m *Manager) lateTorLoop(stopCh chan struct{}) {
 		}
 		if !ok {
 			if cmd.Process != nil {
-				_ = cmd.Process.Kill()
+				killChild(cmd)
 			}
 			m.torCmd = nil
 			m.mu.Unlock()
@@ -261,7 +268,7 @@ func (m *Manager) startLazyTorLocked(torBin string, useBridge bool, addLog func(
 				return
 			}
 			if m.torCmd != nil && m.torCmd.Process != nil {
-				_ = m.torCmd.Process.Kill()
+				killChild(m.torCmd)
 				m.torCmd = nil
 			}
 			if m.torLogFile != nil {
@@ -297,7 +304,7 @@ func (m *Manager) RotateTorIdentity() (string, error) {
 		return "", errors.New("bin/tor/tor/tor.exe bulunamadı")
 	}
 	if m.torCmd != nil && m.torCmd.Process != nil {
-		_ = m.torCmd.Process.Kill()
+		killChild(m.torCmd)
 		m.torCmd = nil
 		time.Sleep(400 * time.Millisecond)
 	}
@@ -341,7 +348,7 @@ func (m *Manager) applyExitCountryLocked(cfg config.Config) (string, error) {
 	}
 	prev := m.torExitCountry
 	m.torExitCountry = cfg.TorExitCountry
-	_ = m.torCmd.Process.Kill()
+	killChild(m.torCmd)
 	m.torCmd = nil
 	time.Sleep(400 * time.Millisecond)
 	if err := m.startTorLocked(torBin, m.torBridge, nil); err != nil {

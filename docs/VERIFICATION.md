@@ -45,3 +45,11 @@ The test only exercises the native WFP backend, whose dynamic session Windows re
 - This verification confirms real-world behavior on a Windows 11 `amd64` residential connection; it is **not** a third-party penetration test.
 - Since v6.3 the Windows app runs only elevated, so it always uses full-system IPv4+IPv6+UDP TUN tunneling with the WFP Kill Switch (results above for the former non-admin proxy mode apply to v6.2.x only).
 - External exit networks (Cloudflare WARP / Tor) are third-party infrastructures; users requiring full end-to-end exit ownership can import their own WireGuard (with Post-Quantum `PresharedKey`) or `VLESS+TLS/Reality` VPS via the `custom` profile (see [`vps/setup-vps.sh`](../vps/setup-vps.sh)).
+
+## Live WARP test (no administrator rights)
+
+`internal/engine/live_test.go` connects to the real Cloudflare WARP without the TUN adapter. It checks which exit banks, Discord, Wattpad and other sites use, how fast traffic returns after sing-box ends, what a cut line or a new source port does to the tunnel, and how fast the watchdog restores it after a (simulated) network change. It uses a copy of the saved WARP identity and sets the Windows proxy while it runs; disconnect OzeVPN first. It takes about seven minutes.
+
+```powershell
+$env:OZEVPN_LIVE = "1"; go test -count=1 -tags integration -run TestLive -v ./internal/engine/
+```

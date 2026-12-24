@@ -14,6 +14,7 @@ type fakeSys struct {
 	active  bool
 	running map[string]bool
 	started []string
+	open    []string
 }
 
 func (f *fakeSys) watcher() *Watcher {
@@ -30,6 +31,11 @@ func (f *fakeSys) watcher() *Watcher {
 		},
 		Active:  func() bool { return f.active },
 		OnStart: func(s config.Service) { f.started = append(f.started, s.ID) },
+		OnOpen: func(svcs []config.Service) {
+			for _, s := range svcs {
+				f.open = append(f.open, s.ID)
+			}
+		},
 	})
 }
 
@@ -51,6 +57,9 @@ func TestWatcherReportsLaunchOncePerActivePeriod(t *testing.T) {
 	w.Poll()
 	if len(f.started) != 1 {
 		t.Fatalf("reopen in the same period notified again: %v", f.started)
+	}
+	if len(f.open) != 1 || f.open[0] != "discord" {
+		t.Fatalf("a reopened app must be tested again without a launch notice: %v", f.open)
 	}
 
 	// Disconnect, reconnect, then open: a new period notifies again.
@@ -75,6 +84,9 @@ func TestWatcherIgnoresAppsOpenBeforeThePeriod(t *testing.T) {
 	w.Poll()
 	if len(f.started) != 0 {
 		t.Fatalf("an app already open on connect must not be announced: %v", f.started)
+	}
+	if len(f.open) != 1 || f.open[0] != "roblox" {
+		t.Fatalf("an app already open on connect must be handed over for a test once: %v", f.open)
 	}
 }
 

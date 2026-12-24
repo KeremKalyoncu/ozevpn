@@ -18,7 +18,7 @@
 
 ## 3. Anahtar Rotasyonu & Olay Müdahalesi (Runbook)
 1. **Özel Sunucu Anahtar İhlali (VLESS / WireGuard):**
-   - Panel → Gelişmiş Ağ Ayarları → Özel Sunucu → **Temizle** (`clear_custom_server: true`).
+   - Diğer ayarlar → Gelişmiş Ağ Ayarları → Özel Sunucu → **Temizle** (`clear_custom_server: true`).
    - VPS üzerinde eski peer'ı hemen iptal et: `wg set wg0 peer <ESKI_PUBKEY> remove`.
    - Yeni anahtar çifti (`wg genkey` + `wg genpsk`) üretip yeniden kaydet.
 2. **Kill Switch Kilitli Kalırsa (Uygulama Çökmesi Sonrası Acil İnternet Kurtarma):**

@@ -19,15 +19,18 @@ const DefaultInterval = 3 * time.Second
 // Options wires the watcher to the system. Running returns the lowercase image names among names
 // that have a running process. Active reports whether launches should be watched (connected and
 // notices enabled); OnStart is called for a service that started during the active period.
+// OnOpen gets the services whose launch is not announced: the ones already open when the period
+// began, and one that was closed and opened again.
 type Options struct {
 	Interval time.Duration
 	Services func() []config.Service
 	Running  func(names []string) map[string]bool
 	Active   func() bool
 	OnStart  func(svc config.Service)
+	OnOpen   func(svcs []config.Service)
 }
 
-// Watcher keeps what it saw at the last poll. It reports a service at most once per active period,
+// Watcher keeps what it saw at the last poll. It reports a start at most once per active period,
 // and never for an app that was already open when the period began.
 type Watcher struct {
 	opts     Options
@@ -106,13 +109,21 @@ func (w *Watcher) Poll() {
 	if first {
 		w.notified = map[string]bool{}
 	}
+	var open []config.Service
 	for _, s := range svcs {
-		if now[s.ID] && !first && !w.prev[s.ID] && !w.notified[s.ID] {
+		switch {
+		case !now[s.ID] || w.prev[s.ID]:
+		case first || w.notified[s.ID]:
+			open = append(open, s)
+		default:
 			w.notified[s.ID] = true
 			w.opts.OnStart(s)
 		}
 	}
 	w.prev = now
+	if len(open) > 0 {
+		w.opts.OnOpen(open)
+	}
 }
 
 // noticeText holds the tray strings in one language; the panel's language picks the set.

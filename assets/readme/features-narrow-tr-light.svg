@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 830" width="480" height="830" role="img" aria-label="Neler yapar?">
+<style>.flow{stroke-dasharray:4 10;animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-28}}.pulse{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f5f9"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+<rect x="1" y="1" width="478" height="828" rx="22" fill="url(#bg)" stroke="#d7dee8" stroke-width="1.5"/>
+<text x="28" y="52" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="800" fill="#0b1220" text-anchor="start">Neler yapar?</text>
+<rect x="20" y="76" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="96" width="6" height="72" rx="3" fill="#0369a1"/>
+<text x="62" y="114" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">Oyun ve ses</text>
+<text x="62" y="144" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Cloudflare WARP (WireGuard) ile</text>
+<text x="62" y="169" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Discord sesi ve Roblox için UDP</text>
+<rect x="20" y="200" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="220" width="6" height="72" rx="3" fill="#047857"/>
+<text x="62" y="238" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">Türk IP, tam hız</text>
+<text x="62" y="268" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Windows DPI kırıcı modu: engel,</text>
+<text x="62" y="293" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">tünel kullanmadan aşılır</text>
+<rect x="20" y="324" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="344" width="6" height="72" rx="3" fill="#6d28d9"/>
+<text x="62" y="362" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">Her servise ayrı yol</text>
+<text x="62" y="392" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Discord, YouTube, Wattpad ve daha</text>
+<text x="62" y="417" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">fazlası, hepsi aynı anda</text>
+<rect x="20" y="448" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="468" width="6" height="72" rx="3" fill="#b45309"/>
+<text x="62" y="486" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">Bankalar direkt</text>
+<text x="62" y="516" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Bankalar, e-Devlet ve yerel ağ</text>
+<text x="62" y="541" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">tünelin dışında kalır</text>
+<rect x="20" y="572" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="592" width="6" height="72" rx="3" fill="#047857"/>
+<text x="62" y="610" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">Kill Switch</text>
+<text x="62" y="640" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Windows&#39;ta bağlantı düşerse</text>
+<text x="62" y="665" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">trafik açıktan çıkmaz</text>
+<rect x="20" y="696" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="716" width="6" height="72" rx="3" fill="#0369a1"/>
+<text x="62" y="734" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">Evdeki diğer cihazlar</text>
+<text x="62" y="764" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Telefon ve TV, aynı Wi-Fi&#39;den</text>
+<text x="62" y="789" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Windows bilgisayarını kullanır</text>
+</svg>

@@ -59,4 +59,5 @@ type Network struct {
 	GatewayMAC string
 }
 
-func DefaultNetwork() (Network, bool) { return Network{}, false }
+func DefaultNetwork() (Network, bool)               { return Network{}, false }
+func DefaultRoute() (gateway, id string, err error) { return "", "", nil }

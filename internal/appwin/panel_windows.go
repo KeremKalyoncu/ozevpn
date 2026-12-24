@@ -72,14 +72,14 @@ func FocusPanel(profileDir string) bool {
 	if len(wins) == 0 {
 		return false
 	}
-	focusWindow(wins[0])
+	Focus(wins[0])
 	return true
 }
 
-// focusWindow restores and activates hwnd. Windows only lets the process that received the
+// Focus restores and activates hwnd. Windows only lets the process that received the
 // last input (a tray click, a launch from Explorer) take the foreground; when that is not us
 // anymore, attaching to the foreground thread's input queue for the call is the standard way.
-func focusWindow(hwnd uintptr) {
+func Focus(hwnd uintptr) {
 	if iconic, _, _ := procIsIconic.Call(hwnd); iconic != 0 {
 		_, _, _ = procShowWindow.Call(hwnd, swRestore)
 	} else {

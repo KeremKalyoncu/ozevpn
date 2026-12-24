@@ -16,6 +16,7 @@ bin/warp-plus.exe
 internal/embedded/runtime.zip
 *.tmp
 *.log
+*.log.1
 
 # Android build outputs, local SDK config & fetched upstream cores
 android/.gradle/

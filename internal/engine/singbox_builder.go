@@ -344,9 +344,10 @@ func buildRouteAndDNSRules(cfg config.Config, opts BuildOptions, exits exitConfi
 
 	// Order: banks, then pinned services, then the other direct lists (video CDNs, game
 	// downloads, the user's own), then whole-app pins such as browsers.
-	var banks, otherBypass []string
-	if cfg.Mode == config.ModeSmartSplit || dpi {
-		banks, otherBypass = splitBypass(cfg)
+	banks, otherBypass := splitBypass(cfg)
+	// Banks apply in every mode; the other direct lists only where the user chose to split traffic.
+	if cfg.Mode != config.ModeSmartSplit && !dpi {
+		otherBypass = nil
 	}
 	directDomains := func(ds []string) {
 		if len(ds) > 0 {

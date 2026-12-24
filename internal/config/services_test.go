@@ -1,6 +1,11 @@
 package config
 
-import "testing"
+import (
+	"encoding/json"
+	"os"
+	"slices"
+	"testing"
+)
 
 func TestServiceCatalogIsWellFormed(t *testing.T) {
 	if err := ValidateCatalog(Catalog{Version: BuiltinCatalogVersion, Services: builtinServices}); err != nil {
@@ -134,5 +139,43 @@ func TestCleanServiceRoutesDropsAutomatic(t *testing.T) {
 	}
 	if CleanServiceRoutes(map[string]Route{"steam": RouteAuto}) != nil {
 		t.Error("all-automatic routes must be stored as nil")
+	}
+}
+
+func TestCatalogProcessNamesMayContainSpaces(t *testing.T) {
+	for name, want := range map[string]bool{
+		"League of Legends.exe":  true,
+		"LeagueClientUx.exe":     true,
+		"two  spaces.exe":        false,
+		" leading.exe":           false,
+		"trailing.exe ":          false,
+		"League of; Legends.exe": false,
+		"":                       false,
+	} {
+		if got := validCatalogProcess(name); got != want {
+			t.Errorf("validCatalogProcess(%q) = %v, want %v", name, got, want)
+		}
+	}
+	riot, _ := ServiceByID("riot")
+	if !slices.Contains(riot.Processes, "League of Legends.exe") {
+		t.Error("the LoL match process is missing")
+	}
+}
+
+// The signed catalog in the repository may predate builtinServices; it must not undo it.
+func TestPublishedCatalogDoesNotReplaceBuiltin(t *testing.T) {
+	data, err := os.ReadFile("../../catalog/catalog.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var published Catalog
+	if err := json.Unmarshal(data, &published); err != nil {
+		t.Fatal(err)
+	}
+	if published.Version > BuiltinCatalogVersion {
+		t.Skip("a newer catalog is published")
+	}
+	if ok, err := ApplyCatalog(published); ok || err != nil {
+		t.Errorf("published %d: applied=%v err=%v, want ignored", published.Version, ok, err)
 	}
 }

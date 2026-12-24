@@ -24,6 +24,7 @@ import (
 	"syscall"
 	"time"
 
+	"ozevpn/internal/applog"
 	"ozevpn/internal/appwatch"
 	"ozevpn/internal/appwin"
 	"ozevpn/internal/catalog"
@@ -74,6 +75,18 @@ func resolveAppPaths() (baseDir, cfgPath string) {
 	// share the same session token without 401 mismatches.
 	cfgPath = filepath.Join(filepath.Dir(installer.DefaultInstallPath()), "ozevpn.json")
 	return baseDir, cfgPath
+}
+
+// startAppLog adds ozevpn.log to the default logger; records still go to stderr.
+func startAppLog(dir string) {
+	// Not slog.Default().Handler(): wrapping it deadlocks once log is routed into slog.
+	h, err := applog.Open(dir, slog.NewTextHandler(os.Stderr, nil))
+	if err != nil {
+		slog.Warn("app_log_open_failed", "error", err)
+		return
+	}
+	slog.SetDefault(slog.New(h))
+	slog.Info("app_start", "version", server.AppVersion)
 }
 
 // startCatalogUpdates applies the cached signed service catalog and then checks for a newer one
@@ -133,6 +146,7 @@ func watchAppLaunches(store *config.Store, eng *engine.Manager, t *tray.Tray) {
 		Active: func() bool {
 			return !store.Get().DisableAppNotify && strings.EqualFold(eng.Status().State, "connected")
 		},
+		OnOpen: func(svcs []config.Service) { go advisor.CheckOpen(context.Background(), svcs) },
 		OnStart: func(svc config.Service) {
 			go advisor.Check(context.Background(), svc)
 			title, text, ok := appwatch.Notice(store.Get(), svc)
@@ -147,7 +161,7 @@ func watchAppLaunches(store *config.Store, eng *engine.Manager, t *tray.Tray) {
 	}).Run(context.Background())
 }
 
-func startSystemTray(store *config.Store, eng *engine.Manager, authURL string, gracefulExit func()) *tray.Tray {
+func startSystemTray(store *config.Store, eng *engine.Manager, w *mainWindow, gracefulExit func()) *tray.Tray {
 	return tray.Start(tray.Options{
 		GetVisualState: func() (tray.VisualState, string) {
 			st := eng.Status()
@@ -160,9 +174,8 @@ func startSystemTray(store *config.Store, eng *engine.Manager, authURL string, g
 				return tray.StateDisconnected, "OzeVPN — Bağlı Değil"
 			}
 		},
-		OnOpenPanel: func() {
-			showPanel(authURL)
-		},
+		OnOpenPanel:         w.open,
+		OnNotificationClick: w.openFromNotice,
 		OnToggleConnect: func() {
 			if eng.Status().Running {
 				server.RecordDisconnect()
@@ -176,7 +189,11 @@ func startSystemTray(store *config.Store, eng *engine.Manager, authURL string, g
 			eng.EmergencyReset()
 		},
 		OnPowerResume: func() {
+			slog.Info("power_resume")
 			eng.OnPowerResume()
+		},
+		OnPowerSuspend: func() {
+			slog.Info("power_suspend")
 		},
 		OnQuit: gracefulExit,
 	})
@@ -231,12 +248,13 @@ func main() {
 		engine.KillRuntimeOrphans()
 		engine.RemoveRuntimeFirewallRules()
 		tmpEng := engine.NewManager(baseDir, warp.NewClient())
+		tmpEng.CleanupStaleOnBoot()
 		tmpEng.EmergencyReset()
 		// An open panel window keeps its browser profile under %LOCALAPPDATA%\OzeVPN locked.
 		if appwin.ClosePanel(uiProfileDir()) > 0 {
 			time.Sleep(time.Second)
 		}
-		_ = installer.Uninstall(cfgPath, tokenPath)
+		_ = installer.Uninstall(append(applog.Paths(filepath.Dir(cfgPath)), cfgPath, tokenPath)...)
 		fmt.Println("OzeVPN tamamen temizlendi (başlangıç kaydı, kısayol, proxy, kill-switch ve yerel dosyalar kaldırıldı).")
 		return
 	case *registerStartup:
@@ -293,6 +311,10 @@ func main() {
 		listenAddr = addr
 	}
 
+	// Only the long-running instance opens the app log: a one-shot command or the launcher
+	// would rotate the file under it.
+	startAppLog(filepath.Dir(cfgPath))
+
 	baseURL := "http://" + listenAddr // NOSONAR: loopback-only local control panel
 
 	sessionToken := server.LoadOrCreateSessionToken(tokenPath, *takeover)
@@ -342,6 +364,7 @@ func main() {
 	}
 
 	eng := engine.NewManager(baseDir, warp.NewClient())
+	eng.CleanupStaleOnBoot()
 	if !cfg.DisableStartupNetProbe {
 		netinfo.Warmup()
 	}
@@ -353,7 +376,10 @@ func main() {
 		IdleTimeout:       60 * time.Second,
 	}
 	var trayHandle *tray.Tray
+	closeNativePanel := func() {}
 	gracefulExit := func() {
+		// First: main may return as soon as the listener closes.
+		slog.Info("app_stop")
 		// Remove system tray icon & close listener FIRST so -takeover binds immediately with 0 ghost icons
 		if trayHandle != nil {
 			trayHandle.Stop()
@@ -396,11 +422,13 @@ func main() {
 		// Keep main() from returning when ListenAndServe reports ErrServerClosed below: this
 		// goroutine owns the process until it calls os.Exit after the watchdog.
 		handingOff.Store(true)
+		closeNativePanel() // it belongs to this version
 		if trayHandle != nil {
 			trayHandle.Stop()
 		}
 		server.RecordDisconnect()
 		ksHeld := eng.StopForHandoff()
+		slog.Info("app_stop")
 		_ = srv.Close()
 		slog.Info("audit_action", "action", "update_handoff", "version", st.Version, "kill_switch_held", ksHeld)
 
@@ -427,12 +455,15 @@ func main() {
 		OnUpdateStaged: onUpdateStaged,
 	})
 
+	stillRunning := func() { hintStillRunning(store, trayHandle.Notify) }
+	mainWin, nativePanel := newMainWindow(store, listenAddr, authURL, sessionToken, stillRunning)
+	closeNativePanel = nativePanel.Close
 	if !*noTray {
-		trayHandle = startSystemTray(store, eng, authURL, gracefulExit)
+		trayHandle = startSystemTray(store, eng, mainWin, gracefulExit)
 		go watchAppLaunches(store, eng, trayHandle)
 	}
 	// Runs in the long-lived instance, so it also brands windows that a second launch opened.
-	panelWindows = appwin.Start(uiProfileDir(), func() { hintStillRunning(store, trayHandle.Notify) })
+	panelWindows = appwin.Start(uiProfileDir(), stillRunning)
 
 	// Before autoconnect, so the first connection already uses the last good signed catalog.
 	startCatalogUpdates(store, filepath.Dir(cfgPath))
@@ -441,6 +472,7 @@ func main() {
 	// tray shows a notification once; clicking it opens the panel, which shows the details.
 	server.StartAutoUpdateCheck(context.Background(), store, func(latest, _ string) {
 		if trayHandle != nil {
+			mainWin.updateNews.Store(true)
 			if !trayHandle.Notify("OzeVPN "+latest+" yayımlandı",
 				"Yeni sürüm hazır. Ayrıntılar ve kurulum için tıklayıp paneli aç.") {
 				slog.Warn("update_notify_failed", "latest", latest)
@@ -461,7 +493,7 @@ func main() {
 	if !*noBrowser && !*silent {
 		go func() {
 			time.Sleep(400 * time.Millisecond)
-			showPanel(authURL)
+			mainWin.open()
 		}()
 	}
 
@@ -469,6 +501,7 @@ func main() {
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	go func() {
 		<-stop
+		slog.Info("app_stop")
 		if trayHandle != nil {
 			trayHandle.Stop()
 		}

@@ -69,12 +69,45 @@ func TestVerifyExtractedZipDetectsSingleByteTampering(t *testing.T) {
 	}
 }
 
-func TestExtractZipSafeRejectsZipSlip(t *testing.T) {
-	badZip := buildTestRuntimeZip(t, map[string][]byte{
-		"../evil.exe": []byte("malicious"),
-	})
-	if err := extractZipSafe(badZip, t.TempDir()); err == nil {
-		t.Fatal("expected Zip Slip path traversal to be rejected")
+func TestZipRejectsNamesOutsideTheDestination(t *testing.T) {
+	root := t.TempDir()
+	dest := filepath.Join(root, "runtime")
+	for _, name := range []string{
+		"../evil.exe", "a/../../evil.exe", `..\evil.exe`, `a\..\..\evil.exe`,
+		"/evil.exe", `\evil.exe`, `\\host\share\evil.exe`, "//host/share/evil.exe",
+		"C:/evil.exe", `C:\evil.exe`, "C:evil.exe", "sing-box.exe:evil",
+		"../runtime-evil/evil.exe", `..\runtime-evil\evil.exe`, // a sibling that shares the prefix
+	} {
+		archive := buildTestRuntimeZip(t, map[string][]byte{name: []byte("malicious")})
+		if err := extractZipSafe(archive, dest); err == nil {
+			t.Errorf("%q was extracted", name)
+		}
+		if verifyExtractedZip(archive, dest) {
+			t.Errorf("%q passed verification", name)
+		}
+	}
+	// Only the empty destination may exist, and nothing next to it.
+	outside, err := os.ReadDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inside, err := os.ReadDir(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(outside) != 1 || len(inside) != 0 {
+		t.Fatalf("files were written: %v %v", outside, inside)
+	}
+}
+
+func TestZipAcceptsBackslashFolders(t *testing.T) {
+	dest := t.TempDir()
+	archive := buildTestRuntimeZip(t, map[string][]byte{`bin\tor\tor.exe`: []byte("tor"), "bin/..data": []byte("x")})
+	if err := extractZipSafe(archive, dest); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dest, "bin", "tor", "tor.exe")); err != nil || !verifyExtractedZip(archive, dest) {
+		t.Fatalf("backslash folders must extract and verify: %v", err)
 	}
 }
 

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 830" width="480" height="830" role="img" aria-label="What it does">
+<style>.flow{stroke-dasharray:4 10;animation:flow 1.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-28}}.pulse{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f5f9"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+<rect x="1" y="1" width="478" height="828" rx="22" fill="url(#bg)" stroke="#d7dee8" stroke-width="1.5"/>
+<text x="28" y="52" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="28" font-weight="800" fill="#0b1220" text-anchor="start">What it does</text>
+<rect x="20" y="76" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="96" width="6" height="72" rx="3" fill="#0369a1"/>
+<text x="62" y="114" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">Games and voice</text>
+<text x="62" y="144" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">UDP for Discord voice and Roblox</text>
+<text x="62" y="169" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">over Cloudflare WARP (WireGuard)</text>
+<rect x="20" y="200" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="220" width="6" height="72" rx="3" fill="#047857"/>
+<text x="62" y="238" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">Local IP, full speed</text>
+<text x="62" y="268" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Windows DPI-bypass mode opens</text>
+<text x="62" y="293" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">blocked sites without a tunnel</text>
+<rect x="20" y="324" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="344" width="6" height="72" rx="3" fill="#6d28d9"/>
+<text x="62" y="362" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">A route per service</text>
+<text x="62" y="392" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Discord, YouTube, Wattpad and</text>
+<text x="62" y="417" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">more, all at the same time</text>
+<rect x="20" y="448" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="468" width="6" height="72" rx="3" fill="#b45309"/>
+<text x="62" y="486" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">Banking stays direct</text>
+<text x="62" y="516" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Banks, e-government and your</text>
+<text x="62" y="541" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">local network skip the tunnel</text>
+<rect x="20" y="572" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="592" width="6" height="72" rx="3" fill="#047857"/>
+<text x="62" y="610" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">Kill switch</text>
+<text x="62" y="640" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">On Windows, traffic does not</text>
+<text x="62" y="665" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">leak if the tunnel drops</text>
+<rect x="20" y="696" width="440" height="112" rx="16" fill="#ffffff" stroke="#d7dee8" stroke-width="1.5"/>
+<rect x="38" y="716" width="6" height="72" rx="3" fill="#0369a1"/>
+<text x="62" y="734" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="23" font-weight="700" fill="#0b1220" text-anchor="start">Other devices at home</text>
+<text x="62" y="764" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">Phones and TVs on the same Wi-Fi</text>
+<text x="62" y="789" font-family="'Segoe UI Variable','Segoe UI',system-ui,sans-serif" font-size="19" font-weight="400" fill="#475569" text-anchor="start">can use your Windows PC</text>
+</svg>

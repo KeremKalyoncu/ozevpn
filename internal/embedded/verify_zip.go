@@ -20,6 +20,18 @@ func archiveTag(data string) string {
 	return hex.EncodeToString(h.Sum(nil)[:6])
 }
 
+// zipTarget returns where the archive entry name belongs under destDir. It refuses every name
+// that is not a plain relative path: "..", rooted and UNC paths, drive letters, NTFS streams
+// ("a.exe:b") and device names ("NUL").
+func zipTarget(destDir, name string) (string, error) {
+	slashed := strings.ReplaceAll(name, "\\", "/")
+	rel := filepath.FromSlash(slashed)
+	if strings.Contains(slashed, ":") || !filepath.IsLocal(rel) {
+		return "", fmt.Errorf("geçersiz arşiv yolu engellendi: %s", name)
+	}
+	return filepath.Join(destDir, rel), nil
+}
+
 // verifyExtractedZip validates that every file entry inside zipData exists under destDir
 // and matches its exact SHA-256 digest byte-for-byte.
 func verifyExtractedZip(data string, destDir string) bool {
@@ -27,18 +39,13 @@ func verifyExtractedZip(data string, destDir string) bool {
 	if err != nil {
 		return false
 	}
-	cleanDest := filepath.Clean(destDir)
 	for _, f := range zr.File {
 		isDir := f.FileInfo().IsDir() || strings.HasSuffix(f.Name, "/") || strings.HasSuffix(f.Name, "\\")
 		if isDir {
 			continue
 		}
-		rel := filepath.Clean(strings.ReplaceAll(f.Name, "\\", "/"))
-		if strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) {
-			return false
-		}
-		outPath := filepath.Join(cleanDest, rel)
-		if !strings.HasPrefix(outPath, cleanDest+string(os.PathSeparator)) && outPath != cleanDest {
+		outPath, err := zipTarget(destDir, f.Name)
+		if err != nil {
 			return false
 		}
 		rc, err := f.Open()
@@ -73,20 +80,14 @@ func extractZipSafe(data string, destDir string) error {
 	if err != nil {
 		return err
 	}
-	cleanDest := filepath.Clean(destDir)
-	if err := os.MkdirAll(cleanDest, 0700); err != nil {
+	if err := os.MkdirAll(destDir, 0700); err != nil {
 		return err
 	}
 	for _, f := range zr.File {
-		// Normalize Windows/Unix separators and block Zip Slip path traversal
 		isDir := f.FileInfo().IsDir() || strings.HasSuffix(f.Name, "/") || strings.HasSuffix(f.Name, "\\")
-		rel := filepath.Clean(strings.ReplaceAll(f.Name, "\\", "/"))
-		if strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) {
-			return fmt.Errorf("geçersiz arşiv yolu engellendi: %s", f.Name)
-		}
-		outPath := filepath.Join(cleanDest, rel)
-		if !strings.HasPrefix(outPath, cleanDest+string(os.PathSeparator)) && outPath != cleanDest {
-			return fmt.Errorf("arşiv yol kaçışı engellendi: %s", f.Name)
+		outPath, err := zipTarget(destDir, f.Name)
+		if err != nil {
+			return err
 		}
 		if isDir {
 			if err := os.MkdirAll(outPath, 0700); err != nil {
