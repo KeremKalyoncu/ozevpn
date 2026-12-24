@@ -453,7 +453,8 @@ export function showServiceNote(id) {
   if (!els.serviceRouteNote) return;
   const svc = (state.services || []).find((s) => s.id === id);
   const route = (state.appConfig && state.appConfig.service_routes && state.appConfig.service_routes[id]) || '';
-  els.serviceRouteNote.textContent = svc ? `${svcName(svc)}: ${t(`svc.note.${route || 'auto'}`)}` : '';
+  const note = id === 'browsers' && route === 'direct' ? 'browsersDirect' : route || 'auto';
+  els.serviceRouteNote.textContent = svc ? `${svcName(svc)}: ${t(`svc.note.${note}`)}` : '';
 }
 
 export async function refreshRunningServices() {

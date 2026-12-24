@@ -138,6 +138,7 @@ export const EN = {
   'svc.note.dpi': 'Blocks are bypassed with DPI tricks, keeping your local IP; voice and game (UDP) use the fast tunnel.',
   'svc.note.tunnel': 'Leaves through the fast tunnel via a European POP (voice and games included).',
   'svc.note.europe': "Web leaves through Tor's European (or chosen country) exit: slower, but a European IP. Falls back to the fast tunnel without Tor.",
+  'svc.note.browsersDirect': 'Browsers stay off the tunnel; blocked sites will not open. This also overrides the default Europe sites and the ones you moved to Europe. Services with their own route (e.g. Discord) keep it inside the browser too.',
   'svc.name.browsers': 'Web browsers',
   'svc.suggestedTag': '(suggested)',
   'svc.blockedTR': 'Blocked in Turkey',
