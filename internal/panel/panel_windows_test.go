@@ -16,6 +16,7 @@ import (
 	"unsafe"
 
 	"ozevpn/internal/config"
+	"ozevpn/internal/server"
 )
 
 func windowText(hwnd uintptr) string {
@@ -43,7 +44,7 @@ func open(t *testing.T, lang string, look ...Options) *fixture {
 	srv := httptest.NewUnstartedServer(nil)
 	srv.Config.Handler = fakeAPI(srv.Listener.Addr().String(), f.tunnel, f.store)
 	srv.Start()
-	o := Options{URL: srv.URL, Token: fakeToken, Version: "v0.0.0", OnAdvanced: func() { f.more <- true }, OnClosed: func() { f.closed <- true }}
+	o := Options{URL: srv.URL, Token: fakeToken, Version: server.AppVersion, OnAdvanced: func() { f.more <- true }, OnClosed: func() { f.closed <- true }}
 	if len(look) > 0 {
 		o.dpi, o.theme = look[0].dpi, look[0].theme
 	}
@@ -89,11 +90,21 @@ func (f *fixture) stateIs(prefix string) func() bool {
 // ready reports whether the power button would act now; its own thread owns the window's fields.
 func (f *fixture) ready() bool {
 	f.win.mu.Lock()
-	defer f.win.mu.Unlock()
-	return f.win.facts.pending == 0 && f.win.facts.status.State != "" && !f.win.facts.status.connecting()
+	ok := f.win.facts.pending == 0 && f.win.facts.status.State != "" && !f.win.facts.status.connecting()
+	f.win.mu.Unlock()
+	if ok {
+		// The buttons follow what the window last drew, which may still be the busy state.
+		_, _, _ = sendMessage.Call(f.win.hwnd, wmRefresh, 0, 0)
+	}
+	return ok
 }
 
-func (f *fixture) click(c *control) { _, _, _ = postMessage.Call(c.hwnd, bmClick, 0, 0) }
+// click sends what a pressed button sends its window. BM_CLICK gets lost when another window
+// takes the foreground during a test.
+func (f *fixture) click(c *control) {
+	id, _, _ := user32.NewProc("GetDlgCtrlID").Call(c.hwnd)
+	_, _, _ = postMessage.Call(f.win.hwnd, wmCommand, id, c.hwnd)
+}
 
 func (f *fixture) key(c *control, code uintptr) {
 	_, _, _ = postMessage.Call(c.hwnd, wmKeyDown, code, 0)

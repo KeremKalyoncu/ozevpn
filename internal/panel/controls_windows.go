@@ -22,7 +22,6 @@ const (
 	wmLButtonUp      = 0x0202
 	wmCaptureChanged = 0x0215
 	wmMouseLeave     = 0x02A3
-	bmClick          = 0x00F5
 	cbAddString      = 0x0143
 	cbGetCurSel      = 0x0147
 	cbResetContent   = 0x014B
@@ -363,6 +362,13 @@ func (p *window) setHot(c *control, hot bool) {
 	p.animate()
 }
 
+// press runs a button's command. BM_CLICK would do the same, but Windows may drop it when another
+// window becomes active at that moment.
+func (p *window) press(c *control) {
+	id, _, _ := user32.NewProc("GetDlgCtrlID").Call(c.hwnd)
+	p.command(int(id), 0)
+}
+
 // key handles what IsDialogMessage does not do for controls we draw. It returns true when the
 // message is used up.
 func (p *window) key(m *message) bool {
@@ -379,7 +385,7 @@ func (p *window) key(m *message) bool {
 		}
 		if c := p.byHandle[m.hwnd]; m.id == wmKeyDown && m.wParam == vkReturn && c != nil {
 			if c.isButton {
-				_, _, _ = sendMessage.Call(c.hwnd, bmClick, 0, 0)
+				p.press(c)
 				return true
 			}
 			if c.list != 0 && !c.isOpen() {
@@ -391,7 +397,7 @@ func (p *window) key(m *message) bool {
 	case wmSysChar:
 		// Alt+C connects and disconnects in both languages, as in the web panel.
 		if m.wParam == 'c' || m.wParam == 'C' {
-			_, _, _ = sendMessage.Call(p.powerButtonControl.hwnd, bmClick, 0, 0)
+			p.press(p.powerButtonControl)
 			return true
 		}
 	}
