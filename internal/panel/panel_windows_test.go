@@ -4,8 +4,10 @@ package panel
 
 import (
 	"errors"
+	"fmt"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -188,6 +190,47 @@ func TestRoutes(t *testing.T) {
 	}
 }
 
+// TestSummaryMatchesTheTiles: the counts and the "open now" line say what the tiles say, also while
+// a choice is still being saved and for a saved route the catalog does not offer.
+func TestSummaryMatchesTheTiles(t *testing.T) {
+	f := open(t, "tr")
+	tr := langs["tr"]
+	matches := func() bool {
+		counts := map[config.Route]int{}
+		for i, s := range f.win.services {
+			counts[offered(s)[f.picked(i)]]++
+		}
+		var want []string
+		for _, r := range summaryRoutes {
+			want = append(want, fmt.Sprintf("%s: %d", tr.short[r], counts[r]))
+		}
+		return windowText(f.win.sumsText.hwnd) == strings.Join(want, ", ")
+	}
+	check := func(when string) {
+		t.Helper()
+		if !matches() {
+			t.Errorf("%s: summary %q does not match the tiles", when, windowText(f.win.sumsText.hwnd))
+		}
+	}
+	check("at first")
+
+	youtube := slices.IndexFunc(f.win.services, func(s config.Service) bool { return s.ID == "youtube" })
+	steam := slices.IndexFunc(f.win.services, func(s config.Service) bool { return s.ID == "steam" })
+	_ = f.store.Update(func(c *config.Config) {
+		c.ServiceRoutes = map[string]config.Route{"youtube": config.RouteEurope, "steam": config.RouteDirect}
+	})
+	_, _, _ = postMessage.Call(f.win.hwnd, wmActivate, 1, 0)
+	f.await("takes the new routes", func() bool { return f.picked(steam) == 1 })
+	f.await("ignores a route YouTube does not offer", func() bool { return f.picked(youtube) == 0 && matches() })
+
+	f.choose(youtube, 2)
+	check("right after a choice")
+	f.await("saves it", func() bool {
+		return f.store.Get().ServiceRoutes["youtube"] == f.win.services[youtube].Routes[1] && f.ready()
+	})
+	check("after saving")
+}
+
 func TestKeyboard(t *testing.T) {
 	f := open(t, "en")
 	f.await("button ready", f.ready)
@@ -250,8 +293,11 @@ func TestLook(t *testing.T) {
 	dpi, _ := strconv.Atoi(os.Getenv("OZEVPN_PANEL_DPI"))
 	f := open(t, os.Getenv("OZEVPN_PANEL_LANG"), Options{dpi: dpi, theme: os.Getenv("OZEVPN_PANEL_THEME")})
 	_ = f.store.Update(func(c *config.Config) {
-		c.ServiceRoutes = map[string]config.Route{"discord": config.RouteDPI, "roblox": config.RouteTunnel, "youtube": config.RouteEurope, "steam": config.RouteDirect}
+		c.ServiceRoutes = map[string]config.Route{"discord": config.RouteDPI, "roblox": config.RouteTunnel, "wattpad": config.RouteEurope, "steam": config.RouteDirect}
 	})
+	if err := config.ValidateConfig(f.store.Get()); err != nil {
+		t.Fatal("the sample settings could not exist in the app: ", err)
+	}
 	if state := os.Getenv("OZEVPN_PANEL_STATE"); state != "" {
 		f.tunnel.set(state)
 	}

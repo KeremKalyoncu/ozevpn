@@ -1,43 +1,70 @@
 # OzeVPN — Arayüz Tasarım Sistemi (`docs/DESIGN.md`)
 
+OzeVPN'in iki yüzeyi vardır ve ikisi aynı görsel dili kullanır:
+
+| Yüzey | Kod | İçerik |
+| :--- | :--- | :--- |
+| Yerel ana pencere | `internal/panel` (Direct2D/DirectWrite + Win32 denetimleri) | Bağlan/kes, durum, servis yolları |
+| Web paneli ("Diğer ayarlar") | `web/` | Öteki bütün ayarlar, kurulum sihirbazı, güncelleme |
+
+Renkte tek kaynak `web/style.css` dosyasıdır; `internal/panel/scene_windows.go` içindeki `darkPalette` ve `lightPalette` ondan alınır. Bir token değişirse iki dosya ve bu tablo birlikte güncellenir.
+
 ## Kimlik
-- **Görsel Dil:** *Signal Cockpit (Canlı Sinyal Kokpiti)* — üstte tam genişlik Yatay Tünel Komuta Şeridi ve gerçek veriye bağlı Canlı Tünel Rota Şeması; altında sade iki sütunlu kontrol alanı.
-- **Kişilik:** Atik, kontrollü ve teknik; emoji karmaşası veya gereksiz kart katmanları kullanılmaz.
+- Koyu, sakin yüzeyler; tek vurgu rengi yeşil. Vaşak logosu aynı zamanda bağlan düğmesidir.
+- Renk yalnız anlam taşır: durum ya da servisin yolu. Hiçbir bilgi yalnız renkle verilmez, yanında metni de vardır.
+- Emoji ve süs amaçlı kart kullanılmaz.
+
+## Renk token'ları
+| Token | Koyu | Açık | Kullanım |
+| :--- | :--- | :--- | :--- |
+| `--bg-canvas` | `#070b0f` | `#f3f6f5` | Ana arka plan |
+| `--bg-surface` | `#0e141c` | `#ffffff` | Kart yüzeyi |
+| `--bg-surface-2` | `#141c27` | `#f6f9f8` | Kart içindeki kutu, kutucuk, düğme, açık menü |
+| `--bg-surface-3` | `#1b2533` | `#ebf1ef` | Üzerine gelinen ya da menüde işaretli satır |
+| `--bg-inset` | `#080c12` | `#eef3f1` | Basılı düğme, günlük alanı |
+| `--border-subtle` | `rgba(148,163,184,0.14)` | `rgba(15,23,42,0.10)` | Kart ve kutu kenarı, ayırıcı çizgi |
+| `--border-control` | `rgba(148,163,184,0.26)` | `rgba(15,23,42,0.22)` | Düğme ve açılır liste kenarı, "Otomatik" yolunun rengi |
+| `--border-hover` | `rgba(16,185,129,0.55)` | `rgba(5,150,105,0.55)` | Üzerine gelinen denetimin kenarı |
+| `--text-primary` | `#eef4f2` | `#0b1418` | Ana metin, veri |
+| `--text-secondary` | `#98a8b8` | `#475569` | Etiket, açıklama, "Direkt" yolunun rengi |
+| `--signal-accent` | `#10b981` | `#059669` | Seçili sekme, anahtar, birincil düğme |
+| `--signal-text` | `#6ee7b7` | `#047857` | Sürüm ve süre rozetindeki metin |
+| `--status-ok` | `#10b981` | `#047857` | Bağlı, açık uygulama noktası, "Tünel" yolu |
+| `--status-warn` | `#f59e0b` | `#b45309` | Bağlanıyor, "Engelli" rozeti |
+| `--status-danger` | `#fb7185` | `#be123c` | Hata |
+| `--route-dpi` | `#38bdf8` | `#0369a1` | "DPI kırıcı" yolu |
+| `--route-europe` | `#a78bfa` | `#6d28d9` | "Avrupa" yolu |
+| `--focus-ring` | `#34d399` | `#059669` | Klavye odağı |
+
+Yerel pencerede farklar:
+- Açık temada küçük rozet metinleri koyulaştırılmıştır (`okText` `#065f46`, `warnText` `#92400e`). `TestTextContrast` metin kontrastını denetler.
+- Windows'un yüksek karşıtlık temasında yalnız sistem renkleri kullanılır.
 
 ## Tipografi
-- **Arayüz (Sans):** `'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif` (harici font/CDN isteği yok, tam Türkçe glif desteği).
-- **Ağ & Telemetri (Mono):** `'Cascadia Mono', 'JetBrains Mono', Consolas, ui-monospace, monospace` — IP, port, alan adı, gecikme (`ms`), hız (`Mbps`) ve çalışma süresi (`tabular-nums`) verileri için kullanılır.
-- **Ölçek:** `h1` `1.25rem` (`700`, `-0.02em`), Kokpit Durum Başlığı `1.35rem` (`700`), Bölüm Başlığı `0.95rem` (`650`), Gövde `0.85rem` (`1.48` satır yüksekliği), Mikro Etiket `0.72rem` (uppercase, `+0.06em`).
+| Aile | Yazı tipi | Kullanım |
+| :--- | :--- | :--- |
+| Arayüz | Segoe UI Variable, yoksa Segoe UI | Bütün metin |
+| Veri | Cascadia Mono, yoksa Consolas | Süre, hız, gecikme, sürüm, IP |
+| Simge | Yerel pencere: Segoe Fluent Icons, yoksa Segoe MDL2 Assets. Web: `web/index.html` içindeki `24×24` SVG sprite | Düğme simgeleri |
 
-## Renk ve Yüzey Token'ları
-| Semantik Rol | Koyu Tema (Obsidian Cockpit) | Açık Tema (Cool Porcelain) | Kullanım Kuralı |
-| :--- | :--- | :--- | :--- |
-| `--bg-canvas` | `#080b10` | `#f2f5f9` | Ana arka plan |
-| `--bg-surface` | `#0f141d` | `#ffffff` | Birincil panel yüzeyi |
-| `--bg-surface-2` | `#151c28` | `#f7f9fc` | Etkileşimli satır / input / seçili sekme |
-| `--bg-inset` | `#06080d` | `#edf2f7` | Günlük konsolu ve telemetri yuvası |
-| `--border-subtle` | `rgba(148,163,184,0.14)` | `rgba(15,23,42,0.10)` | Panel kenarı ve hairline ayırıcılar |
-| `--border-control` | `rgba(148,163,184,0.28)` | `rgba(15,23,42,0.22)` | Input, select ve ikincil buton sınırı |
-| `--text-primary` | `#eef2f7` | `#0b1220` | Ana metin (WCAG AA+ kontrast) |
-| `--text-secondary` | `#9aa7bc` | `#475569` | Yardımcı açıklama ve etiketler |
-| `--signal-accent` | `#0ea5e9` | `#0284c7` | Birincil CTA, aktif mod ve sinyal bağlantısı |
-| `--status-ok` | `#22c55e` | `#059669` | Aktif şifreli tünel ve erişilebilir hedef |
-| `--status-warn` | `#f59e0b` | `#b45309` | Bağlanıyor / orta gecikme uyarısı |
-| `--status-danger` | `#f43f5e` | `#be123c` | Hata, kopukluk ve yıkıcı işlem onayı |
-| `--route-dpi` / `--route-europe` | `#38bdf8` / `#a78bfa` | `#0369a1` / `#6d28d9` | Servis Yolları kutucuk şeridi ve özet noktası (Direkt `--text-secondary`, Tünel `--status-ok`) |
+Yerel pencerede boyutlar (96 DPI): durum başlığı 20, uygulama adı 17, kart başlığı 15, gövde ve düğme 13, veri 12, etiket 11,5, "Engelli" rozeti 11. Harici yazı tipi ya da CDN isteği yoktur.
 
-- **Radius Ölçeği:** `--radius-sm: 6px`, `--radius-md: 10px`, `--radius-lg: 14px`, `--radius-pill: 999px`.
-- **Spacing Ölçeği:** `4 / 8 / 12 / 16 / 20 / 24 px`.
+## Biçim
+- **Köşe:** küçük kutu ve düğme 8, kutucuk 12, kart 18, rozet tam yuvarlak; bağlan düğmesi 32.
+- **Bağlan düğmesi:** 122 × 122, içinde 86'lık vaşak. Bağlıyken çevresinde ikinci bir halka, bağlanırken yavaşça genişleyip solan sarı halka vardır.
 
-## Yerel Ana Pencere (`internal/panel`)
-- **Renkler:** `scene_windows.go` içindeki `darkPalette` / `lightPalette`; değerler yukarıdaki tablodan değil, panelin bugün kullandığı `web/style.css` dosyasından alınır (yeşil vurgu). Yüksek karşıtlıkta Windows'un sistem renkleri kullanılır. `TestTextContrast` metin kontrastını denetler.
-- **Yerleşim:** `geometry.go`, 96 DPI biriminde; solda bağlantı kartı, sağda üç sütun servis kutucuğu. Pencere ekrana sığmazsa ölçek küçülür. `TestTextsFit` iki dilde de sığmayan metni yakalar.
-- **Durumlar:** Üzerine gelme 140 ms geçişlidir, basılı ve klavye odağı ayrı görünür; odak halkası yalnız klavye kullanılırken çizilir. Windows animasyonları kapalıysa hareket yoktur.
+## Yerel ana pencere
+- **Yerleşim (`geometry.go`):** üstte logo, ad, sürüm ve **Diğer ayarlar**; solda bağlantı kartı (düğme, durum ve süre, açıklama, Çıkış, Kapsam, Canlı trafik, Web gecikmesi, **Ölç**); sağda **Servis yolları** kartı (açıklama, yol özeti, "Şu an açık" satırı, üç sütun kutucuk). Katalog büyürse sütun eklenir.
+- **Ölçek:** monitörün ölçeğini izler; pencere ekrana sığmazsa küçülür. `TestTextsFit` iki dilde sığmayan sabit metni yakalar.
+- **Kutucuk:** kutucuğun tamamı bir açılır listedir. Sol kenar yolun rengidir; "Engelli" rozeti ve açık uygulamanın yeşil noktası üst satırdadır. Yolun açıklaması, üzerine gelince ya da klavye odağında kartın üstündeki açıklama satırında çıkar.
+- **Yol menüsü:** her satırda yolun renk karesi ve adı vardır; kataloğun önerdiği yol "(önerilen)" yazar. İşaretli satırın zemini açılır ve solunda yeşil çizgi görünür. Kapalı kutucukta "(önerilen)" yazmaz.
+- **Yol özeti:** sayılar ve "Şu an açık" satırı kayıtlı ayardan değil, kutucukların gösterdiği yollardan hesaplanır (`TestSummaryMatchesTheTiles`).
+- **Hareket:** üzerine gelme geçişi 140 ms'dir. Windows animasyonları kapalıysa hareket yoktur.
+- **Klavye ve ekran okuyucu:** denetimler gerçek Win32 denetimidir. Tab ve ok tuşları, Enter, Alt+harf ve `Alt+C` (bağlan/kes) çalışır. Odak halkası yalnız klavye kullanılırken görünür. Durum, açıklama ve gecikme değişince duyurulur; süre ve hız duyurulmaz.
+- **Tema:** Windows'un temasını izler; ayrı tema düğmesi yoktur.
 
-## Yerleşim, Hareket ve Erişilebilirlik
-- **Üst Çubuk:** Tek satır `47–56px` — solda kalkan logosu + `OzeVPN v6`; sağda `Oyun TUN`, tema düğmesi ve ikincil eylemleri toplayan erişilebilir `Araçlar` açılır menüsü.
-- **Komuta Şeridi:** Güç Çekirdeği + Canlı Tünel Rota Şeması (`Cihaz → Katman → Tünel → Çıkış`) + tek satır Ağ/DNS/IPv6 + `IP Gizle`.
-- **Responsive & Bütçe:** Masaüstünde `minmax(360px, 420px) minmax(0, 1fr)`, `<= 960px` tek sütun, mobil dokunma hedefleri `>= 44px`, toplam gömülü `web/*` varlıkları `<= 220 KB` (`TestWebUIBudgetAndAccessibilityContract`).
-- **Motion:** Yalnız GPU-composited `transform` ve `opacity` (`140ms`/`220ms`); `prefers-reduced-motion: reduce` altında devre dışı kalır.
-- **Etkileşim & Klavye:** Erişilebilir `role="switch"` anahtarları, en fazla 3 görünür `aria-live="polite"` toast, modal odak geri dönüşü (`#powerBtn`) ve klavye kısayolları (`Alt+C`, `Alt+T`, `/`, `Escape`).
-- **İkonlar:** Tek tutarlı `24×24`, `1.75px` stroke inline SVG sprite (`web/index.html`), sıfır OS emojisi.
+## Web paneli
+- **Yerleşim:** en fazla 860 px genişlikte tek sütun; üst çubuk (dil, tema, **Araçlar** menüsü) ve dört sekme (Bağlantı, Siteler & Test, Ağ & Gelişmiş, Günlük). 720 px altında sekmeler iki sütuna, kutucuklar tek sütuna iner; yol listeleri en az 44 px yüksekliktedir.
+- **Hareket:** geçişler 180 ms'dir; `prefers-reduced-motion: reduce` altında kapanır.
+- **Klavye ve erişilebilirlik:** `Alt+C` bağlan/kes, `Alt+T` siteleri test et, `/` Site Kurtarıcı, `Escape` kapat. Aynı anda en fazla 3 bildirim görünür; pencere kapanınca odak geri döner.
+- **Bütçe:** gömülü `web/*` toplamı en fazla 220 KB'tır (`TestWebUIBudgetAndAccessibilityContract`).

@@ -475,6 +475,7 @@ func (p *window) refresh() {
 	if f.pending == 0 && p.showRoutes(f.routes) {
 		changed = true
 	}
+	f.routes = p.tileRoutes()
 	before := p.shown
 	p.shown = p.text.view(f, p.services, countryNames(p.text.code))
 	if !changed && reflect.DeepEqual(before, p.shown) {
@@ -497,6 +498,16 @@ func (p *window) showRoutes(routes map[string]config.Route) (changed bool) {
 		}
 	}
 	return changed
+}
+
+// tileRoutes are the routes the tiles show. The summary is made from them, not from the saved
+// settings, which a choice reaches later.
+func (p *window) tileRoutes() map[string]config.Route {
+	routes := make(map[string]config.Route, len(p.services))
+	for i, s := range p.services {
+		routes[s.ID] = offered(s)[p.selected[i]]
+	}
+	return routes
 }
 
 func (p *window) isRunning(id string) bool { return slices.Contains(p.shown.running, id) }
@@ -659,7 +670,7 @@ func (p *window) command(id, code int) {
 		}
 		p.selected[i], p.resting[i] = int(n), true
 		_, _, _ = setTimer.Call(p.hwnd, uintptr(id), choiceDelayMS, 0)
-		p.renderAll()
+		p.refresh()
 	}
 }
 
