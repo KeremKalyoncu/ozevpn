@@ -242,6 +242,20 @@ func (b *Brander) scan() {
 	}
 }
 
+var (
+	ownMu   sync.Mutex
+	ownIcon = &Brander{icons: map[uint32]iconPair{}}
+)
+
+// Brand gives one of OzeVPN's own windows the same icon and taskbar button as the web panel.
+func Brand(hwnd uintptr) {
+	exe, _ := os.Executable()
+	setIdentity(hwnd, exe)
+	ownMu.Lock()
+	defer ownMu.Unlock()
+	ownIcon.ensureIcon(hwnd)
+}
+
 func topLevelWindows() []uintptr {
 	enumMu.Lock()
 	defer enumMu.Unlock()

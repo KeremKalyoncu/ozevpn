@@ -137,7 +137,7 @@ func afterInstanceUp(o launchOptions, addr string, wantPanel, connect bool) {
 		}
 	}
 	if wantPanel {
-		showPanel(panelURL(addr, o.tokenPath))
+		showInstancePanel(panelURL(addr, o.tokenPath))
 	}
 }
 
@@ -277,7 +277,7 @@ func chooseListenAddr(store *config.Store, addr string, explicit bool) (string, 
 func showExistingInstance(cfgPath, tokenPath, addrFlag string, quiet bool) {
 	o := launchOptions{cfgPath: cfgPath, tokenPath: tokenPath, addrFlag: addrFlag}
 	if addr, ok := findInstance(o, 15*time.Second); ok && !quiet {
-		showPanel(panelURL(addr, tokenPath))
+		showInstancePanel(panelURL(addr, tokenPath))
 	}
 }
 

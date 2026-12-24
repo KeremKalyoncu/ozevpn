@@ -52,6 +52,7 @@ type Tray struct {
 	lastState      VisualState
 	lastTooltip    string
 	taskbarMsg     uint32
+	openMsg        uint32
 	stopCh         chan struct{}
 	doneCh         chan struct{}
 	closed         bool
@@ -95,6 +96,10 @@ const (
 	tpmLeftAlign   = 0x0000
 	tpmBottomAlign = 0x0020
 	tpmRightButton = 0x0002
+
+	msgfltAllow     = 1
+	smtoAbortIfHung = 2
+	trayClassName   = "OzeVPNTrayWindowClass"
 
 	cmdOpenPanel      = 1001
 	cmdToggleConnect  = 1002
@@ -199,6 +204,30 @@ func Start(opts Options) *Tray {
 	return t
 }
 
+func registerOpenMessage() uint32 {
+	name, _ := syscall.UTF16PtrFromString("OzeVPNOpenPanel")
+	id, _, _ := procRegisterWindowMessageW.Call(uintptr(unsafe.Pointer(name)))
+	return uint32(id)
+}
+
+// AskOpenPanel asks the OzeVPN that already runs, even elevated, to show its own panel. It is
+// false when there is no tray icon or that version does not know the request.
+func AskOpenPanel() bool {
+	name, _ := syscall.UTF16PtrFromString(trayClassName)
+	hwnd, _, _ := user32.NewProc("FindWindowW").Call(uintptr(unsafe.Pointer(name)), 0)
+	return askWindow(hwnd)
+}
+
+func askWindow(hwnd uintptr) bool {
+	id := registerOpenMessage()
+	if hwnd == 0 || id == 0 {
+		return false
+	}
+	var answer uintptr
+	ok, _, _ := user32.NewProc("SendMessageTimeoutW").Call(hwnd, uintptr(id), 0, 0, smtoAbortIfHung, 2000, uintptr(unsafe.Pointer(&answer)))
+	return ok != 0 && answer == 1
+}
+
 // Stop removes the tray icon and cleanly terminates the Win32 message loop.
 func (t *Tray) Stop() {
 	if t == nil {
@@ -229,7 +258,7 @@ func (t *Tray) runLoop() {
 	defer close(t.doneCh)
 
 	hInst, _, _ := procGetModuleHandleW.Call(0)
-	className, _ := syscall.UTF16PtrFromString("OzeVPNTrayWindowClass")
+	className, _ := syscall.UTF16PtrFromString(trayClassName)
 	winTitle, _ := syscall.UTF16PtrFromString("OzeVPN v6 Tray")
 
 	wc := wndClassExW{
@@ -244,6 +273,8 @@ func (t *Tray) runLoop() {
 	tbMsg, _, _ := procRegisterWindowMessageW.Call(uintptr(unsafe.Pointer(tbMsgName)))
 	t.taskbarMsg = uint32(tbMsg)
 
+	t.openMsg = registerOpenMessage()
+
 	hwnd, _, _ := procCreateWindowExW.Call(
 		0,
 		uintptr(unsafe.Pointer(className)),
@@ -254,6 +285,10 @@ func (t *Tray) runLoop() {
 	if hwnd == 0 {
 		return
 	}
+
+	// Windows drops messages from a normal process to this elevated one unless allowed. All this
+	// one can do is open the panel.
+	_, _, _ = user32.NewProc("ChangeWindowMessageFilterEx").Call(hwnd, uintptr(t.openMsg), msgfltAllow, 0)
 
 	cx, _, _ := procGetSystemMetrics.Call(smCxSmIcon)
 	cy, _, _ := procGetSystemMetrics.Call(smCySmIcon)
@@ -478,6 +513,10 @@ func trayWndProc(hwnd uintptr, uMsg uint32, wParam uintptr, lParam uintptr) uint
 			// Explorer restarted — re-register tray icon automatically!
 			t.addOrUpdateIcon(nimAdd)
 			return 0
+		}
+		if t.openMsg != 0 && uMsg == t.openMsg && t.opts.OnOpenPanel != nil {
+			go t.opts.OnOpenPanel()
+			return 1
 		}
 		switch uMsg {
 		case wmTrayRefresh:

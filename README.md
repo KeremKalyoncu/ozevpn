@@ -87,6 +87,8 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 
 OzeVPN yalnız yönetici izniyle çalışır; izin verilmezse başlamaz. Kaldırmak için *Ayarlar → Uygulamalar → OzeVPN* ya da `.\OzeVPN.exe -uninstall`.
 
+Açılan küçük pencerede bağlanır, hızı görür ve servislerin yolunu seçersin. Mod, Site Kurtarıcı, DNS, Kill Switch ve diğer ayarlar **Diğer ayarlar…** düğmesiyle tarayıcı penceresinde açılır.
+
 **Android 10+ (root gerekmez):** aynı sayfadan `OzeVPN-Android-arm64.apk` dosyasını indir (emin değilsen `OzeVPN-Android-universal.apk`).
 
 **Winget:** başvuru [incelemede](https://github.com/microsoft/winget-pkgs/pull/491333), henüz yayında değil.

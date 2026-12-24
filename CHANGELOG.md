@@ -5,6 +5,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 ## [Unreleased]
 
 ### Added
+- **Yerel ana pencere:** OzeVPN artık tarayıcı yerine küçük bir Windows penceresi açar: bağlan/kes, durum, hız, web gecikmesi (oyun ya da ses pingi değildir) ve servis yolları. Türkçe/İngilizcedir; Windows'un açık/koyu ve yüksek karşıtlık temasını izler, klavyeyle kullanılır. Pencere yaklaşık 2 MB bellek ekler, Edge paneli açıkken yaklaşık 330 MB tutuyordu. Öteki bütün ayarlar yerinde duruyor: **Diğer ayarlar…** düğmesi eski paneli Edge'de açar. Kurulum sihirbazı ve güncelleme bildirimi de o panelde açılır.
 - **Uygulama günlüğü (`ozevpn.log`):** Bağlanma, kopma, sing-box/Tor kapanmaları (bilerek mi, kendiliğinden mi), yeniden başlatmalar, kural yenilemeleri, uyku/uyanma ve ağ değişimleri saatleriyle kaydedilir; kopmanın nedenini ayırt etmek içindir. Ayar dosyasının klasöründe durur, en fazla 2 × 1 MB'tır ve ziyaret edilen siteleri, IP adreslerini, kullanıcı adını, dosya yollarını ve anahtarları içermez.
 - **Ses ve tünel kesintisi kaydı:** Discord sesinin başlaması, bitmesi ve yanıtsız kalması, tünelin tümünün yanıt vermemesi ve sing-box hata sayıları günlüğe yazılır. Böylece sing-box çalışırken tünelin ölmesi de görünür. Bilgi sing-box'ın bu bilgisayardaki bağlantı listesinden okunur, dışarıya istek gönderilmez; adresler ve uygulama yolları yazılmaz.
 

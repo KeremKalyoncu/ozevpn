@@ -1,4 +1,4 @@
-package main
+package panel
 
 import (
 	"encoding/json"
@@ -18,6 +18,8 @@ type fakeTunnel struct {
 	mu        sync.Mutex
 	state     string
 	connected time.Time
+	startErr  error
+	reloads   int
 }
 
 func (f *fakeTunnel) set(state string) {
@@ -30,7 +32,7 @@ func (f *fakeTunnel) Status() engine.EngineState {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	st := engine.EngineState{State: f.state, IsAdmin: true, SingBoxReady: true}
-	if f.state == "connected" {
+	if f.state == "Connected" {
 		up := int64(time.Since(f.connected).Seconds())
 		st.Running, st.UptimeSec = true, up
 		st.DownBytesPerSec, st.UpBytesPerSec = 1_200_000+up%7*350_000, 90_000+up%5*40_000
@@ -39,19 +41,28 @@ func (f *fakeTunnel) Status() engine.EngineState {
 }
 
 func (f *fakeTunnel) Start(config.Config) ([]string, error) {
-	f.set("connecting")
+	f.set("Connecting")
 	time.Sleep(time.Second)
-	f.set("connected")
+	if f.startErr != nil {
+		f.set("Disconnected")
+		return nil, f.startErr
+	}
+	f.set("Connected")
 	return nil, nil
 }
-func (f *fakeTunnel) Stop()                                       { f.set("disconnected") }
-func (f *fakeTunnel) EmergencyReset()                             { f.Stop() }
-func (f *fakeTunnel) ReloadRouting(config.Config) (string, error) { return "", nil }
-func (f *fakeTunnel) RotateTorIdentity() (string, error)          { return "", nil }
-func (f *fakeTunnel) TorGeoFiles() (string, string)               { return "", "" }
-func (f *fakeTunnel) ProbeProxies() map[config.Route]*url.URL     { return nil }
-func (f *fakeTunnel) OpSeq() uint64                               { return 0 }
-func (f *fakeTunnel) StopForHandoff() bool                        { return false }
+func (f *fakeTunnel) Stop()           { f.set("Disconnected") }
+func (f *fakeTunnel) EmergencyReset() { f.Stop() }
+func (f *fakeTunnel) ReloadRouting(config.Config) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.reloads++
+	return "", nil
+}
+func (f *fakeTunnel) RotateTorIdentity() (string, error)      { return "", nil }
+func (f *fakeTunnel) TorGeoFiles() (string, string)           { return "", "" }
+func (f *fakeTunnel) ProbeProxies() map[config.Route]*url.URL { return nil }
+func (f *fakeTunnel) OpSeq() uint64                           { return 0 }
+func (f *fakeTunnel) StopForHandoff() bool                    { return false }
 
 type fakeStore struct {
 	mu  sync.Mutex
@@ -71,12 +82,12 @@ func (s *fakeStore) Update(fn func(*config.Config)) error {
 	return nil
 }
 
-// fakeAPI is the real API handler over the stand-in tunnel; only the endpoints that would reach
-// the internet are replaced.
-func fakeAPI(addr string) http.Handler {
-	cfg := config.DefaultConfig()
-	cfg.SetupCompleted, cfg.DisableUpdateCheck, cfg.DisableStartupNetProbe = true, true, true
-	api := server.NewHandler(server.Options{Store: &fakeStore{cfg: cfg}, Engine: &fakeTunnel{state: "disconnected"}, ListenAddr: addr})
+const fakeToken = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+// fakeAPI is the real API handler, session token included, over the stand-in tunnel; only the
+// endpoint that would reach the internet is replaced.
+func fakeAPI(addr string, tunnel *fakeTunnel, store *fakeStore) http.Handler {
+	api := server.NewHandler(server.Options{Store: store, Engine: tunnel, ListenAddr: addr, SessionToken: fakeToken})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/probe" {
 			w.Header().Set("Content-Type", "application/json")

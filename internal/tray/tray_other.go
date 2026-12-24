@@ -24,6 +24,10 @@ type Options struct {
 
 type Tray struct{}
 
-func Start(opts Options) *Tray                 { return &Tray{} }
+func Start(opts Options) *Tray { return &Tray{} }
+
+// AskOpenPanel is false outside Windows.
+func AskOpenPanel() bool { return false }
+
 func (t *Tray) Stop()                          {}
 func (t *Tray) Notify(title, text string) bool { return false }

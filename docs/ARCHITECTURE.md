@@ -40,3 +40,8 @@
 ## ADR-010: Bellek Tasarrufu (Lazy Tor + `GOMEMLIMIT`/`GOGC`) ve Modern QUIC/Mux Taşıma Katmanı
 - **Karar:** `hybrid_eu` modunda ülke seçili değilken `tor.exe` başlangıçta çalıştırılmaz; `lazyTorProxy` ilk AB-kilitli domain isteğinde Tor'u uyandırır ve 15 dk boşta kalınca kapatır. `OzeVPN.exe` (`32 MiB`) ve alt süreç `sing-box.exe` (`GOMEMLIMIT=48MiB`, `GOGC=50`) yumuşak bellek tavanlarıyla çalışır. Özel sunucularda `hysteria2://`, `tuic://` (QUIC BBR/Brutal), VLESS için opsiyonel `?mux=1`/`?tfo=1` ve yapılandırılabilir WireGuard/TUN MTU (`1280/1360/1400/1420`) eklendi.
 - **Gerekçe:** Boşta RAM tüketimini önemli ölçüde düşürür ve kayıplı/sansürlü hatlarda `ssthresh` düşüşüne karşı modern QUIC/BBR taşıma seçenekleri sunar.
+
+## ADR-011: Yerel Ana Pencere (Saf Go + Win32), Gelişmiş Ayarlar Web Panelinde
+- **Karar:** `internal/panel`, uygulama sürecinin içinde standart Win32 denetimleriyle ana pencereyi açar ve web paneliyle aynı yerel API'yi kullanır. Kurulum sihirbazı, güncelleme bildirimi ve diğer ayarlar web panelinde kalır; pencere açılamazsa da web paneli açılır. İkinci kez başlatılan `OzeVPN.exe`, çalışan örneğe tepsi penceresi üzerinden "paneli aç" iletisi gönderir (`tray.AskOpenPanel`); eski sürüm yanıt vermezse web panelini açar.
+- **Gerekçe:** Aynı ekran Edge'de 11 süreç ve yaklaşık 332 MB özel bellek tutuyordu; yerel pencere sürece yaklaşık 2 MB ekler (2026-12-24 ölçümü). Dış modül gerekmez.
+- **Ayrıntı:** Her yol değişikliği sing-box'ı yeniden başlattığı için seçim 0,7 saniye bekledikten sonra uygulanır; ok tuşlarıyla listede gezmek bağlantıyı tekrar tekrar kesmez.

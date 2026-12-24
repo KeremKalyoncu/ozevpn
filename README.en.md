@@ -87,6 +87,8 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 
 OzeVPN runs only with administrator rights and does not start without them. To remove it use *Settings → Apps → OzeVPN* or `.\OzeVPN.exe -uninstall`.
 
+The small window that opens connects, shows the speed and sets the route of each service. Mode, Site Rescue, DNS, Kill Switch and the other settings open in a browser window through **More settings…**.
+
 **Android 10+ (no root):** download `OzeVPN-Android-arm64.apk` from the same page (`OzeVPN-Android-universal.apk` if unsure).
 
 **Winget:** the submission is [in review](https://github.com/microsoft/winget-pkgs/pull/491333) and not published yet.

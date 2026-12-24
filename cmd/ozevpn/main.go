@@ -161,7 +161,7 @@ func watchAppLaunches(store *config.Store, eng *engine.Manager, t *tray.Tray) {
 	}).Run(context.Background())
 }
 
-func startSystemTray(store *config.Store, eng *engine.Manager, authURL string, gracefulExit func()) *tray.Tray {
+func startSystemTray(store *config.Store, eng *engine.Manager, w *mainWindow, gracefulExit func()) *tray.Tray {
 	return tray.Start(tray.Options{
 		GetVisualState: func() (tray.VisualState, string) {
 			st := eng.Status()
@@ -174,9 +174,8 @@ func startSystemTray(store *config.Store, eng *engine.Manager, authURL string, g
 				return tray.StateDisconnected, "OzeVPN — Bağlı Değil"
 			}
 		},
-		OnOpenPanel: func() {
-			showPanel(authURL)
-		},
+		OnOpenPanel:         w.open,
+		OnNotificationClick: w.openFromNotice,
 		OnToggleConnect: func() {
 			if eng.Status().Running {
 				server.RecordDisconnect()
@@ -377,6 +376,7 @@ func main() {
 		IdleTimeout:       60 * time.Second,
 	}
 	var trayHandle *tray.Tray
+	closeNativePanel := func() {}
 	gracefulExit := func() {
 		// First: main may return as soon as the listener closes.
 		slog.Info("app_stop")
@@ -422,6 +422,7 @@ func main() {
 		// Keep main() from returning when ListenAndServe reports ErrServerClosed below: this
 		// goroutine owns the process until it calls os.Exit after the watchdog.
 		handingOff.Store(true)
+		closeNativePanel() // it belongs to this version
 		if trayHandle != nil {
 			trayHandle.Stop()
 		}
@@ -454,12 +455,15 @@ func main() {
 		OnUpdateStaged: onUpdateStaged,
 	})
 
+	stillRunning := func() { hintStillRunning(store, trayHandle.Notify) }
+	mainWin, nativePanel := newMainWindow(store, listenAddr, authURL, sessionToken, stillRunning)
+	closeNativePanel = nativePanel.Close
 	if !*noTray {
-		trayHandle = startSystemTray(store, eng, authURL, gracefulExit)
+		trayHandle = startSystemTray(store, eng, mainWin, gracefulExit)
 		go watchAppLaunches(store, eng, trayHandle)
 	}
 	// Runs in the long-lived instance, so it also brands windows that a second launch opened.
-	panelWindows = appwin.Start(uiProfileDir(), func() { hintStillRunning(store, trayHandle.Notify) })
+	panelWindows = appwin.Start(uiProfileDir(), stillRunning)
 
 	// Before autoconnect, so the first connection already uses the last good signed catalog.
 	startCatalogUpdates(store, filepath.Dir(cfgPath))
@@ -468,6 +472,7 @@ func main() {
 	// tray shows a notification once; clicking it opens the panel, which shows the details.
 	server.StartAutoUpdateCheck(context.Background(), store, func(latest, _ string) {
 		if trayHandle != nil {
+			mainWin.updateNews.Store(true)
 			if !trayHandle.Notify("OzeVPN "+latest+" yayımlandı",
 				"Yeni sürüm hazır. Ayrıntılar ve kurulum için tıklayıp paneli aç.") {
 				slog.Warn("update_notify_failed", "latest", latest)
@@ -488,7 +493,7 @@ func main() {
 	if !*noBrowser && !*silent {
 		go func() {
 			time.Sleep(400 * time.Millisecond)
-			showPanel(authURL)
+			mainWin.open()
 		}()
 	}
 
