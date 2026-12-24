@@ -102,7 +102,7 @@ Açılan küçük pencerede bağlanır, hızı görür ve servislerin yolunu se�
 <br>
 
 ```powershell
-# Gereksinimler: Go 1.26.11+ (Windows amd64) ve BINARY_CHECKSUMS.txt ile eşleşen bin/ ikilileri
+# Gereksinimler: Go 1.26.11+ (Windows amd64; 1.27.5 araç zincirini Go kendisi indirir) ve BINARY_CHECKSUMS.txt ile eşleşen bin/ ikilileri
 go run ./cmd/ozevpn
 
 # Biçim, statik analiz, yarış algılayıcı ve tüm testler
@@ -119,7 +119,7 @@ go run ./tools/bench -samples 10 -bytes 3000000
 .\scripts\build-single-exe.ps1
 ```
 
-- **Tüm Ev (OpenWrt Router — `sing-box 1.14+` + SQM/CAKE):** Panelden `sing-box-openwrt.json` dışa aktarın ve [router/openwrt-setup.sh](router/openwrt-setup.sh) ile [router/README.md](router/README.md) adımlarını izleyin.
+- **Tüm Ev (OpenWrt Router — `sing-box 1.14+` + SQM/CAKE):** *Diğer ayarlar → Ağ & Gelişmiş* sekmesinden `sing-box-openwrt.json` dışa aktarın ve [router/openwrt-setup.sh](router/openwrt-setup.sh) ile [router/README.md](router/README.md) adımlarını izleyin.
 - **Kendi Avrupa VPS'in (WireGuard + PQ PSK + BBR + UFW):** Ubuntu/Debian sunucuda [vps/setup-vps.sh](vps/setup-vps.sh) betiğini çalıştırın — default-deny UFW, SSH sertleştirme, Cloud Metadata (`169.254.0.0/16`) engeli, `chrony` ve `unattended-upgrades` otomatik kurulur.
 
 > **Üretilmiş kaynak notu:** `cmd/ozevpn/rsrc_windows_amd64.syso` dosyası Windows EXE ikonu ve sürüm kaynağı için `assets/ozevpn.rc` dosyasından (`windres`) üretilir; elle düzenlenmez. Sürüm yükseltirken `.rc` ile birlikte `.syso` da yeniden üretilmelidir: `cmd/ozevpn/versionres_test.go` ikisinin de `server.AppVersion` ile aynı olduğunu denetler ve unutulursa CI'ı kırar. İkonlar `go run ./tools/genicon` ile `assets/` içine yenilenebilir.

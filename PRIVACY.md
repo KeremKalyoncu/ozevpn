@@ -2,19 +2,19 @@
 
 ## 1. Yerel Çalışma & Sıfır Telemetri
 - OzeVPN'in **kendi merkezi sunucusu, kullanıcı hesabı veritabanı, analitik SDK'sı veya reklam/izleyici kütüphanesi yoktur.**
-- Kontrol paneli yalnızca yerel makinede (`127.0.0.1:7777`) çalışır ve `go.mod` sıfır üçüncü parti Go modülü içerir.
+- Ana pencere ve web paneli yalnızca yerel makinede (`127.0.0.1:7777`) çalışan yerel API'yi kullanır; `go.mod` sıfır üçüncü parti Go modülü içerir.
 - Web arayüzü harici CDN, font veya script yüklemez (`Content-Security-Policy: default-src 'self'`).
 
 ## 2. Harici Ağ Çağrıları ve Güven Sınırları
 | Bileşen / Özellik | Kime Bağlanır? | Ne Zaman Çalışır? | Kapatılabilir mi? |
 | :--- | :--- | :--- | :--- |
-| **Başlangıç Ağ/Ülke Tespiti** | `https://cloudflare.com/cdn-cgi/trace` | Uygulama açılışında 1 kez (60 sn önbellekli) | **Evet** — *Gelişmiş Ağ Ayarları → Başlangıçta Otomatik Harici Ülke Sorgusunu Kapat* (`disable_startup_net_probe: true`) |
-| **Güncelleme Kontrolü** | `https://api.github.com/repos/KeremKalyoncu/ozevpn/releases/latest` (yalnız son sürüm etiketi okunur; giden tek bilgi `User-Agent: OzeVPN-UpdateCheck/<sürüm>` ve IP adresin) | Açılıştan ~2 dk sonra, ardından günde 1 kez; ayrıca *Araçlar → Güncelleme Kontrol Et* ile elle | **Evet** — *Gelişmiş Ağ Ayarları → Otomatik Güncelleme Kontrolü* (`disable_update_check: true`); elle kontrol her zaman kullanılabilir |
+| **Başlangıç Ağ/Ülke Tespiti** | `https://cloudflare.com/cdn-cgi/trace` | Uygulama açılışında 1 kez (60 sn önbellekli) | **Evet** — *Diğer ayarlar → Ağ & Gelişmiş → Harici Başlangıç Sorgusunu Kapat* (`disable_startup_net_probe: true`) |
+| **Güncelleme Kontrolü** | `https://api.github.com/repos/KeremKalyoncu/ozevpn/releases/latest` (yalnız son sürüm etiketi okunur; giden tek bilgi `User-Agent: OzeVPN-UpdateCheck/<sürüm>` ve IP adresin) | Açılıştan ~2 dk sonra, ardından günde 1 kez; ayrıca *Araçlar → Güncelleme Kontrol Et* ile elle | **Evet** — *Diğer ayarlar → Ağ & Gelişmiş → Otomatik Güncelleme Kontrolü* (`disable_update_check: true`); elle kontrol her zaman kullanılabilir |
 | **Cloudflare WARP Çıkışı** | Cloudflare Edge (Yerleşik WireGuard UDP / yedek `warp-cli`) | Yalnız kullanıcı `Bağlan` dediğinde (`hybrid_eu` veya `warp_fast`) | **Evet** — `tor_eu` veya `custom` profili seçilebilir |
 | **Tor Avrupa Çıkışı** | Tor ağı (+ isteğe bağlı Snowflake WebRTC köprüsü) | Yalnız kullanıcı `Bağlan` dediğinde (`hybrid_eu` veya `tor_eu`) | **Evet** — `warp_fast` veya `custom` profili seçilebilir |
 | **Şifreli DNS (DoH)** | `https://1.1.1.1` (aktif tünel outbound `detour` üzerinden) | Yalnız tünel aktifken | Özel sunucu/router yapılandırmasıyla değiştirilebilir |
-| **Yol Önerisi Denetimi** | Açık olan katalog uygulamasının kendi sitesi (ör. `discord.com`), mevcut yoldan; açılmazsa servisin öteki yollarından da | Bağlıyken bir katalog uygulaması açıldığında veya bağlanırken zaten açıksa; aynı servis için en sık 2 dakikada bir | **Evet** — *Servis Yolları → Uygulama açılınca bildir* (`disable_app_notify: true`) |
-| **Canlı Test & Hız Ölçümü** | Discord, Roblox, Pastebin, Google, e-Devlet, Cloudflare Speed | Yalnız kullanıcı `Test Et` / `Hız Ölç` butonuna bastığında (ve bağlanınca tek seferlik `/api/trace` çıkış konumu kontrolü) | Manuel tetiklenir (`disable_startup_net_probe` ile otomatik trace de kapatılır) |
+| **Yol Önerisi Denetimi** | Açık olan katalog uygulamasının kendi sitesi (ör. `discord.com`), mevcut yoldan; açılmazsa servisin öteki yollarından da | Bağlıyken bir katalog uygulaması açıldığında veya bağlanırken zaten açıksa; aynı servis için en sık 2 dakikada bir | **Evet** — *Diğer ayarlar → Servis Yolları → Uygulama açılınca bildir* (`disable_app_notify: true`) |
+| **Canlı Test & Hız Ölçümü** | Discord, Roblox, Pastebin, Google, e-Devlet, Cloudflare Speed | Yalnız kullanıcı panelde `Test Et` / `Hız Ölç` ya da ana pencerede `Ölç` düğmesine bastığında (ve bağlanınca tek seferlik `/api/trace` çıkış konumu kontrolü) | Manuel tetiklenir (`disable_startup_net_probe` ile otomatik trace de kapatılır) |
 
 ## 3. Anonimlik ve Sızıntı Sınırları (Dürüst Beyan)
 - OzeVPN bir **sansür aşma ve trafik şifreleme aracıdır**; devlet düzeyi küresel trafik korelasyonuna karşı mutlak anonimlik garantisi vermez.

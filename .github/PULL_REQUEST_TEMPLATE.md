@@ -10,5 +10,5 @@
 - [ ] İkinci göz / bağımsız güvenlik incelemesi (kritik P0/P1 değişiklikleri için): `@reviewer` — Karar: `[ ] Onaylandı / [ ] N/A`
 
 ## UI / Erişilebilirlik Bütçesi
-- [ ] Gömülü web varlıkları `<= 120 KB` bütçesi içinde
+- [ ] Gömülü web varlıkları `<= 220 KB` bütçesi içinde
 - [ ] Açık / Koyu tema ve WCAG 2.2 AA kontrast korundu

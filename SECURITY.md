@@ -1,7 +1,7 @@
 # Güvenlik Politikası, Tehdit Modeli ve Acil Kurtarma Runbook'u
 
 ## 1. Tehdit Modeli ve Savunma Katmanları
-OzeVPN yalnızca yerel cihazda (`127.0.0.1:7777`) çalışan, bulut sunucusu ve telemetrisi olmayan bir masaüstü kontrol panelidir. Detaylı STRIDE analizi için bkz. [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) ve [PRIVACY.md](PRIVACY.md).
+OzeVPN yalnızca yerel cihazda (`127.0.0.1:7777`) çalışan, bulut sunucusu ve telemetrisi olmayan bir masaüstü uygulamasıdır (yerel ana pencere ve yerel web paneli). Detaylı STRIDE analizi için bkz. [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) ve [PRIVACY.md](PRIVACY.md).
 
 | Tehdit | Uygulanan Savunma |
 | :--- | :--- |
@@ -10,12 +10,12 @@ OzeVPN yalnızca yerel cihazda (`127.0.0.1:7777`) çalışan, bulut sunucusu ve 
 | **Özel Sunucu & WARP Anahtar Sızıntısı** | Windows **DPAPI** (`CryptProtectData`) + NTFS DACL, Android **AndroidKeyStore AES-256-GCM** donanım destekli şifreleme; yönetici modunda `%ProgramFiles%\OzeVPN\runtime` izolasyonu ve her açılışta bayt-bayt SHA-256 doğrulaması. |
 | **Protokol Downgrade & Zayıf TLS** | Plaintext `vless://`, uzak düz metin `socks5://`, `allowInsecure=1` ve ham JSON `tls.insecure:true` reddedilir; WireGuard Post-Quantum `PresharedKey` desteklenir. |
 | **Sızıntı Koruması** | Dual-stack IPv4+IPv6 TUN (`fdfe:dcba:9876::1/126`, WireGuard ile `MTU 1280` / diğerleri `MTU 1400`), tünel içi şifreli DNS, `ipconfig /flushdns`, UI WebRTC non-proxied UDP engeli. |
-| **Kill Switch & Süreç Çökme Sınırları** | Yönetici (`Oyun TUN`) modunda `fwpuclnt.dll` üzerinden yüksek ağırlıklı (`0xFFFF`) **Native WFP SubLayer** Kill Switch (mevcut Windows `Allow` kurallarını ezer; başarısız olursa fail-closed bağlantı iptal edilir). Bilinçli tasarım tercihi olarak `FWPM_SESSION_FLAG_DYNAMIC` kullanılır: tünel düşerse çıkış yalıtılır, ancak ana `OzeVPN.exe` süreci aniden çökerse kullanıcının internetsiz kilitlenmemesi için Windows BFE dinamik oturumu otomatik kapatır (ana süreç çökmesinde kalıcı sızıntı kilidi garanti edilmez). |
+| **Kill Switch & Süreç Çökme Sınırları** | `fwpuclnt.dll` üzerinden yüksek ağırlıklı (`0xFFFF`) **Native WFP SubLayer** Kill Switch (mevcut Windows `Allow` kurallarını ezer; başarısız olursa fail-closed bağlantı iptal edilir). Bilinçli tasarım tercihi olarak `FWPM_SESSION_FLAG_DYNAMIC` kullanılır: tünel düşerse çıkış yalıtılır, ancak ana `OzeVPN.exe` süreci aniden çökerse kullanıcının internetsiz kilitlenmemesi için Windows BFE dinamik oturumu otomatik kapatır (ana süreç çökmesinde kalıcı sızıntı kilidi garanti edilmez). |
 | **Yerel SSRF (`/api/rescue`) & DOM XSS** | Loopback/RFC1918/link-local/`.local`/`.internal` engeli; DOM'da `textContent`/`createElement` + sıkı `CSP` (`default-src 'self'`). |
 | **Tedarik Zinciri & İkili Bütünlük** | `BINARY_CHECKSUMS.txt` (5 dosya: `sing-box.exe`, `tor.exe`, `lyrebird.exe`, `geoip`, `geoip6`), CI `govulncheck`, fuzzing, CycloneDX SBOM ve commit provenance (`-ldflags`). |
 
 ## 2. Acil Kurtarma Runbook'u (İnternet / Proxy / Kill Switch Takılı Kalırsa)
-1. OzeVPN penceresinde **Diğer ayarlar → Araçlar → Proxy Sıfırla** seçeneğine tıkla (veya uygulamayı yeniden aç; `CleanupStaleOnBoot` otomatik temizler).
+1. OzeVPN penceresinde **Diğer ayarlar → Araçlar → Proxy Sıfırla (Acil)** seçeneğine tıkla (veya uygulamayı yeniden aç; `CleanupStaleOnBoot` otomatik temizler).
 2. Uygulama hiç açılmıyorsa **Yönetici PowerShell**'de şu komutları çalıştır:
    ```powershell
    reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyEnable /t REG_DWORD /d 0 /f
@@ -36,8 +36,8 @@ OzeVPN yalnızca yerel cihazda (`127.0.0.1:7777`) çalışan, bulut sunucusu ve 
 ### Desteklenen Sürümler (Supported Versions)
 | Sürüm | Güvenlik Güncellemesi |
 | :--- | :--- |
-| `6.2.x` | Aktif olarak desteklenir |
-| `< 6.2` | Desteklenmez (güncelleyin) |
+| `6.6.x` | Aktif olarak desteklenir |
+| `< 6.6` | Desteklenmez (güncelleyin) |
 
 ### Güvenlik Açığı Bildirimi (Vulnerability Reporting)
 Güvenlik açıklarını herkese açık Issue olarak açmayın. Lütfen GitHub'ın şifreli **Private Vulnerability Reporting** kanalını kullanın:
