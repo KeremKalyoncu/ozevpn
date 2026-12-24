@@ -101,3 +101,35 @@ func TestAdvisorEnglish(t *testing.T) {
 		t.Errorf("notices = %v", f.texts)
 	}
 }
+
+func TestAdvisorWaitsBeforeTestingTheSameServiceAgain(t *testing.T) {
+	f := newFakeAdvisor(config.Config{})
+	f.open["current"] = true
+	f.Check(context.Background(), testService)
+	f.Check(context.Background(), testService)
+	if len(f.tested) != 1 {
+		t.Fatalf("an app reopened at once was tested again: %v", f.tested)
+	}
+	f.checked["discord"] = time.Now().Add(-recheckAfter)
+	f.open["current"], f.open["dpi"] = false, true
+	if !f.Check(context.Background(), testService) {
+		t.Fatal("a service that stopped opening must be found on a later launch")
+	}
+}
+
+func TestAdvisorGivesOneNoticeForAppsAlreadyOpen(t *testing.T) {
+	works, second := testService, testService
+	works.ID, second.ID = "works", "second"
+	f := newFakeAdvisor(config.Config{})
+	f.open["dpi"] = true
+	test := f.Test
+	f.Test = func(ctx context.Context, domain string, paths []probe.Path) probe.RescueReport {
+		f.open["current"] = domain == "works.example"
+		return test(ctx, domain, paths)
+	}
+	works.Domains = []string{"works.example"}
+	f.CheckOpen(context.Background(), []config.Service{works, testService, second})
+	if len(f.texts) != 1 || !f.advised["discord"] {
+		t.Fatalf("want one notice, for the first service that does not open: %v", f.texts)
+	}
+}

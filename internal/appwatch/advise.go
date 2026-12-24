@@ -19,6 +19,8 @@ const (
 	currentTimeout = 30 * time.Second
 	// adviseTimeout covers the current-path test plus the ladder, each possibly waking Tor.
 	adviseTimeout = 65 * time.Second
+	// recheckAfter spaces the tests of one service, for an app that is opened again and again.
+	recheckAfter = 2 * time.Minute
 )
 
 // Advisor checks whether a launched service opens on its current path and, if not, tells which
@@ -34,17 +36,26 @@ type Advisor struct {
 	Notify func(title, text string) bool
 
 	mu      sync.Mutex
-	advised map[string]bool // services already advised about in this session
+	advised map[string]bool      // services already advised about in this session
+	checked map[string]time.Time // when each service was last tested
 }
 
-// Check tests svc and notifies when it does not open but another of its routes would.
-func (a *Advisor) Check(ctx context.Context, svc config.Service) {
-	if len(svc.Domains) == 0 || a.wasAdvised(svc.ID) {
-		return
+// CheckOpen tests services one by one and stops at the first advice, so connecting with several
+// apps open gives one notice at most.
+func (a *Advisor) CheckOpen(ctx context.Context, svcs []config.Service) {
+	for _, s := range svcs {
+		if a.Check(ctx, s) {
+			return
+		}
 	}
+}
+
+// Check tests svc and notifies when it does not open but another of its routes would. It reports
+// whether it notified.
+func (a *Advisor) Check(ctx context.Context, svc config.Service) bool {
 	current := a.Current()
-	if current == nil {
-		return
+	if len(svc.Domains) == 0 || current == nil || !a.claim(svc.ID) {
+		return false
 	}
 	ctx, cancel := context.WithTimeout(ctx, adviseTimeout)
 	defer cancel()
@@ -52,7 +63,7 @@ func (a *Advisor) Check(ctx context.Context, svc config.Service) {
 	now := a.Test(ctx, host, []probe.Path{{Name: "current", Proxy: current, Timeout: currentTimeout}})
 	// A dead path (or line) says nothing about the service, so there is nothing to advise.
 	if len(now.Paths) != 1 || now.Paths[0].Reachable || now.Paths[0].PathDown {
-		return
+		return false
 	}
 	cfg := a.Config()
 	proxies := a.Routes()
@@ -63,7 +74,7 @@ func (a *Advisor) Check(ctx context.Context, svc config.Service) {
 		}
 	}
 	if len(paths) == 0 {
-		return
+		return false
 	}
 	best := config.Route("")
 	for _, p := range a.Test(ctx, host, paths).Paths {
@@ -74,13 +85,13 @@ func (a *Advisor) Check(ctx context.Context, svc config.Service) {
 	}
 	// Disconnected while testing: the result belongs to a connection that no longer exists.
 	if best == "" || a.Current() == nil {
-		return
+		return false
 	}
 	title, text := advice(cfg, svc, best)
 	slog.Info("route_advice", "service", svc.ID, "route", string(best))
 	if !a.Notify(title, text) {
 		slog.Warn("route_advice_notify_failed", "service", svc.ID)
-		return
+		return false
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -88,12 +99,21 @@ func (a *Advisor) Check(ctx context.Context, svc config.Service) {
 		a.advised = map[string]bool{}
 	}
 	a.advised[svc.ID] = true
+	return true
 }
 
-func (a *Advisor) wasAdvised(id string) bool {
+// claim reports whether id is due for a test, and if so counts it as tested now.
+func (a *Advisor) claim(id string) bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return a.advised[id]
+	if a.advised[id] || (!a.checked[id].IsZero() && time.Since(a.checked[id]) < recheckAfter) {
+		return false
+	}
+	if a.checked == nil {
+		a.checked = map[string]time.Time{}
+	}
+	a.checked[id] = time.Now()
+	return true
 }
 
 func advice(cfg config.Config, svc config.Service, route config.Route) (title, text string) {

@@ -146,6 +146,7 @@ func watchAppLaunches(store *config.Store, eng *engine.Manager, t *tray.Tray) {
 		Active: func() bool {
 			return !store.Get().DisableAppNotify && strings.EqualFold(eng.Status().State, "connected")
 		},
+		OnOpen: func(svcs []config.Service) { go advisor.CheckOpen(context.Background(), svcs) },
 		OnStart: func(svc config.Service) {
 			go advisor.Check(context.Background(), svc)
 			title, text, ok := appwatch.Notice(store.Get(), svc)

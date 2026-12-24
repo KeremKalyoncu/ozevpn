@@ -15,6 +15,11 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 - **LoL maçı Riot yoluna uymuyordu:** Riot satırında yalnız istemci süreçleri vardı; maçın çalıştığı `League of Legends.exe` ile `LeagueClientUx.exe` eklendi. Yerleşik katalog sürümü `2026122301` oldu.
 - **Bankalar ve e-Devlet her modda direkt gidiyor:** Varsayılan "Tam" modda ve "Seçili siteler" modunda da tünele girmez, sabitlenen servislerin önüne geçer. Bu yüzden banka, "Tam" modda da gerçek IP adresini görür. Banka listesini kapatanlarda davranış değişmez.
 
+### Changed
+- **Yol önerisi zaten açık uygulamaları da denetliyor:** Bağlanırken açık olan ya da kapatılıp yeniden açılan uygulama da sınanır. Bildirim yağmuru olmaması için bağlantı başına en fazla bir toplu öneri, servis başına oturumda bir öneri gösterilir; aynı servis en sık 2 dakikada bir sınanır.
+- **Tarayıcılar "Direkt" seçilince ne olacağı panelde yazıyor:** Bu seçimin varsayılan Avrupa sitelerinin ve "Avrupa'ya al" ile eklenenlerin önüne geçtiği artık belirtilir.
+- **Gömülü arşiv açılırken yol denetimi sıkılaştı:** Sürücü harfi, NTFS akışı, ağ yolu ve aygıt adı içeren kayıtlar da reddedilir.
+
 ## [6.5.0] - 2026-12-22
 
 ### Added
