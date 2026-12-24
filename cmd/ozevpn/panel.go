@@ -9,6 +9,7 @@ import (
 	"ozevpn/internal/appwin"
 	"ozevpn/internal/config"
 	"ozevpn/internal/panel"
+	"ozevpn/internal/server"
 	"ozevpn/internal/tray"
 )
 
@@ -36,7 +37,7 @@ type mainWindow struct {
 func newMainWindow(store *config.Store, addr, authURL, token string, onClosed func()) (*mainWindow, *panel.Panel) {
 	w := &mainWindow{store: store, addr: addr, web: func() { showWebPanel(authURL) }}
 	p := panel.New(panel.Options{
-		URL: "http://" + addr, Token: token, // NOSONAR: loopback-only
+		URL: "http://" + addr, Token: token, Version: server.AppVersion, // NOSONAR: loopback-only
 		OnAdvanced: w.web, OnClosed: onClosed,
 	})
 	w.native = p.Show

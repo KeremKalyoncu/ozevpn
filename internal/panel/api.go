@@ -1,5 +1,9 @@
 // Package panel is OzeVPN's native main window: connection, speed, web latency and per-service
-// routes, drawn with standard Win32 controls. Every other setting stays in the web panel.
+// routes. Every other setting stays in the web panel.
+//
+// The window is made of standard Win32 controls, which bring the keyboard, focus and screen reader
+// behavior, but it paints all of them itself: scene_windows.go draws one picture of the whole
+// window and every control copies its own part of it.
 package panel
 
 import (
@@ -28,10 +32,15 @@ type client struct {
 }
 
 type status struct {
-	State  string `json:"state"`
-	Uptime int64  `json:"uptime_sec"`
-	Down   int64  `json:"down_bps"`
-	Up     int64  `json:"up_bps"`
+	State     string `json:"state"`
+	Admin     bool   `json:"is_admin"`
+	Uptime    int64  `json:"uptime_sec"`
+	Down      int64  `json:"down_bps"`
+	Up        int64  `json:"up_bps"`
+	TotalDown int64  `json:"total_down_bytes"`
+	TotalUp   int64  `json:"total_up_bytes"`
+	TorAlive  bool   `json:"tor_alive"`
+	LastError string `json:"last_error"`
 }
 
 func (s status) connected() bool  { return strings.EqualFold(s.State, "connected") }
@@ -102,6 +111,21 @@ func (c *client) services() ([]config.Service, error) {
 	}
 	err := c.call(callTimeout, http.MethodGet, "/api/services", nil, &list)
 	return list.Services, err
+}
+
+// running are the IDs of the services whose app is open.
+func (c *client) running() ([]string, error) {
+	var list struct {
+		Running []string `json:"running"`
+	}
+	err := c.call(callTimeout, http.MethodGet, "/api/services/running", nil, &list)
+	return list.Running, err
+}
+
+// exit asks where websites see this PC.
+func (c *client) exit() (t probe.TraceInfo, err error) {
+	err = c.call(callTimeout, http.MethodGet, "/api/trace", nil, &t)
+	return
 }
 
 func (c *client) config() (cfg config.Config, err error) {

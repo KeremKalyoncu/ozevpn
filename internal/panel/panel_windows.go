@@ -5,6 +5,8 @@ package panel
 import (
 	"fmt"
 	"log/slog"
+	"math"
+	"reflect"
 	"runtime"
 	"slices"
 	"sync"
@@ -12,45 +14,48 @@ import (
 	"time"
 	"unsafe"
 
+	"ozevpn/assets"
 	"ozevpn/internal/appwin"
 	"ozevpn/internal/config"
+	"ozevpn/internal/probe"
 	"ozevpn/internal/winapi"
 )
 
 const (
 	wmDestroy     = 0x0002
 	wmActivate    = 0x0006
+	wmPaint       = 0x000F
 	wmClose       = 0x0010
-	wmSetFont     = 0x0030
+	wmEraseBkgnd  = 0x0014
+	wmSysColor    = 0x0015
+	wmSetting     = 0x001A
+	wmDrawItem    = 0x002B
+	wmKeyDown     = 0x0100
+	wmSysKeyDown  = 0x0104
+	wmSysChar     = 0x0106
 	wmCommand     = 0x0111
 	wmTimer       = 0x0113
-	wmCtlEdit     = 0x0133
 	wmCtlListBox  = 0x0134
-	wmCtlButton   = 0x0135
-	wmCtlStatic   = 0x0138
+	wmLButtonDown = 0x0201
 	wmDPIChanged  = 0x02E0
 	wmRefresh     = 0x8001 // state changed in the background
-	cbAddString   = 0x0143
-	cbGetCurSel   = 0x0147
-	cbSetCurSel   = 0x014E
-	cbDropped     = 0x0157
 	cbnSelChange  = 1
-	wsChild       = 0x40000000 | 0x10000000 // visible
-	wsTabStop     = 0x00010000
 	wsWindow      = 0x00CA0000 | 0x02000000 // caption, system menu, minimize; clip children
-	cbsDropDown   = 0x0003 | 0x00200000     // a fixed list with a scroll bar
+
+	timerMotion   = 1
 	idConnect     = 100
-	idTest        = 101
+	idMeasure     = 101
 	idMore        = 102
 	idFirstChoice = 200
-	width         = 440 // of one column, in 96-DPI units
-	rowsTop       = 224
-	rowHeight     = 34
 	className     = "OzeVPNPanel"
 
 	// Arrow keys step through a closed list one entry at a time, and every applied route restarts
 	// sing-box, so a choice is applied only once it has rested.
 	choiceDelayMS = 700
+
+	frameMS   = 15
+	fadeTime  = 140 * time.Millisecond
+	pulseTime = 1500 * time.Millisecond
 )
 
 var (
@@ -60,6 +65,7 @@ var (
 	uxtheme  = syscall.NewLazyDLL("uxtheme.dll")
 	dwmapi   = syscall.NewLazyDLL("dwmapi.dll")
 	comctl32 = syscall.NewLazyDLL("comctl32.dll")
+	ole32    = syscall.NewLazyDLL("ole32.dll")
 
 	createWindow  = user32.NewProc("CreateWindowExW")
 	defWindowProc = user32.NewProc("DefWindowProcW")
@@ -67,13 +73,17 @@ var (
 	postMessage   = user32.NewProc("PostMessageW")
 	setWindowText = user32.NewProc("SetWindowTextW")
 	setWindowPos  = user32.NewProc("SetWindowPos")
-	enableWindow  = user32.NewProc("EnableWindow")
 	setFocus      = user32.NewProc("SetFocus")
-	getFocus      = user32.NewProc("GetFocus")
 	getDPI        = user32.NewProc("GetDpiForWindow")
+	beginPaint    = user32.NewProc("BeginPaint")
+	endPaint      = user32.NewProc("EndPaint")
+	redrawWindow  = user32.NewProc("RedrawWindow")
+	setTimer      = user32.NewProc("SetTimer")
+	killTimer     = user32.NewProc("KillTimer")
+	systemInfo    = user32.NewProc("SystemParametersInfoW")
+	setAttribute  = dwmapi.NewProc("DwmSetWindowAttribute")
 	setTheme      = uxtheme.NewProc("SetWindowTheme")
 	createBrush   = gdi32.NewProc("CreateSolidBrush")
-	createFont    = gdi32.NewProc("CreateFontW")
 	deleteObject  = gdi32.NewProc("DeleteObject")
 )
 
@@ -102,20 +112,22 @@ func wide(s string) *uint16 {
 	return p
 }
 
-func rgb(hex uint32) uintptr { return uintptr(hex>>16 | hex&0xff00 | hex&0xff<<16) } // COLORREF is BGR
+// colorRef is a color for GDI, which wants BGR.
+func colorRef(c argb) uintptr { return uintptr(c>>16&255 | c&0xff00 | c&255<<16) }
 
-// control is a child window with its place in 96-DPI units.
-type control struct {
-	hwnd       uintptr
-	x, y, w, h int
-	bold       bool
-}
+// at reads the structure a window message points to.
+func at[T any](lParam uintptr) *T { return *(**T)(unsafe.Pointer(&lParam)) }
 
 // Options configures the window.
 type Options struct {
 	URL, Token string // the local API
+	Version    string
 	OnAdvanced func() // "More settings"
 	OnClosed   func()
+
+	// Set by tests only: look at another scale or theme than this PC's.
+	dpi   int
+	theme string
 }
 
 // Panel opens the window when asked; there is at most one.
@@ -177,30 +189,49 @@ func (p *Panel) run(ready chan<- error) {
 type window struct {
 	api      *client
 	text     texts
+	version  string
+	theme    string
+	dpi      int
+	pal      palette
 	dark     bool
-	contrast bool // a Windows contrast theme is on: keep the system's own colors
+	contrast bool // a Windows contrast theme is on: use the system's own colors
+	still    bool // Windows animations are off
 	advanced func()
 
-	hwnd                                             uintptr
-	fonts                                            [2]uintptr
-	brush                                            uintptr
-	controls                                         []control
-	stateText, speedText, latencyText                uintptr
-	connectButton, testButton, moreButton, errorText uintptr
-	choices                                          []uintptr
-	resting                                          map[int]bool // changed by the user, not applied yet
-	services                                         []config.Service
-	shown                                            map[uintptr]string
+	hwnd    uintptr
+	canvas  *canvas
+	picture *surface
+	brush   uintptr // behind the entries of an open list
+	names   *comObject
+
+	geo      geometry
+	controls []*control
+	byHandle map[uintptr]*control
+	services []config.Service
+	choices  []*control
+	selected []int        // entry shown per service
+	resting  map[int]bool // changed by the user, not applied yet
+
+	powerButtonControl, measureButton, moreButton *control
+	titleText, uptimeText, subText                *control
+	exitText, scopeText, trafficText, latencyText *control
+	headingText, hintText, sumsText, openText     *control
+
+	shown    view
+	focused  *control
+	active   bool // focused has the focus now
+	keyboard bool // the last input came from the keyboard: show where the focus is
+	pulse    float64
+	moving   bool
+	lastTick time.Time
 
 	mu       sync.Mutex
-	status   status
-	err      error // of the last status call
-	latency  int64
-	pending  int
-	failed   error
-	routes   map[string]config.Route
+	facts    facts
+	period   int // of the connection facts.exit belongs to
+	language string
+	noProbe  bool // the user does not want the exit to be looked up
 	jobs     chan func() error
-	wake     chan struct{} // the window was activated: the web panel may have changed the routes
+	wake     chan struct{} // the window was activated: the web panel may have changed the settings
 	stopPoll chan struct{}
 }
 
@@ -217,7 +248,8 @@ var (
 	themedControls = sync.OnceFunc(useThemedControls)
 )
 
-// useThemedControls loads version 6 of the common controls; without it buttons look like 1998.
+// useThemedControls loads version 6 of the common controls; the older one draws parts of a list on
+// its own schedule.
 // The manifest inside shell32.dll is the usual way to get it without one of our own.
 func useThemedControls() {
 	type actCtx struct {
@@ -252,8 +284,8 @@ func highContrast() bool {
 
 func newWindow(o Options) (*window, error) {
 	p := &window{
-		api: newClient(o.URL, o.Token), advanced: o.OnAdvanced, contrast: highContrast(),
-		resting: map[int]bool{}, shown: map[uintptr]string{},
+		api: newClient(o.URL, o.Token), advanced: o.OnAdvanced, version: o.Version, theme: o.theme, dpi: o.dpi,
+		resting: map[int]bool{}, byHandle: map[uintptr]*control{},
 		jobs: make(chan func() error, 64), wake: make(chan struct{}, 1), stopPoll: make(chan struct{}),
 	}
 	cfg, err := p.api.config()
@@ -263,47 +295,37 @@ func newWindow(o Options) (*window, error) {
 	if p.services, err = p.api.services(); err != nil {
 		return nil, err
 	}
-	p.routes = cfg.ServiceRoutes
-	p.text = langs["tr"]
-	if cfg.Language == "en" {
-		p.text = langs["en"]
-	}
-	light, _ := winapi.DWORD(winapi.CurrentUser, `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`, "AppsUseLightTheme")
-	p.dark = light == 0 && !p.contrast
+	p.takeConfig(cfg)
+	p.text = textsFor(cfg.Language)
+	p.selected = make([]int, len(p.services))
+	p.geo = arrange(len(p.services))
 
 	// Only this thread, not the process: the tray window already runs with its own setting.
 	_, _, _ = user32.NewProc("SetThreadDpiAwarenessContext").Call(^uintptr(3)) // per monitor v2
+	_, _, _ = ole32.NewProc("CoInitializeEx").Call(0, 2)
 	themedControls()
-	if p.dark && uxtheme.Load() == nil {
-		// Ordinal 135, SetPreferredAppMode, is undocumented but is the only way to get dark
-		// drop-down lists.
-		if f, _, _ := kernel32.NewProc("GetProcAddress").Call(uxtheme.Handle(), 135); f != 0 {
-			_, _, _ = syscall.SyscallN(f, 1) // follow the Windows setting
-		}
+	if p.canvas, err = newCanvas(assets.BrandPNG); err != nil {
+		return nil, err
 	}
-	background := uintptr(16) // COLOR_BTNFACE + 1
-	if !p.contrast {
-		p.brush, _, _ = createBrush.Call(rgb(p.color(0x0f141d, 0xf2f5f9)))
-		background = p.brush
-	}
-	cursor, _, _ := user32.NewProc("LoadCursorW").Call(0, 32512)
-	class := wndClass{proc: windowProc, cursor: cursor, background: background, name: wide(className)}
+	class := wndClass{proc: windowProc, cursor: cursor(32512), name: wide(className)}
 	class.size = uint32(unsafe.Sizeof(class))
 	_, _, _ = user32.NewProc("RegisterClassExW").Call(uintptr(unsafe.Pointer(&class)))
 
 	current = p
-	p.hwnd, _, err = createWindow.Call(0x10000, uintptr(unsafe.Pointer(wide(className))), uintptr(unsafe.Pointer(wide("OzeVPN"))), wsWindow, 0x80000000, 0x80000000, width, 400, 0, 0, 0, 0)
+	p.hwnd, _, err = createWindow.Call(0x10000, uintptr(unsafe.Pointer(wide(className))), uintptr(unsafe.Pointer(wide("OzeVPN"))), wsWindow, 0x80000000, 0x80000000, 400, 400, 0, 0, 0, 0)
 	if p.hwnd == 0 {
 		p.release()
 		return nil, fmt.Errorf("window: %w", err)
 	}
-	if p.dark {
-		on := int32(1)
-		_, _, _ = dwmapi.NewProc("DwmSetWindowAttribute").Call(p.hwnd, 20, uintptr(unsafe.Pointer(&on)), 4)
-	}
 	appwin.Brand(p.hwnd)
 	p.build()
-	p.layout()
+	p.applyTheme()
+	p.layout(true)
+	if p.picture == nil {
+		_, _, _ = user32.NewProc("DestroyWindow").Call(p.hwnd)
+		p.release()
+		return nil, fmt.Errorf("window: no picture")
+	}
 	p.refresh()
 	return p, nil
 }
@@ -311,78 +333,76 @@ func newWindow(o Options) (*window, error) {
 // release frees what the window does not free itself.
 func (p *window) release() {
 	current = nil
-	// The class keeps its background brush, which belongs to this window's theme.
 	_, _, _ = user32.NewProc("UnregisterClassW").Call(uintptr(unsafe.Pointer(wide(className))), 0)
-	for _, h := range []uintptr{p.fonts[0], p.fonts[1], p.brush} {
-		if h != 0 {
-			_, _, _ = deleteObject.Call(h)
-		}
+	p.picture.free()
+	p.canvas.free()
+	p.names.release()
+	if p.brush != 0 {
+		_, _, _ = deleteObject.Call(p.brush)
 	}
+	_, _, _ = ole32.NewProc("CoUninitialize").Call()
 }
 
-func (p *window) color(dark, light uint32) uint32 {
+func cursor(id uintptr) uintptr {
+	h, _, _ := user32.NewProc("LoadCursorW").Call(0, id)
+	return h
+}
+
+// applyTheme reads the Windows theme; it runs again when the user changes it.
+func (p *window) applyTheme() {
+	var animate int32 = 1
+	_, _, _ = systemInfo.Call(0x1042, 0, uintptr(unsafe.Pointer(&animate)), 0)
+	p.still = animate == 0
+	p.contrast = highContrast()
+	light, _ := winapi.DWORD(winapi.CurrentUser, `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`, "AppsUseLightTheme")
+	p.dark = light == 0 && !p.contrast
+	switch p.theme {
+	case "dark", "light":
+		p.dark, p.contrast = p.theme == "dark", false
+	}
+	switch {
+	case p.contrast:
+		p.pal = contrastPalette()
+	case p.dark:
+		p.pal = darkPalette
+	default:
+		p.pal = lightPalette
+	}
+	if p.brush != 0 {
+		_, _, _ = deleteObject.Call(p.brush)
+	}
+	p.brush, _, _ = createBrush.Call(colorRef(p.pal.raised))
+
+	if uxtheme.Load() == nil {
+		// Ordinal 135, SetPreferredAppMode, is undocumented but is the only way to get dark
+		// drop-down lists.
+		if f, _, _ := kernel32.NewProc("GetProcAddress").Call(uxtheme.Handle(), 135); f != 0 {
+			_, _, _ = syscall.SyscallN(f, 1) // follow the Windows setting
+		}
+	}
+	dark, name := int32(0), "Explorer"
 	if p.dark {
-		return dark
+		dark, name = 1, "DarkMode_Explorer"
 	}
-	return light
-}
-
-func (p *window) add(class, text string, style uintptr, id, x, y, w, h int, bold bool) uintptr {
-	hwnd, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(wide(class))), uintptr(unsafe.Pointer(wide(text))), wsChild|style, 0, 0, 0, 0, p.hwnd, uintptr(id), 0, 0)
-	if p.dark {
-		theme := "DarkMode_Explorer"
-		if class == "COMBOBOX" {
-			theme = "DarkMode_CFD"
-		}
-		_, _, _ = setTheme.Call(hwnd, uintptr(unsafe.Pointer(wide(theme))), 0)
+	for _, box := range p.choices {
+		// The list is a window of its own; its frame and scroll bar are the only parts left to Windows.
+		_, _, _ = setTheme.Call(box.list, uintptr(unsafe.Pointer(wide(name))), 0)
 	}
-	p.controls = append(p.controls, control{hwnd, x, y, w, h, bold})
-	return hwnd
-}
-
-func (p *window) build() {
-	p.stateText = p.add("STATIC", "", 0, 0, 20, 18, 400, 28, true)
-	p.speedText = p.add("STATIC", "", 0, 0, 20, 50, 400, 20, false)
-	p.latencyText = p.add("STATIC", "", 0, 0, 20, 74, 400, 20, false)
-	p.connectButton = p.add("BUTTON", p.text.connect, wsTabStop|1, idConnect, 20, 104, 196, 36, false)
-	p.testButton = p.add("BUTTON", p.text.test, wsTabStop, idTest, 224, 104, 196, 36, false)
-	p.errorText = p.add("STATIC", "", 0, 0, 20, 146, 400, 38, false)
-	p.add("STATIC", p.text.services, 0, 0, 20, 190, 230, 28, true)
-	p.moreButton = p.add("BUTTON", p.text.more, wsTabStop, idMore, 250, 188, 170, 30, false)
-	for i, s := range p.services {
-		name := s.Name
-		if s.ID == "browsers" {
-			name = p.text.browsers
-		}
-		y := rowsTop + i*rowHeight
-		// The label comes right before its list, which is how Windows names the list for
-		// screen readers.
-		p.add("STATIC", name, 0, 0, 20, y+4, 180, 22, false)
-		box := p.add("COMBOBOX", "", wsTabStop|cbsDropDown, idFirstChoice+i, 210, y, 210, 220, false)
-		for _, r := range offered(s) {
-			_, _, _ = sendMessage.Call(box, cbAddString, 0, uintptr(unsafe.Pointer(wide(p.text.routes[r]))))
-		}
-		p.choices = append(p.choices, box)
+	_, _, _ = setAttribute.Call(p.hwnd, 20, uintptr(unsafe.Pointer(&dark)), 4)
+	caption := uint32(colorRef(p.pal.canvas)) // Windows 11 only; older versions ignore it
+	if p.contrast {
+		caption = 0xFFFFFFFF // the system's own
 	}
+	_, _, _ = setAttribute.Call(p.hwnd, 35, uintptr(unsafe.Pointer(&caption)), 4)
 }
 
-// offered are the entries of a service's list, in order.
-func offered(s config.Service) []config.Route {
-	return append([]config.Route{config.RouteAuto}, s.Routes...)
-}
-
-// columns are 2 when one column of services would not fit the screen's height.
-func columns(rows, dpi, workHeight int) int {
-	if (rowsTop+rows*rowHeight+60)*dpi/96 > workHeight {
-		return 2
+// layout places everything for the current monitor.
+func (p *window) layout(center bool) {
+	own, _, _ := getDPI.Call(p.hwnd)
+	dpi := int(own)
+	if p.dpi != 0 {
+		dpi = p.dpi
 	}
-	return 1
-}
-
-// layout places everything for the current monitor's DPI.
-func (p *window) layout() {
-	dpi, _, _ := getDPI.Call(p.hwnd)
-	px := func(v int) uintptr { return uintptr(v * int(dpi) / 96) }
 	var screen struct {
 		size       uint32
 		full, work [4]int32
@@ -391,85 +411,141 @@ func (p *window) layout() {
 	screen.size = uint32(unsafe.Sizeof(screen))
 	monitor, _, _ := user32.NewProc("MonitorFromWindow").Call(p.hwnd, 2)
 	_, _, _ = user32.NewProc("GetMonitorInfoW").Call(monitor, uintptr(unsafe.Pointer(&screen)))
-	cols := columns(len(p.services), int(dpi), int(screen.work[3]-screen.work[1]))
-	perCol := (len(p.services) + cols - 1) / cols
-	old := p.fonts
-	for i, spec := range [2][2]int{{15, 400}, {20, 700}} {
-		p.fonts[i], _, _ = createFont.Call(-px(spec[0]), 0, 0, 0, uintptr(spec[1]), 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(wide("Segoe UI"))))
+	var frame [4]int32
+	_, _, _ = user32.NewProc("AdjustWindowRectExForDpi").Call(uintptr(unsafe.Pointer(&frame)), wsWindow, 0, 0, own)
+	frameW, frameH := int(frame[2]-frame[0]), int(frame[3]-frame[1])
+	workW, workH := int(screen.work[2]-screen.work[0]), int(screen.work[3]-screen.work[1])
+
+	scale := p.geo.fitScale(dpi, workW-frameW, workH-frameH)
+	w, h := int(math.Ceil(float64(p.geo.w*scale))), int(math.Ceil(float64(p.geo.h*scale)))
+	picture, err := newSurface(w, h)
+	if err != nil {
+		slog.Warn("panel_layout_failed", "error", err)
+		return
 	}
-	for _, c := range p.controls {
-		font := p.fonts[0]
-		if c.bold {
-			font = p.fonts[1]
-		}
-		if row := (c.y - rowsTop) / rowHeight; c.y >= rowsTop && row >= perCol {
-			c.x, c.y = c.x+width-20, c.y-perCol*rowHeight
-		}
-		_, _, _ = sendMessage.Call(c.hwnd, wmSetFont, font, 1)
-		_, _, _ = setWindowPos.Call(c.hwnd, 0, px(c.x), px(c.y), px(c.w), px(c.h), 0x4|0x10)
+	p.picture.free()
+	p.picture = picture
+	p.canvas.scale = scale
+	p.canvas.dropLogos()
+	p.placeControls()
+
+	x, y, flags := 0, 0, uintptr(0x2|0x4|0x10)
+	if center {
+		x, y, flags = int(screen.work[0])+(workW-w-frameW)/2, int(screen.work[1])+(workH-h-frameH)/2, 0x4|0x10
 	}
-	for _, f := range old {
-		if f != 0 {
-			_, _, _ = deleteObject.Call(f)
-		}
-	}
-	rect := [4]int32{0, 0, int32(px(cols*(width-20) + 20)), int32(px(rowsTop + perCol*rowHeight + 14))}
-	_, _, _ = user32.NewProc("AdjustWindowRectExForDpi").Call(uintptr(unsafe.Pointer(&rect)), wsWindow, 0, 0, dpi)
-	_, _, _ = setWindowPos.Call(p.hwnd, 0, 0, 0, uintptr(rect[2]-rect[0]), uintptr(rect[3]-rect[1]), 0x2|0x4|0x10)
+	_, _, _ = setWindowPos.Call(p.hwnd, 0, uintptr(x), uintptr(y), uintptr(w+frameW), uintptr(h+frameH), flags)
+	p.render(rect{0, 0, p.geo.w, p.geo.h})
 }
 
-func (p *window) setText(hwnd uintptr, s string) {
-	if p.shown[hwnd] != s { // rewriting the same text flickers and makes screen readers repeat it
-		p.shown[hwnd] = s
-		_, _, _ = setWindowText.Call(hwnd, uintptr(unsafe.Pointer(wide(s))))
+// render draws one part of the window's picture and lets the controls copy it to the screen.
+func (p *window) render(part rect) {
+	if p.picture == nil {
+		return
 	}
+	err := p.canvas.draw(p.picture, part, p.scene)
+	if err != nil {
+		if err = p.canvas.draw(p.picture, part, p.scene); err != nil {
+			slog.Warn("panel_draw_failed", "error", err)
+		}
+	}
+	s := float64(p.canvas.scale)
+	px := [4]int32{int32(math.Floor(float64(part.x) * s)), int32(math.Floor(float64(part.y) * s)), int32(math.Ceil(float64(part.right()) * s)), int32(math.Ceil(float64(part.bottom()) * s))}
+	const invalidate, noErase, allChildren = 0x1, 0x20, 0x80
+	_, _, _ = redrawWindow.Call(p.hwnd, uintptr(unsafe.Pointer(&px)), 0, invalidate|noErase|allChildren)
 }
 
+func (p *window) renderAll() { p.render(rect{0, 0, p.geo.w, p.geo.h}) }
+
+// takeConfig keeps the settings the window shows. The caller holds mu once the window is open.
+func (p *window) takeConfig(cfg config.Config) {
+	p.facts.mode, p.facts.routes = cfg.Mode, cfg.ServiceRoutes
+	p.language, p.noProbe = cfg.Language, cfg.DisableStartupNetProbe
+}
+
+// refresh shows the current state; it draws nothing when nothing changed.
 func (p *window) refresh() {
 	p.mu.Lock()
-	st, err, latency, busy, failed, routes := p.status, p.err, p.latency, p.pending > 0, p.failed, p.routes
+	f, language := p.facts, p.language
 	p.mu.Unlock()
-	p.setText(p.stateText, p.text.state(st, err))
-	p.setText(p.speedText, fmt.Sprintf(p.text.speed, rate(st.Down), rate(st.Up)))
-	if latency > 0 {
-		p.setText(p.latencyText, fmt.Sprintf(p.text.latency, latency))
-	} else {
-		p.setText(p.latencyText, p.text.noLatency)
+	changed := false
+	if t := textsFor(language); t.code != p.text.code {
+		p.text, changed = t, true
+		p.fillLists()
 	}
-	label := p.text.connect
-	if st.connected() {
-		label = p.text.disconnect
+	if f.pending == 0 && p.showRoutes(f.routes) {
+		changed = true
 	}
-	p.setText(p.connectButton, label)
-	p.setText(p.errorText, p.text.failure(failed))
-	if !busy {
-		p.showRoutes(routes)
+	before := p.shown
+	p.shown = p.text.view(f, p.services, countryNames(p.text.code))
+	if !changed && reflect.DeepEqual(before, p.shown) {
+		return
 	}
-	focus, _, _ := getFocus.Call()
-	for _, b := range []uintptr{p.connectButton, p.testButton} {
-		on := uintptr(1)
-		if busy || err != nil || st.connecting() || st.State == "" {
-			on = 0
-		}
-		was, _, _ := user32.NewProc("IsWindowEnabled").Call(b)
-		if was != on {
-			if on == 0 && focus == b {
-				// A disabled control that keeps the focus swallows the keyboard.
-				_, _, _ = setFocus.Call(p.moreButton)
-			}
-			_, _, _ = enableWindow.Call(b, on)
-		}
+	p.nameControls()
+	if p.shown.phase == phaseConnecting {
+		p.animate()
 	}
+	p.renderAll()
 }
 
 // showRoutes selects the saved routes, except in a list the user is working with.
-func (p *window) showRoutes(routes map[string]config.Route) {
+func (p *window) showRoutes(routes map[string]config.Route) (changed bool) {
 	for i, s := range p.services {
-		want := uintptr(max(0, slices.Index(offered(s), routes[s.ID])))
-		have, _, _ := sendMessage.Call(p.choices[i], cbGetCurSel, 0, 0)
-		if open, _, _ := sendMessage.Call(p.choices[i], cbDropped, 0, 0); have != want && open == 0 && !p.resting[i] {
-			_, _, _ = sendMessage.Call(p.choices[i], cbSetCurSel, want, 0)
+		want := max(0, slices.Index(offered(s), routes[s.ID]))
+		if p.selected[i] != want && !p.resting[i] && !p.choices[i].isOpen() {
+			p.selected[i], changed = want, true
+			_, _, _ = sendMessage.Call(p.choices[i].hwnd, cbSetCurSel, uintptr(want), 0)
 		}
+	}
+	return changed
+}
+
+func (p *window) isRunning(id string) bool { return slices.Contains(p.shown.running, id) }
+
+// hint explains the route of the service under the pointer or the keyboard focus.
+func (p *window) hint() string {
+	for i, box := range p.choices {
+		if box.hot || p.keyboard && p.active && p.focused == box && !slices.ContainsFunc(p.choices, func(c *control) bool { return c.hot }) {
+			return p.text.note(p.services[i], offered(p.services[i])[p.selected[i]])
+		}
+	}
+	return p.text.hint
+}
+
+// animate runs the motion timer until nothing moves.
+func (p *window) animate() {
+	if !p.moving {
+		p.moving, p.lastTick = true, time.Now()
+		_, _, _ = setTimer.Call(p.hwnd, timerMotion, frameMS, 0)
+	}
+}
+
+func (p *window) tick() {
+	passed := time.Since(p.lastTick)
+	p.lastTick = time.Now()
+	p.moving = false
+	for _, c := range p.controls {
+		want := float32(0)
+		if c.hot && !c.waits(p.shown.busy) {
+			want = 1
+		}
+		if c.heat == want {
+			continue
+		}
+		step := float32(passed) / float32(fadeTime)
+		if p.still {
+			step = 1
+		}
+		c.heat += max(-step, min(step, want-c.heat))
+		p.moving = p.moving || c.heat != want
+		p.render(c.at.inset(-14))
+	}
+	if p.shown.phase == phaseConnecting && !p.still {
+		_, p.pulse = math.Modf(p.pulse + float64(passed)/float64(pulseTime))
+		p.moving = true
+		p.render(p.geo.power.inset(-14))
+	}
+	if !p.moving {
+		_, _, _ = killTimer.Call(p.hwnd, timerMotion)
 	}
 }
 
@@ -482,7 +558,7 @@ func (p *window) update(fn func()) {
 
 func (p *window) do(job func() error) {
 	p.mu.Lock()
-	p.pending++
+	p.facts.pending++
 	p.mu.Unlock()
 	p.refresh()
 	p.jobs <- job
@@ -497,10 +573,10 @@ func (p *window) work() {
 		st, stErr := p.api.status()
 		cfg, cfgErr := p.api.config()
 		p.update(func() {
-			p.pending--
-			p.failed, p.status, p.err = err, st, stErr
+			p.facts.pending--
+			p.facts.failed, p.facts.status, p.facts.err = err, st, stErr
 			if cfgErr == nil {
-				p.routes = cfg.ServiceRoutes
+				p.takeConfig(cfg)
 			}
 		})
 	}
@@ -509,67 +585,113 @@ func (p *window) work() {
 func (p *window) poll() {
 	t := time.NewTicker(time.Second)
 	defer t.Stop()
-	for {
+	var exit exitWatch
+	for n := 0; ; n++ {
 		if hidden, _, _ := user32.NewProc("IsIconic").Call(p.hwnd); hidden == 0 {
 			st, err := p.api.status()
-			p.update(func() { p.status, p.err = st, err })
+			p.update(func() { p.facts.status, p.facts.err = st, err })
+			if n%5 == 0 && err == nil {
+				if running, err := p.api.running(); err == nil {
+					p.update(func() { p.facts.running = running })
+				}
+			}
+			if err == nil {
+				p.mu.Lock()
+				ask := exit.next(st, p.facts.exit.Location != "", !p.noProbe, time.Now())
+				if p.period != exit.period {
+					p.period, p.facts.exit = exit.period, probe.TraceInfo{}
+				}
+				p.mu.Unlock()
+				if ask {
+					go p.lookUpExit(exit.period)
+				}
+			}
 		}
 		select {
 		case <-p.stopPoll:
 			return
 		case <-p.wake:
 			if cfg, err := p.api.config(); err == nil {
-				p.update(func() { p.routes = cfg.ServiceRoutes })
+				p.update(func() { p.takeConfig(cfg) })
 			}
 		case <-t.C:
 		}
 	}
 }
 
+func (p *window) lookUpExit(period int) {
+	info, err := p.api.exit()
+	if err != nil || info.Location == "" {
+		return
+	}
+	select {
+	case <-p.stopPoll: // the window is gone
+	default:
+		p.update(func() {
+			if period == p.period {
+				p.facts.exit = info
+			}
+		})
+	}
+}
+
 func (p *window) command(id, code int) {
 	switch {
-	case id == idConnect:
-		p.mu.Lock()
-		connect := !p.status.connected()
-		p.mu.Unlock()
+	case id == idConnect && !p.shown.busy:
+		connect := p.shown.phase != phaseOn
 		p.do(func() error { return p.api.toggle(connect) })
-	case id == idTest:
+	case id == idMeasure && !p.shown.busy:
+		p.mu.Lock()
+		p.facts.testing = true
+		p.mu.Unlock()
 		p.do(func() error {
 			ms, err := p.api.latency()
-			p.update(func() { p.latency = ms })
+			p.update(func() { p.facts.latency, p.facts.testing = ms, false })
 			return err
 		})
 	case id == idMore && p.advanced != nil:
 		go p.advanced()
 	case id >= idFirstChoice && id < idFirstChoice+len(p.choices) && code == cbnSelChange:
-		p.resting[id-idFirstChoice] = true
-		_, _, _ = user32.NewProc("SetTimer").Call(p.hwnd, uintptr(id), choiceDelayMS, 0)
+		i := id - idFirstChoice
+		n, _, _ := sendMessage.Call(p.choices[i].hwnd, cbGetCurSel, 0, 0)
+		if int(n) >= len(offered(p.services[i])) {
+			return
+		}
+		p.selected[i], p.resting[i] = int(n), true
+		_, _, _ = setTimer.Call(p.hwnd, uintptr(id), choiceDelayMS, 0)
+		p.renderAll()
 	}
 }
 
 // applyChoice saves the route the user settled on.
 func (p *window) applyChoice(i int) {
-	_, _, _ = user32.NewProc("KillTimer").Call(p.hwnd, uintptr(idFirstChoice+i))
+	_, _, _ = killTimer.Call(p.hwnd, uintptr(idFirstChoice+i))
 	if !p.resting[i] {
 		return
 	}
 	delete(p.resting, i)
-	n, _, _ := sendMessage.Call(p.choices[i], cbGetCurSel, 0, 0)
 	s := p.services[i]
-	list := offered(s)
-	if int(n) >= len(list) {
-		return
-	}
+	route := offered(s)[p.selected[i]]
 	p.mu.Lock()
-	same := p.routes[s.ID] == list[n]
+	same := p.facts.routes[s.ID] == route
 	p.mu.Unlock()
 	if !same {
-		p.do(func() error { return p.api.setRoute(s.ID, list[n]) })
+		p.do(func() error { return p.api.setRoute(s.ID, route) })
 	}
 }
 
 func (p *window) proc(hwnd, msg, wParam, lParam uintptr) uintptr {
 	switch msg {
+	case wmPaint:
+		p.copyTo(hwnd, 0, 0)
+		return 0
+	case wmEraseBkgnd:
+		return 1
+	case wmDrawItem:
+		p.drawItem(at[drawItem](lParam))
+		return 1
+	case wmCtlListBox:
+		return p.brush
 	case wmCommand:
 		p.command(int(wParam&0xffff), int(wParam>>16&0xffff))
 		return 0
@@ -577,7 +699,11 @@ func (p *window) proc(hwnd, msg, wParam, lParam uintptr) uintptr {
 		p.refresh()
 		return 0
 	case wmTimer:
-		p.applyChoice(int(wParam) - idFirstChoice)
+		if wParam == timerMotion {
+			p.tick()
+		} else if i := int(wParam) - idFirstChoice; i >= 0 && i < len(p.choices) {
+			p.applyChoice(i)
+		}
 		return 0
 	case wmActivate:
 		if wParam&0xffff != 0 {
@@ -585,25 +711,24 @@ func (p *window) proc(hwnd, msg, wParam, lParam uintptr) uintptr {
 			case p.wake <- struct{}{}:
 			default:
 			}
+			// Windows gives the focus to the window itself; the keyboard needs the last control.
+			if p.focused != nil {
+				_, _, _ = setFocus.Call(p.focused.hwnd)
+				return 0
+			}
 		}
+	case wmSetting, wmSysColor:
+		p.applyTheme()
+		p.renderAll()
 	case wmClose:
 		for i := range p.choices {
 			p.applyChoice(i)
 		}
 	case wmDPIChanged:
-		p.layout()
+		to := at[[4]int32](lParam)
+		_, _, _ = setWindowPos.Call(hwnd, 0, uintptr(to[0]), uintptr(to[1]), 0, 0, 0x1|0x4|0x10)
+		p.layout(false)
 		return 0
-	case wmCtlStatic, wmCtlButton, wmCtlEdit, wmCtlListBox:
-		if p.contrast {
-			break
-		}
-		color := p.color(0xeef2f7, 0x0b1220)
-		if lParam == p.errorText {
-			color = p.color(0xf87171, 0xbe123c)
-		}
-		_, _, _ = gdi32.NewProc("SetTextColor").Call(wParam, rgb(color))
-		_, _, _ = gdi32.NewProc("SetBkColor").Call(wParam, rgb(p.color(0x0f141d, 0xf2f5f9)))
-		return p.brush
 	case wmDestroy:
 		_, _, _ = user32.NewProc("PostQuitMessage").Call(0)
 		return 0
@@ -617,7 +742,7 @@ func (p *window) loop() {
 	go p.work()
 	go p.poll()
 	_, _, _ = user32.NewProc("ShowWindow").Call(p.hwnd, 1)
-	_, _, _ = setFocus.Call(p.connectButton)
+	_, _, _ = setFocus.Call(p.powerButtonControl.hwnd)
 	getMessage, isDialog := user32.NewProc("GetMessageW"), user32.NewProc("IsDialogMessageW")
 	translate, dispatch := user32.NewProc("TranslateMessage"), user32.NewProc("DispatchMessageW")
 	var m message
@@ -625,7 +750,10 @@ func (p *window) loop() {
 		if r, _, _ := getMessage.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0); int32(r) <= 0 {
 			break
 		}
-		// Gives Tab, Enter and Alt+letter without any code of our own.
+		if p.key(&m) {
+			continue
+		}
+		// Gives Tab and Alt+letter without any code of our own.
 		if r, _, _ := isDialog.Call(p.hwnd, uintptr(unsafe.Pointer(&m))); r == 0 {
 			_, _, _ = translate.Call(uintptr(unsafe.Pointer(&m)))
 			_, _, _ = dispatch.Call(uintptr(unsafe.Pointer(&m)))

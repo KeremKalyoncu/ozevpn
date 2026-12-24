@@ -43,5 +43,6 @@
 
 ## ADR-011: Yerel Ana Pencere (Saf Go + Win32), Gelişmiş Ayarlar Web Panelinde
 - **Karar:** `internal/panel`, uygulama sürecinin içinde standart Win32 denetimleriyle ana pencereyi açar ve web paneliyle aynı yerel API'yi kullanır. Kurulum sihirbazı, güncelleme bildirimi ve diğer ayarlar web panelinde kalır; pencere açılamazsa da web paneli açılır. İkinci kez başlatılan `OzeVPN.exe`, çalışan örneğe tepsi penceresi üzerinden "paneli aç" iletisi gönderir (`tray.AskOpenPanel`); eski sürüm yanıt vermezse web panelini açar.
-- **Gerekçe:** Aynı ekran Edge'de 11 süreç ve yaklaşık 332 MB özel bellek tutuyordu; yerel pencere sürece yaklaşık 2 MB ekler (2026-12-24 ölçümü). Dış modül gerekmez.
+- **Gerekçe:** Aynı ekran Edge'de 11 süreç ve yaklaşık 332 MB özel bellek tutuyordu; yerel pencere açıkken sürece yaklaşık 15 MB ekler (2026-12-24 ölçümü; ilk, stok denetimli sürüm yaklaşık 2 MB ekliyordu, fark Direct2D/DirectWrite ve pencere resminden gelir). Dış modül gerekmez.
 - **Ayrıntı:** Her yol değişikliği sing-box'ı yeniden başlattığı için seçim 0,7 saniye bekledikten sonra uygulanır; ok tuşlarıyla listede gezmek bağlantıyı tekrar tekrar kesmez.
+- **Çizim:** Pencerenin tek resmi Direct2D/DirectWrite ile bellekte çizilir, gerçek Win32 denetimleri (düğme, açılır liste, metin) kendi parçasını oradan kopyalar. Böylece klavye, odak ve ekran okuyucu desteği Windows'tan gelir, titreme olmaz, yazı her ölçekte keskindir. Çizim yazılımla yapılır; ekran kartı sürücüsü sürece yüklenmez.

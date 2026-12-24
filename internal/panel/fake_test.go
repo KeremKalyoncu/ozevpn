@@ -36,6 +36,7 @@ func (f *fakeTunnel) Status() engine.EngineState {
 		up := int64(time.Since(f.connected).Seconds())
 		st.Running, st.UptimeSec = true, up
 		st.DownBytesPerSec, st.UpBytesPerSec = 1_200_000+up%7*350_000, 90_000+up%5*40_000
+		st.TotalDownBytes = 538_000_000 + up*1_200_000
 	}
 	return st
 }
@@ -84,16 +85,24 @@ func (s *fakeStore) Update(fn func(*config.Config)) error {
 
 const fakeToken = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
-// fakeAPI is the real API handler, session token included, over the stand-in tunnel; only the
-// endpoint that would reach the internet is replaced.
+// fakeAPI is the real API handler, session token included, over the stand-in tunnel; the
+// endpoints that would reach the internet or look at this PC's processes are replaced.
 func fakeAPI(addr string, tunnel *fakeTunnel, store *fakeStore) http.Handler {
 	api := server.NewHandler(server.Options{Store: store, Engine: tunnel, ListenAddr: addr, SessionToken: fakeToken})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/api/probe" {
-			w.Header().Set("Content-Type", "application/json")
-			_ = json.NewEncoder(w).Encode(probe.Report{Targets: []probe.TargetResult{{Name: "Cloudflare", Reachable: true, LatencyMS: 31}}})
+		var answer any
+		switch r.URL.Path {
+		case "/api/probe":
+			answer = probe.Report{Targets: []probe.TargetResult{{Name: "Cloudflare", Reachable: true, LatencyMS: 31}}}
+		case "/api/trace":
+			answer = probe.TraceInfo{IP: "192.0.2.1", Location: "DE"}
+		case "/api/services/running":
+			answer = map[string][]string{"running": {"discord"}}
+		default:
+			api.ServeHTTP(w, r)
 			return
 		}
-		api.ServeHTTP(w, r)
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(answer)
 	})
 }

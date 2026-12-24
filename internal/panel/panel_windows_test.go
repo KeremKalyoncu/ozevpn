@@ -6,7 +6,7 @@ import (
 	"errors"
 	"net/http/httptest"
 	"os"
-	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -33,15 +33,19 @@ type fixture struct {
 }
 
 // open shows the real window, unelevated, over the real API with a stand-in tunnel.
-func open(t *testing.T, lang string) *fixture {
+func open(t *testing.T, lang string, look ...Options) *fixture {
 	t.Helper()
 	cfg := config.DefaultConfig()
-	cfg.SetupCompleted, cfg.DisableUpdateCheck, cfg.DisableStartupNetProbe, cfg.Language = true, true, true, lang
+	cfg.SetupCompleted, cfg.DisableUpdateCheck, cfg.Language = true, true, lang
 	f := &fixture{t: t, tunnel: &fakeTunnel{state: "Disconnected"}, store: &fakeStore{cfg: cfg}, more: make(chan bool, 9), closed: make(chan bool, 9)}
 	srv := httptest.NewUnstartedServer(nil)
 	srv.Config.Handler = fakeAPI(srv.Listener.Addr().String(), f.tunnel, f.store)
 	srv.Start()
-	f.panel = New(Options{URL: srv.URL, Token: fakeToken, OnAdvanced: func() { f.more <- true }, OnClosed: func() { f.closed <- true }})
+	o := Options{URL: srv.URL, Token: fakeToken, Version: "v0.0.0", OnAdvanced: func() { f.more <- true }, OnClosed: func() { f.closed <- true }}
+	if len(look) > 0 {
+		o.dpi, o.theme = look[0].dpi, look[0].theme
+	}
+	f.panel = New(o)
 	f.show()
 	t.Cleanup(func() {
 		f.panel.Close()
@@ -71,30 +75,37 @@ func (f *fixture) await(what string, ok func() bool) {
 	f.t.Helper()
 	for end := time.Now().Add(8 * time.Second); !ok(); time.Sleep(20 * time.Millisecond) {
 		if time.Now().After(end) {
-			f.t.Fatalf("%s; state text %q, error text %q", what, windowText(f.win.stateText), windowText(f.win.errorText))
+			f.t.Fatalf("%s; title %q, text under it %q", what, windowText(f.win.titleText.hwnd), windowText(f.win.subText.hwnd))
 		}
 	}
 }
 
 func (f *fixture) stateIs(prefix string) func() bool {
-	return func() bool { return strings.HasPrefix(windowText(f.win.stateText), prefix) }
+	return func() bool { return strings.HasPrefix(windowText(f.win.titleText.hwnd), prefix) }
 }
 
-func (f *fixture) enabled() bool {
-	r, _, _ := user32.NewProc("IsWindowEnabled").Call(f.win.connectButton)
-	return r != 0
+// ready reports whether the power button would act now; its own thread owns the window's fields.
+func (f *fixture) ready() bool {
+	f.win.mu.Lock()
+	defer f.win.mu.Unlock()
+	return f.win.facts.pending == 0 && f.win.facts.status.State != "" && !f.win.facts.status.connecting()
 }
 
-func (f *fixture) click(hwnd uintptr) { _, _, _ = postMessage.Call(hwnd, 0x00F5, 0, 0) }
+func (f *fixture) click(c *control) { _, _, _ = postMessage.Call(c.hwnd, bmClick, 0, 0) }
+
+func (f *fixture) key(c *control, code uintptr) {
+	_, _, _ = postMessage.Call(c.hwnd, wmKeyDown, code, 0)
+}
 
 // choose selects an entry as the arrow keys would.
 func (f *fixture) choose(service, entry int) {
-	_, _, _ = sendMessage.Call(f.win.choices[service], cbSetCurSel, uintptr(entry), 0)
-	_, _, _ = sendMessage.Call(f.win.hwnd, wmCommand, uintptr(cbnSelChange<<16|(idFirstChoice+service)), f.win.choices[service])
+	box := f.win.choices[service].hwnd
+	_, _, _ = sendMessage.Call(box, cbSetCurSel, uintptr(entry), 0)
+	_, _, _ = sendMessage.Call(f.win.hwnd, wmCommand, uintptr(cbnSelChange<<16|(idFirstChoice+service)), box)
 }
 
-func (f *fixture) selected(service int) int {
-	n, _, _ := sendMessage.Call(f.win.choices[service], cbGetCurSel, 0, 0)
+func (f *fixture) picked(service int) int {
+	n, _, _ := sendMessage.Call(f.win.choices[service].hwnd, cbGetCurSel, 0, 0)
 	return int(n)
 }
 
@@ -107,18 +118,17 @@ func (f *fixture) reloads() int {
 func TestConnectAndMeasure(t *testing.T) {
 	f := open(t, "tr")
 	f.await("starts disconnected", f.stateIs("Bağlı değil"))
-	f.await("button ready", f.enabled)
-	f.click(f.win.connectButton)
+	f.await("button ready", f.ready)
+	f.click(f.win.powerButtonControl)
 	f.await("shows connecting", f.stateIs("Bağlanıyor"))
-	if f.enabled() {
-		t.Error("the button must be off while connecting")
-	}
-	f.await("connects", f.stateIs("Bağlı · "))
-	f.await("offers disconnect", func() bool { return f.enabled() && windowText(f.win.connectButton) == f.win.text.disconnect })
-	f.click(f.win.testButton)
-	f.await("shows latency", func() bool { return windowText(f.win.latencyText) == "Web gecikmesi: 31 ms" })
-	f.await("button ready again", f.enabled)
-	f.click(f.win.connectButton)
+	f.click(f.win.powerButtonControl) // must be ignored while connecting
+	f.await("connects", func() bool { return windowText(f.win.titleText.hwnd) == "Bağlı" })
+	f.await("offers disconnect", func() bool { return f.ready() && windowText(f.win.powerButtonControl.hwnd) == langs["tr"].disconnect })
+	f.await("shows the exit", func() bool { return windowText(f.win.exitText.hwnd) == "Çıkış: Almanya" })
+	f.click(f.win.measureButton)
+	f.await("shows latency", func() bool { return windowText(f.win.latencyText.hwnd) == "Web gecikmesi: 31 ms" })
+	f.await("button ready again", f.ready)
+	f.click(f.win.powerButtonControl)
 	f.await("disconnects", f.stateIs("Bağlı değil"))
 
 	f.click(f.win.moreButton)
@@ -134,10 +144,10 @@ func TestFailedConnectionSaysWhy(t *testing.T) {
 	f.tunnel.mu.Lock()
 	f.tunnel.startErr = errors.New("internet yok")
 	f.tunnel.mu.Unlock()
-	f.await("button ready", f.enabled)
-	f.click(f.win.connectButton)
-	f.await("shows the reason", func() bool { return windowText(f.win.errorText) == "internet yok" })
-	f.await("can be tried again", f.enabled)
+	f.await("button ready", f.ready)
+	f.click(f.win.powerButtonControl)
+	f.await("shows the reason", func() bool { return windowText(f.win.subText.hwnd) == "internet yok" })
+	f.await("can be tried again", f.ready)
 }
 
 func TestRoutes(t *testing.T) {
@@ -156,14 +166,14 @@ func TestRoutes(t *testing.T) {
 	if n := f.reloads(); n != 1 {
 		t.Errorf("%d reloads for one choice", n)
 	}
-	if f.selected(0) != last {
-		t.Errorf("list shows entry %d, want %d", f.selected(0), last)
+	if f.picked(0) != last {
+		t.Errorf("list shows entry %d, want %d", f.picked(0), last)
 	}
 
 	// Another window (the web panel) changed the route: shown when this one is activated again.
 	_ = f.store.Update(func(c *config.Config) { c.ServiceRoutes = nil })
 	_, _, _ = postMessage.Call(f.win.hwnd, wmActivate, 1, 0)
-	f.await("shows the new route", func() bool { return f.selected(0) == 0 })
+	f.await("shows the new route", func() bool { return f.picked(0) == 0 })
 
 	// A choice made right before closing is not lost.
 	f.choose(0, 1)
@@ -172,10 +182,41 @@ func TestRoutes(t *testing.T) {
 	f.await("saved on close", func() bool { return saved() == first.Routes[0] })
 
 	f.show()
-	f.await("opens again with the saved route", func() bool { return f.selected(0) == 1 })
-	if got := windowText(f.win.moreButton); got != langs["en"].more {
+	f.await("opens again with the saved route", func() bool { return f.picked(0) == 1 })
+	if got := windowText(f.win.moreButton.hwnd); got != langs["en"].more {
 		t.Errorf("language: %q", got)
 	}
+}
+
+func TestKeyboard(t *testing.T) {
+	f := open(t, "en")
+	f.await("button ready", f.ready)
+	open := func() bool { return f.win.choices[0].isOpen() }
+	f.key(f.win.choices[0], vkReturn)
+	f.await("Enter opens a list", open)
+	f.key(f.win.choices[0], 0x1B)
+	f.await("Escape closes it", func() bool { return !open() })
+	_, _, _ = sendMessage.Call(f.win.choices[0].hwnd, wmMouseWheel, 0xFF880000, 0)
+	if f.picked(0) != 0 {
+		t.Error("the wheel changed a closed list")
+	}
+	f.key(f.win.powerButtonControl, vkReturn)
+	f.await("Enter connects", f.stateIs("Connected"))
+	f.await("button ready", f.ready)
+	_, _, _ = postMessage.Call(f.win.hwnd, wmSysChar, 'c', 0)
+	f.await("Alt+C disconnects", f.stateIs("Not connected"))
+}
+
+func TestLanguageFollowsTheWebPanel(t *testing.T) {
+	f := open(t, "tr")
+	f.await("starts in Turkish", f.stateIs("Bağlı değil"))
+	_ = f.store.Update(func(c *config.Config) { c.Language = "en" })
+	_, _, _ = postMessage.Call(f.win.hwnd, wmActivate, 1, 0)
+	f.await("switches to English", f.stateIs("Not connected"))
+	if got := windowText(f.win.moreButton.hwnd); got != langs["en"].more {
+		t.Errorf("button %q", got)
+	}
+	f.await("renames the heading", func() bool { return windowText(f.win.headingText.hwnd) == langs["en"].services })
 }
 
 func TestShowTwiceKeepsOneWindow(t *testing.T) {
@@ -199,34 +240,21 @@ func TestShowFailsWithoutTheAPI(t *testing.T) {
 	}
 }
 
-func TestColumns(t *testing.T) {
-	for _, c := range []struct{ rows, dpi, height, want int }{{8, 96, 1040, 1}, {16, 96, 1040, 1}, {16, 144, 1032, 2}, {8, 192, 1032, 2}} {
-		if got := columns(c.rows, c.dpi, c.height); got != c.want {
-			t.Errorf("%d rows at %d DPI on %d px: %d columns, want %d", c.rows, c.dpi, c.height, got, c.want)
-		}
-	}
-}
-
-func TestBothLanguagesAreComplete(t *testing.T) {
-	for code, l := range langs {
-		for _, r := range []config.Route{config.RouteAuto, config.RouteDirect, config.RouteDPI, config.RouteTunnel, config.RouteEurope} {
-			if l.routes[r] == "" {
-				t.Errorf("%s: no name for route %q", code, r)
-			}
-		}
-		if slices.Contains([]string{l.connect, l.disconnect, l.test, l.more, l.connected, l.connecting, l.off, l.noAPI, l.speed, l.latency, l.noLatency, l.services, l.failed, l.browsers}, "") {
-			t.Errorf("%s: empty text", code)
-		}
-	}
-}
-
-// TestLook keeps the window open for looking at it: $env:OZEVPN_PANEL_HOLD = "60s".
+// TestLook keeps the window open for looking at it: $env:OZEVPN_PANEL_HOLD = "60s", and optionally
+// _LANG (tr, en), _THEME (dark, light), _DPI (96-192) and _STATE (Connected, Connecting).
 func TestLook(t *testing.T) {
 	hold, err := time.ParseDuration(os.Getenv("OZEVPN_PANEL_HOLD"))
 	if err != nil {
 		t.Skip("set OZEVPN_PANEL_HOLD to look at the window")
 	}
-	f := open(t, os.Getenv("OZEVPN_PANEL_LANG"))
-	f.tunnel.set("Connected")
+	dpi, _ := strconv.Atoi(os.Getenv("OZEVPN_PANEL_DPI"))
+	f := open(t, os.Getenv("OZEVPN_PANEL_LANG"), Options{dpi: dpi, theme: os.Getenv("OZEVPN_PANEL_THEME")})
+	_ = f.store.Update(func(c *config.Config) {
+		c.ServiceRoutes = map[string]config.Route{"discord": config.RouteDPI, "roblox": config.RouteTunnel, "youtube": config.RouteEurope, "steam": config.RouteDirect}
+	})
+	if state := os.Getenv("OZEVPN_PANEL_STATE"); state != "" {
+		f.tunnel.set(state)
+	}
+	_, _, _ = postMessage.Call(f.win.hwnd, wmActivate, 1, 0)
 	time.Sleep(hold)
 }

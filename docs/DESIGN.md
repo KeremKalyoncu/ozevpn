@@ -29,6 +29,11 @@
 - **Radius Ölçeği:** `--radius-sm: 6px`, `--radius-md: 10px`, `--radius-lg: 14px`, `--radius-pill: 999px`.
 - **Spacing Ölçeği:** `4 / 8 / 12 / 16 / 20 / 24 px`.
 
+## Yerel Ana Pencere (`internal/panel`)
+- **Renkler:** `scene_windows.go` içindeki `darkPalette` / `lightPalette`; değerler yukarıdaki tablodan değil, panelin bugün kullandığı `web/style.css` dosyasından alınır (yeşil vurgu). Yüksek karşıtlıkta Windows'un sistem renkleri kullanılır. `TestTextContrast` metin kontrastını denetler.
+- **Yerleşim:** `geometry.go`, 96 DPI biriminde; solda bağlantı kartı, sağda üç sütun servis kutucuğu. Pencere ekrana sığmazsa ölçek küçülür. `TestTextsFit` iki dilde de sığmayan metni yakalar.
+- **Durumlar:** Üzerine gelme 140 ms geçişlidir, basılı ve klavye odağı ayrı görünür; odak halkası yalnız klavye kullanılırken çizilir. Windows animasyonları kapalıysa hareket yoktur.
+
 ## Yerleşim, Hareket ve Erişilebilirlik
 - **Üst Çubuk:** Tek satır `47–56px` — solda kalkan logosu + `OzeVPN v6`; sağda `Oyun TUN`, tema düğmesi ve ikincil eylemleri toplayan erişilebilir `Araçlar` açılır menüsü.
 - **Komuta Şeridi:** Güç Çekirdeği + Canlı Tünel Rota Şeması (`Cihaz → Katman → Tünel → Çıkış`) + tek satır Ağ/DNS/IPv6 + `IP Gizle`.
