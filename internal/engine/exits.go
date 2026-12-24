@@ -14,7 +14,6 @@ import (
 
 	"ozevpn/internal/config"
 	"ozevpn/internal/killswitch"
-	"ozevpn/internal/logfile"
 	"ozevpn/internal/procutil"
 	"ozevpn/internal/secfs"
 	"ozevpn/internal/warp"
@@ -254,7 +253,7 @@ func (m *Manager) launchSingBoxLocked(sbBin string, cfgBytes []byte) (string, er
 	}
 
 	sbLogPath := filepath.Join(m.baseDir, "bin", "sing-box.log")
-	sbLogFile, err := newCappedFileWriter(sbLogPath, defaultMaxLogBytes)
+	sbLogFile, err := newSingBoxLog(sbLogPath)
 	if err != nil {
 		return "", fmt.Errorf("sing-box log dosyası açılamadı: %w", err)
 	}
@@ -279,7 +278,7 @@ func (m *Manager) launchSingBoxLocked(sbBin string, cfgBytes []byte) (string, er
 
 	doneCh := make(chan error, 1)
 	wait := trackChild(childSingBox, cmd)
-	go func(f *logfile.Writer) {
+	go func(f *singBoxLog) {
 		err := wait()
 		_ = f.Close()
 		doneCh <- err

@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"time"
 
-	"ozevpn/internal/logfile"
 	"ozevpn/internal/procutil"
 )
 
@@ -42,7 +41,7 @@ func (m *Manager) recoverProcessesLocked() {
 			_ = m.sbLogFile.Close()
 			m.sbLogFile = nil
 		}
-		sbLogFile, err := newCappedFileWriter(filepath.Join(m.baseDir, "bin", "sing-box.log"), defaultMaxLogBytes)
+		sbLogFile, err := newSingBoxLog(filepath.Join(m.baseDir, "bin", "sing-box.log"))
 		if err != nil {
 			slog.Warn("child_restart_failed", "child", childSingBox, "error", err)
 		} else {
@@ -58,7 +57,7 @@ func (m *Manager) recoverProcessesLocked() {
 				m.watchdogRestarts++
 				slog.Info("child_restart", "child", childSingBox, "count", m.watchdogRestarts)
 				wait := trackChild(childSingBox, cmd)
-				go func(f *logfile.Writer) {
+				go func(f *singBoxLog) {
 					_ = wait()
 					_ = f.Close()
 				}(sbLogFile)

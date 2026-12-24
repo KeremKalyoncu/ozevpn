@@ -71,7 +71,7 @@ type Manager struct {
 	torCmd           *exec.Cmd
 	torLogFile       *logfile.Writer
 	sbCmd            *exec.Cmd
-	sbLogFile        *logfile.Writer
+	sbLogFile        *singBoxLog
 	running          bool
 	isAdmin          bool
 	killSwitchActive bool
@@ -94,6 +94,7 @@ type Manager struct {
 	telemetryAddr    string
 	telemetrySecret  string
 	traffic          *trafficTracker
+	flows            *flowMonitor
 	torBridge        bool
 	torExitCountry   string // "" = automatic (EU exit pool); else ISO alpha-2, validated by config
 	startedAt        time.Time
@@ -119,6 +120,7 @@ func NewManager(baseDir string, wc WarpController) *Manager {
 		torPort:    defaultTorPort,
 		warpPort:   defaultWarpPort,
 		traffic:    newTrafficTracker(),
+		flows:      newFlowMonitor(),
 	}
 }
 
@@ -400,6 +402,9 @@ func (m *Manager) Start(cfg config.Config) (_ []string, startErr error) {
 		m.traffic.Reset()
 		m.traffic.Start(telemetryAddr, telemetrySecret)
 	}
+	if m.flows != nil {
+		m.flows.Start(telemetryAddr, telemetrySecret)
+	}
 	m.warpWG = prep.nativeWG
 	m.warpCLIUsed = prep.warpCLIStarted
 	m.torNeeded = prep.torAvailable && !prep.torLazy
@@ -541,7 +546,7 @@ func (m *Manager) reloadRoutingLocked(cfg config.Config) (_ string, reloadErr er
 		}
 		time.Sleep(250 * time.Millisecond)
 	}
-	sbLogFile, err := newCappedFileWriter(filepath.Join(m.baseDir, "bin", "sing-box.log"), defaultMaxLogBytes)
+	sbLogFile, err := newSingBoxLog(filepath.Join(m.baseDir, "bin", "sing-box.log"))
 	if err != nil {
 		return "", err
 	}
@@ -575,9 +580,12 @@ func (m *Manager) reloadRoutingLocked(cfg config.Config) (_ string, reloadErr er
 	if m.traffic != nil && telemetryAddr != "" {
 		m.traffic.Start(telemetryAddr, telemetrySecret)
 	}
+	if m.flows != nil {
+		m.flows.Start(telemetryAddr, telemetrySecret)
+	}
 	FlushDNSCache()
 	wait := trackChild(childSingBox, cmd)
-	go func(f *logfile.Writer) {
+	go func(f *singBoxLog) {
 		_ = wait()
 		_ = f.Close()
 	}(sbLogFile)
@@ -630,6 +638,9 @@ func (m *Manager) stopLocked() {
 func (m *Manager) stopWithKillSwitchLocked(keepKillSwitch bool) {
 	if m.traffic != nil {
 		m.traffic.Reset()
+	}
+	if m.flows != nil {
+		m.flows.Stop()
 	}
 	if m.stopWatch != nil {
 		close(m.stopWatch)

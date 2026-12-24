@@ -228,7 +228,7 @@ var textKinds = []struct {
 }{
 	{"access_denied", []string{"access is denied", "access denied", "permission denied", "erişim engellendi"}},
 	{"dns", []string{"no such host", "dns"}},
-	{"timeout", []string{"timeout", "timed out", "deadline exceeded", "zaman aşımı"}},
+	{"timeout", []string{"timeout", "timed out", "deadline exceeded", "did not properly respond", "zaman aşımı"}},
 	{"refused", []string{"refused"}},
 	{"reset", []string{"connection reset", "forcibly closed"}},
 	{"unreachable", []string{"unreachable"}},

@@ -6,6 +6,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ### Added
 - **Uygulama günlüğü (`ozevpn.log`):** Bağlanma, kopma, sing-box/Tor kapanmaları (bilerek mi, kendiliğinden mi), yeniden başlatmalar, kural yenilemeleri, uyku/uyanma ve ağ değişimleri saatleriyle kaydedilir; kopmanın nedenini ayırt etmek içindir. Ayar dosyasının klasöründe durur, en fazla 2 × 1 MB'tır ve ziyaret edilen siteleri, IP adreslerini, kullanıcı adını, dosya yollarını ve anahtarları içermez.
+- **Ses ve tünel kesintisi kaydı:** Discord sesinin başlaması, bitmesi ve yanıtsız kalması, tünelin tümünün yanıt vermemesi ve sing-box hata sayıları günlüğe yazılır. Böylece sing-box çalışırken tünelin ölmesi de görünür. Bilgi sing-box'ın bu bilgisayardaki bağlantı listesinden okunur, dışarıya istek gönderilmez; adresler ve uygulama yolları yazılmaz.
 
 ### Fixed
 - **sing-box günlüğü yeniden başlatmada siliniyordu:** Çökme anındaki kayıt kayboluyordu. Önceki günlük artık `sing-box.log.1` (Tor için `tor.log.1`) olarak saklanır; iki dosyanın toplamı yine en fazla 2 MB'tır.
