@@ -17,7 +17,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ### Changed
 - **Yol önerisi zaten açık uygulamaları da denetliyor:** Bağlanırken açık olan ya da kapatılıp yeniden açılan uygulama da sınanır. Bildirim yağmuru olmaması için bağlantı başına en fazla bir toplu öneri, servis başına oturumda bir öneri gösterilir; aynı servis en sık 2 dakikada bir sınanır.
-- **Tarayıcılar "Direkt" seçilince ne olacağı panelde yazıyor:** Bu seçimin varsayılan Avrupa sitelerinin ve "Avrupa'ya al" ile eklenenlerin önüne geçtiği artık belirtilir.
+- **Tarayıcılar "Direkt" seçilince ne olacağı panelde yazıyor:** Bu seçimin varsayılan Avrupa sitelerinin ve "Avrupa'ya Al" ile eklenenlerin önüne geçtiği artık belirtilir.
 - **Gömülü arşiv açılırken yol denetimi sıkılaştı:** Sürücü harfi, NTFS akışı, ağ yolu ve aygıt adı içeren kayıtlar da reddedilir.
 
 ## [6.5.0] - 2026-12-22

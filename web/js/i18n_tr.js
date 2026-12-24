@@ -138,7 +138,7 @@ export const TR = {
   'svc.note.dpi': 'Engel DPI kırıcıyla aşılır, Türk IP kalır; ses ve oyun (UDP) hızlı tünelden gider.',
   'svc.note.tunnel': 'Hızlı tünelden, Avrupa POP üzerinden çıkar (ses ve oyun dahil).',
   'svc.note.europe': "Web, Tor'un Avrupa (ya da seçtiğin ülke) çıkışından gider: yavaş ama Avrupa IP'si. Tor yoksa hızlı tünele düşer.",
-  'svc.note.browsersDirect': 'Tarayıcılar tünele girmez; engelli siteler açılmaz. Bu seçim, varsayılan Avrupa sitelerinin ve "Avrupa\'ya al" ile eklediğin sitelerin de önüne geçer. Kendi yolu seçilmiş servisler (ör. Discord) tarayıcıda da o yolu kullanır.',
+  'svc.note.browsersDirect': 'Tarayıcılar tünele girmez; engelli siteler açılmaz. Bu seçim, varsayılan Avrupa sitelerinin ve "Avrupa\'ya Al" ile eklediğin sitelerin de önüne geçer. Kendi yolu seçilmiş servisler (ör. Discord) tarayıcıda da o yolu kullanır.',
   'svc.name.browsers': 'Web tarayıcıları',
   'svc.suggestedTag': '(önerilen)',
   'svc.blockedTR': 'Türkiye\'de engelli',
