@@ -37,7 +37,7 @@ OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servisleri engellenen ya da y
 | Özellik | Windows | Android |
 | :--- | :---: | :---: |
 | Cloudflare WARP (WireGuard, TCP+UDP) | Var | Var |
-| Bankalar ve e-Devlet direkt | Var | Var (Hibrit TR modu) |
+| Bankalar ve e-Devlet direkt | Var (her modda) | Var (Hibrit TR modu) |
 | Tor ile Avrupa çıkışı (yalnız web) | Var (Snowflake köprüsüyle) | Var (ülke seçmeli) |
 | Reklam ve izleyici engeli (DNS) | Var | Var |
 | DPI kırıcı (Türk IP, tam hız) | Var | Yok |
@@ -53,9 +53,12 @@ OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servisleri engellenen ya da y
 ## Ekran görüntüleri
 
 <div align="center">
-  <img src="docs/screenshots/desktop.png" alt="OzeVPN Windows arayüzü" width="88%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/window-tr-dark.png">
+    <img src="docs/screenshots/window-tr-light.png" alt="OzeVPN Windows ana penceresi: bağlantı durumu ve servis yolları" width="88%">
+  </picture>
   <br><br>
-  <img src="docs/screenshots/services.png" alt="OzeVPN Windows servis yolları" width="88%">
+  <img src="docs/screenshots/settings.png" alt="Diğer ayarlar: bağlantı modu, reklam kalkanı, Kill Switch ve açılışta başlatma" width="88%">
   <br><br>
   <img src="docs/screenshots/android-v62-idle.png" alt="OzeVPN Android, hazır" width="270">
   <img src="docs/screenshots/android-v62-connected.png" alt="OzeVPN Android, bağlı" width="270">
@@ -87,7 +90,7 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 
 OzeVPN yalnız yönetici izniyle çalışır; izin verilmezse başlamaz. Kaldırmak için *Ayarlar → Uygulamalar → OzeVPN* ya da `.\OzeVPN.exe -uninstall`.
 
-Açılan küçük pencerede bağlanır, hızı görür ve servislerin yolunu seçersin. Mod, Site Kurtarıcı, DNS, Kill Switch ve diğer ayarlar **Diğer ayarlar…** düğmesiyle tarayıcı penceresinde açılır.
+Açılan küçük pencerede bağlanır, hızı görür ve servislerin yolunu seçersin. Mod, Site Kurtarıcı, DNS, Kill Switch ve diğer ayarlar **Diğer ayarlar** düğmesiyle tarayıcı penceresinde açılır.
 
 **Android 10+ (root gerekmez):** aynı sayfadan `OzeVPN-Android-arm64.apk` dosyasını indir (emin değilsen `OzeVPN-Android-universal.apk`).
 
@@ -202,7 +205,7 @@ Her sürümde yazılım malzeme listesi (`sbom.cdx.json`) bulunur.
 
 <br>
 
-Görseller elle çizilmez, [tools/readmeart](tools/readmeart) üretir. Metinler `text.go`, çizimler `art.go` içindedir. Windows ekran görüntüleri `go run ./tools/screenshots` ile açılan, örnek verili panelden (`http://127.0.0.1:7788/`) alınır.
+Görseller elle çizilmez, [tools/readmeart](tools/readmeart) üretir. Metinler `text.go`, çizimler `art.go` içindedir. Windows ekran görüntüleri örnek veriyle alınır: ana pencere `internal/panel` içindeki `TestLook` ile, diğer ayarlar `go run ./tools/screenshots` ile (`http://127.0.0.1:7788/`) açılır.
 
 ```powershell
 # metin ya da çizim değiştiyse yeniden üret

@@ -1,0 +1,4 @@
+v6.6.0 — A native Windows window and faster recovery
+
+- Android: No functional changes; version aligned with desktop v6.6.0.
+- Desktop: OzeVPN opens in its own light window, recovers faster after a network change, and banks go direct in every mode.
