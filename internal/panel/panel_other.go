@@ -7,6 +7,7 @@ import "errors"
 // Options configures the window (Windows only).
 type Options struct {
 	URL, Token string
+	Version    string
 	OnAdvanced func()
 	OnClosed   func()
 }
