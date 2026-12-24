@@ -23,6 +23,8 @@ OzeVPN is a VPN client for people whose connection blocks or throttles everyday 
 ## What it does
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/features-narrow-en-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/features-narrow-en-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features-en-dark.svg">
   <img alt="Features: UDP for games and voice, DPI bypass, a route per service, direct banking, kill switch, home sharing" src="assets/readme/features-en-light.svg" width="100%">
 </picture>
@@ -62,6 +64,8 @@ OzeVPN is a VPN client for people whose connection blocks or throttles everyday 
 ## Routes
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/routes-narrow-en-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/routes-narrow-en-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/routes-en-dark.svg">
   <img alt="Routes: direct, DPI bypass, fast tunnel, Europe over Tor, your own server" src="assets/readme/routes-en-light.svg" width="100%">
 </picture>
@@ -117,6 +121,8 @@ go test -race -cover ./...
 ## Trust and verification
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/trust-narrow-en-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/trust-narrow-en-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/trust-en-dark.svg">
   <img alt="Audit board: OpenSSF Best Practices, Scorecard, SonarCloud, REUSE, SLSA, CodeQL" src="assets/readme/trust-en-light.svg" width="100%">
 </picture>

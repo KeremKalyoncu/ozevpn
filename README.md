@@ -23,6 +23,8 @@ OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servisleri engellenen ya da y
 ## Neler yapar
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/features-narrow-tr-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/features-narrow-tr-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features-tr-dark.svg">
   <img alt="Özellikler: oyun ve ses için UDP, DPI kırıcı, servis başına yol, bankalar direkt, Kill Switch, ev ağı paylaşımı" src="assets/readme/features-tr-light.svg" width="100%">
 </picture>
@@ -62,6 +64,8 @@ OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servisleri engellenen ya da y
 ## Yollar
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/routes-narrow-tr-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/routes-narrow-tr-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/routes-tr-dark.svg">
   <img alt="Yollar: direkt, DPI kırıcı, hızlı tünel, Avrupa (Tor), kendi sunucun" src="assets/readme/routes-tr-light.svg" width="100%">
 </picture>
@@ -120,6 +124,8 @@ go run ./tools/bench -samples 10 -bytes 3000000
 ## Güven ve doğrulama
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/trust-narrow-tr-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/trust-narrow-tr-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/trust-tr-dark.svg">
   <img alt="Denetim panosu: OpenSSF Best Practices, Scorecard, SonarCloud, REUSE, SLSA, CodeQL" src="assets/readme/trust-tr-light.svg" width="100%">
 </picture>

@@ -141,11 +141,8 @@ func steps(t theme, l lang) string {
 	return c.done()
 }
 
-func trust(t theme, l lang, s Stats) string {
-	c := newCanvas(t, 960, 396, l.trustTitle)
-	c.text(40, 52, 26, 800, t.text, "start", l.trustTitle)
-	c.text(920, 52, 15, 400, t.muted, "end", l.measured+" "+s.Date)
-
+// trustTiles returns name, result and detail for each audit.
+func trustTiles(l lang, s Stats) [][3]string {
 	sonar, reuse := l.failed, l.failed
 	if s.SonarPassed {
 		sonar = l.passed
@@ -153,7 +150,7 @@ func trust(t theme, l lang, s Stats) string {
 	if s.ReuseOK {
 		reuse = l.compliant
 	}
-	tiles := [][3]string{
+	return [][3]string{
 		{"OpenSSF Best Practices", fmt.Sprintf("Passing %d%%", s.BestPassing), fmt.Sprintf("Silver %d%% · %s", s.BestSilver, l.selfAssessed)},
 		{"OpenSSF Scorecard", fmt.Sprintf("%.1f / 10", s.Scorecard), fmt.Sprintf(l.tens, s.ScorecardTens, s.ScorecardTotal)},
 		{"SonarCloud", sonar, l.securityGrade + " " + s.SonarSecurity},
@@ -161,12 +158,73 @@ func trust(t theme, l lang, s Stats) string {
 		{"Sigstore", "SLSA L2", l.provenanceSub},
 		{"CodeQL · CI", "Go + JS", l.ciSub},
 	}
-	for i, tile := range tiles {
+}
+
+func trust(t theme, l lang, s Stats) string {
+	c := newCanvas(t, 960, 396, l.trustTitle)
+	c.text(40, 52, 26, 800, t.text, "start", l.trustTitle)
+	c.text(920, 52, 15, 400, t.muted, "end", l.measured+" "+s.Date)
+	for i, tile := range trustTiles(l, s) {
 		x, y := 32+(i%3)*302, 76+(i/3)*152
 		c.box(x, y, 292, 136, t.line)
 		c.text(x+22, y+34, 16, 600, t.muted, "start", tile[0])
 		c.text(x+22, y+82, 34, 800, t.ok, "start", tile[1])
 		c.text(x+22, y+114, 15, 400, t.muted, "start", tile[2])
+	}
+	return c.done()
+}
+
+// The narrow variants are drawn for phones, where a 960 px graphic shrinks to unreadable text.
+
+func featuresNarrow(t theme, l lang) string {
+	c := newCanvas(t, 480, 830, l.featuresTitle)
+	c.text(28, 52, 28, 800, t.text, "start", l.featuresTitle)
+	colors := []string{t.accent, t.ok, t.violet, t.warn, t.ok, t.accent}
+	for i, card := range l.features {
+		y := 76 + i*124
+		c.box(20, y, 440, 112, t.line)
+		c.f(`<rect x="38" y="%d" width="6" height="72" rx="3" fill="%s"/>`, y+20, colors[i])
+		c.text(62, y+38, 23, 700, t.text, "start", card[0])
+		c.text(62, y+68, 19, 400, t.muted, "start", card[1])
+		c.text(62, y+93, 19, 400, t.muted, "start", card[2])
+	}
+	return c.done()
+}
+
+func routesNarrow(t theme, l lang) string {
+	c := newCanvas(t, 480, 716, l.routesTitle)
+	c.text(28, 52, 28, 800, t.text, "start", l.routesTitle)
+	c.text(28, 82, 16, 400, t.muted, "start", l.routesSub)
+	colors := []string{t.muted, t.accent, t.ok, t.violet, t.warn}
+	for i := range l.routes {
+		y := 278 + i*84
+		c.f(`<path d="M40 190V%dH64" fill="none" stroke="%s" stroke-width="2" opacity=".3"/>`, y, colors[i])
+		c.f(`<path class="flow" d="M40 190V%dH64" fill="none" stroke="%s" stroke-width="3" stroke-linecap="round"/>`, y, colors[i])
+	}
+	c.box(20, 104, 440, 112, t.accent)
+	c.lynx(40, 116, 0.7)
+	c.text(150, 156, 25, 800, t.text, "start", "OzeVPN")
+	c.text(150, 184, 17, 400, t.muted, "start", l.device)
+	for i, r := range l.routes {
+		y := 242 + i*84
+		c.box(64, y, 396, 72, colors[i])
+		c.text(80, y+31, 21, 700, colors[i], "start", r[0])
+		c.text(80, y+56, 15, 400, t.muted, "start", r[1])
+	}
+	c.text(240, 690, 15, 600, t.ok, "middle", l.shield)
+	return c.done()
+}
+
+func trustNarrow(t theme, l lang, s Stats) string {
+	c := newCanvas(t, 480, 704, l.trustTitle)
+	c.text(28, 52, 28, 800, t.text, "start", l.trustTitle)
+	c.text(452, 52, 16, 400, t.muted, "end", l.measured+" "+s.Date)
+	for i, tile := range trustTiles(l, s) {
+		y := 76 + i*102
+		c.box(20, y, 440, 90, t.line)
+		c.text(38, y+38, 18, 600, t.muted, "start", tile[0])
+		c.text(442, y+40, 25, 800, t.ok, "end", tile[1])
+		c.text(38, y+68, 17, 400, t.muted, "start", tile[2])
 	}
 	return c.done()
 }
@@ -182,6 +240,9 @@ func render(s Stats) map[string]string {
 			out["routes"+suffix] = routes(t, l)
 			out["steps"+suffix] = steps(t, l)
 			out["trust"+suffix] = trust(t, l, s)
+			out["features-narrow"+suffix] = featuresNarrow(t, l)
+			out["routes-narrow"+suffix] = routesNarrow(t, l)
+			out["trust-narrow"+suffix] = trustNarrow(t, l, s)
 		}
 	}
 	return out
