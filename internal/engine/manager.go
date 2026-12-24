@@ -109,7 +109,7 @@ type Manager struct {
 }
 
 func NewManager(baseDir string, wc WarpController) *Manager {
-	m := &Manager{
+	return &Manager{
 		baseDir:    baseDir,
 		warpClient: wc,
 		ks:         systemKillSwitch{},
@@ -120,10 +120,11 @@ func NewManager(baseDir string, wc WarpController) *Manager {
 		warpPort:   defaultWarpPort,
 		traffic:    newTrafficTracker(),
 	}
-	m.CleanupStaleOnBoot()
-	return m
 }
 
+// CleanupStaleOnBoot ends sing-box/Tor left by an earlier run. It matches every OzeVPN runtime
+// folder, a running installed copy included, so only the app's own startup may call it: as part
+// of NewManager it made "go test" cut the developer's live connection.
 func (m *Manager) CleanupStaleOnBoot() {
 	if runtime.GOOS != "windows" {
 		return

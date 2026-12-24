@@ -248,6 +248,7 @@ func main() {
 		engine.KillRuntimeOrphans()
 		engine.RemoveRuntimeFirewallRules()
 		tmpEng := engine.NewManager(baseDir, warp.NewClient())
+		tmpEng.CleanupStaleOnBoot()
 		tmpEng.EmergencyReset()
 		// An open panel window keeps its browser profile under %LOCALAPPDATA%\OzeVPN locked.
 		if appwin.ClosePanel(uiProfileDir()) > 0 {
@@ -363,6 +364,7 @@ func main() {
 	}
 
 	eng := engine.NewManager(baseDir, warp.NewClient())
+	eng.CleanupStaleOnBoot()
 	if !cfg.DisableStartupNetProbe {
 		netinfo.Warmup()
 	}
