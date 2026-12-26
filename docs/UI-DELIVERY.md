@@ -108,7 +108,7 @@ paketler çalıştırılır; hangileri atlandıysa rapora yazılır.
 A2 başında `web/index.html` ve `web/js` tek tek yeniden taranır; tabloda olmayan denetim çıkarsa tabloya eklenir.
 İndirme ve panoya kopyalama WebView2 içinde ayrıca denenir.
 
-## 5. Onay gerektiren eklemeler
+## 5. Onaylanan eklemeler
 
 | Ekleme | Sözleşme |
 |---|---|
@@ -116,7 +116,7 @@ A2 başında `web/index.html` ve `web/js` tek tek yeniden taranır; tabloda olma
 | Bildirim ayarları | `config.notify_sound`, `config.notify_mute_fullscreen` (mantıksal; eski ayar dosyasında yoksa varsayılan) |
 | Bildirim penceresi | çekirdekte yerel Win32; dış modül yok |
 
-Onaylanmazsa: sihirbazda uygulamalar elle seçilir, bildirimler bugünkü Windows bildirimi kalır.
+Üçü de 2026-12-26 tarihinde onaylandı. Aynı gün: A0-A8 tek koşuda yapılır, commit'ler yalnız yerelde kalır (push yok).
 
 ## 6. Bu koşuda yapılamayacaklar (insana kalır)
 
