@@ -15,7 +15,7 @@ OzeVPN yalnızca yerel cihazda (`127.0.0.1:7777`) çalışan, bulut sunucusu ve 
 | **Tedarik Zinciri & İkili Bütünlük** | `BINARY_CHECKSUMS.txt` (5 dosya: `sing-box.exe`, `tor.exe`, `lyrebird.exe`, `geoip`, `geoip6`), CI `govulncheck`, fuzzing, CycloneDX SBOM ve commit provenance (`-ldflags`). |
 
 ## 2. Acil Kurtarma Runbook'u (İnternet / Proxy / Kill Switch Takılı Kalırsa)
-1. OzeVPN penceresinde **Diğer ayarlar → Araçlar → Proxy Sıfırla (Acil)** seçeneğine tıkla (veya uygulamayı yeniden aç; `CleanupStaleOnBoot` otomatik temizler).
+1. OzeVPN penceresinde **Gelişmiş → Günlük** sekmesindeki acil proxy sıfırlamaya tıkla (veya uygulamayı yeniden aç; `CleanupStaleOnBoot` otomatik temizler).
 2. Uygulama hiç açılmıyorsa **Yönetici PowerShell**'de şu komutları çalıştır:
    ```powershell
    reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings" /v ProxyEnable /t REG_DWORD /d 0 /f
@@ -36,8 +36,8 @@ OzeVPN yalnızca yerel cihazda (`127.0.0.1:7777`) çalışan, bulut sunucusu ve 
 ### Desteklenen Sürümler (Supported Versions)
 | Sürüm | Güvenlik Güncellemesi |
 | :--- | :--- |
-| `6.6.x` | Aktif olarak desteklenir |
-| `< 6.6` | Desteklenmez (güncelleyin) |
+| `6.7.x` | Aktif olarak desteklenir |
+| `< 6.7` | Desteklenmez (güncelleyin) |
 
 ### Güvenlik Açığı Bildirimi (Vulnerability Reporting)
 Güvenlik açıklarını herkese açık Issue olarak açmayın. Lütfen GitHub'ın şifreli **Private Vulnerability Reporting** kanalını kullanın:

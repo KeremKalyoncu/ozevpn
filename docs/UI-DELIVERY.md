@@ -100,7 +100,7 @@ RAM (yayın ayarlı `ozevpn-ui.exe`, sahte çekirdek, 3 tekrar, özel çalışma
 `web/app` 112 KB (sınır 150 KB).
 
 ### A8. Belgeler ve sürüm hazırlığı
-- [ ] README (TR, EN), CHANGELOG, ARCHITECTURE (yeni ADR), THREAT-MODEL, PRIVACY (gerekiyorsa), sürüm 6.7.0.
+- [x] README (TR, EN), CHANGELOG, ARCHITECTURE (yeni ADR), THREAT-MODEL, PRIVACY (gerekiyorsa), sürüm 6.7.0.
 - Bitti: belgeler davranışla uyuşuyor; PR açıklaması hazır.
 
 ## 4. Eşitlik tablosu (bugünkü panel → yeni ekran)

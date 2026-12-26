@@ -1,7 +1,7 @@
 # OzeVPN — Mimari Karar Kaydı (ADR)
 
 ## ADR-001: Tek Binary Go Monoliti + Gömülü Vanilla Web UI
-> v6.6 ile ana pencere yerel oldu (ADR-011); web paneli diğer ayarlar için duruyor.
+> v6.7 ile ana pencere ayrı bir programdır (ADR-016); yerel pencere (ADR-011) ve web paneli yedek olarak duruyor.
 
 - **Karar:** Electron/Chromium yerine Go standart kütüphanesi + `//go:embed web/*` kullanıldı.
 - **Gerekçe:** Düşük RAM kullanımı, `<200 ms` başlangıç süresi, `0` üçüncü parti Go/npm bağımlılığı (sıfır tedarik zinciri şişkinliği).
@@ -67,3 +67,10 @@
 - **Karar:** Varsayılan IPv4 yolu değişince ya da geri gelince `routeWatch` (`internal/engine/netsig.go`) `sing-box`'ı bir kez yeniden başlatır; en sık 15 saniyede bir. Sanal ağ kartları ve ses takılması neden sayılmaz.
 - **Gerekçe:** WARP, kaynak adresi ya da portu değişen WireGuard oturumunu yok sayar ve tünel yaklaşık 15 saniye susar. Yeniden başlatma bunu taklit değişimle yapılan ölçümde 3,7-6,3 saniyeye indirdi.
 - **Takas:** Açık bağlantılar bir kez kopar. Kill Switch kapalıysa trafik yaklaşık 1 saniye tünelsiz çıkabilir. Modem ya da operatörün kendi içindeki port değişimi bilgisayardan görünmez, bu durumda 15 saniyelik bekleme sürer.
+
+## ADR-016: Ana Pencere Ayrı, Yetkisiz Bir Programdır (Wails + WebView2)
+- **Karar:** `ui/` altındaki `ozevpn-ui.exe` yalnız pencere açıkken çalışır. Çekirdek onu `runtime\bin` içinden Explorer'ın belirteciyle yöneticisiz başlatır. Sayfa (`web/app`) çekirdekten gelir; arayüz programı yalnız izin listesindeki uçları vekil olarak iletir ve oturum anahtarını kendisi ekler, sayfa anahtarı görmez. Çekirdek sürümü değişince ya da çekirdek kapanınca pencere kendini kapatır; simge durumunda 5 dakika kalınca da kapanır.
+- **Gerekçe:** Web arayüzü yönetici sürecinde çalışmaz, pencere kapalıyken bellek tutmaz ve çekirdek modülüne dış bağımlılık girmez.
+- **Takas:** Açıkken yaklaşık 90 MB özel bellek (yerel pencerede yaklaşık 15 MB); WebView2 gerekir; `ui/` modülü Wails ve dolaylı bağımlılıklarını getirir. WebView2 yoksa ya da program 15 saniye içinde hatayla çıkarsa yerel pencere açılır.
+- **Bildirimler:** Pencere kapalıyken de gösterilmesi gerektiği için bildirim kartı çekirdekte yerel Win32 ile çizilir (`internal/panel/notice_windows.go`).
+

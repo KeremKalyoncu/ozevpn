@@ -53,12 +53,7 @@ OzeVPN is a VPN client for people whose connection blocks or throttles everyday 
 ## Screenshots
 
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/window-en-dark.png">
-    <img src="docs/screenshots/window-en-light.png" alt="OzeVPN main window on Windows: connection status and per-service routes" width="88%">
-  </picture>
-  <br><br>
-  <img src="docs/screenshots/settings.png" alt="More settings (Turkish interface): connection mode, ad shield, Kill Switch and start with Windows" width="88%">
+  <img src="docs/screenshots/app-en.png" alt="OzeVPN main window on Windows: connection status and the route of each app" width="88%">
   <br><br>
   <img src="docs/screenshots/android-v62-idle.png" alt="OzeVPN on Android, ready" width="270">
   <img src="docs/screenshots/android-v62-connected.png" alt="OzeVPN on Android, connected" width="270">
@@ -90,7 +85,7 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 
 OzeVPN runs only with administrator rights and does not start without them. To remove it use *Settings → Apps → OzeVPN* or `.\OzeVPN.exe -uninstall`.
 
-The small window that opens connects, shows the speed and sets the route of each service. Mode, Site Rescue, DNS, Kill Switch and the other settings open in a browser window through **More settings**.
+In the window that opens you connect and drag apps to pick their routes. Mode, DNS, Kill Switch and everything else are in the **Advanced** view of the same window. It is drawn with Microsoft Edge WebView2 (preinstalled on Windows 11); without it the older small window opens.
 
 **Android 10+ (no root):** download `OzeVPN-Android-arm64.apk` from the same page (`OzeVPN-Android-universal.apk` if unsure).
 
@@ -116,7 +111,7 @@ go test -race -cover ./...
 .\scripts\build-single-exe.ps1
 ```
 
-- **Whole home (OpenWrt router):** export `sing-box-openwrt.json` from *More settings → Network & Advanced*, then follow [router/README.md](router/README.md).
+- **Whole home (OpenWrt router):** export `sing-box-openwrt.json` from *Advanced → Engine and router*, then follow [router/README.md](router/README.md).
 - **Your own VPS (WireGuard):** run [vps/setup-vps.sh](vps/setup-vps.sh) on Ubuntu or Debian.
 
 `cmd/ozevpn/rsrc_windows_amd64.syso` is generated from `assets/ozevpn.rc` with `windres`; regenerate both when you bump the version (`cmd/ozevpn/versionres_test.go` checks this).

@@ -21,11 +21,11 @@
 
 ## 3. Anahtar Rotasyonu & Olay Müdahalesi (Runbook)
 1. **Özel Sunucu Anahtar İhlali (VLESS / WireGuard):**
-   - Diğer ayarlar → Ağ & Gelişmiş → Özel Sunucu Bağlantısı → kayıtlı anahtarı sil (`clear_custom_server: true`).
+   - Gelişmiş → Motor ve router → özel sunucu bölümünde kayıtlı anahtarı sil (`clear_custom_server: true`).
    - VPS üzerinde eski peer'ı hemen iptal et: `wg set wg0 peer <ESKI_PUBKEY> remove`.
    - Yeni anahtar çifti (`wg genkey` + `wg genpsk`) üretip yeniden kaydet.
 2. **Kill Switch Kilitli Kalırsa (Uygulama Çökmesi Sonrası Acil İnternet Kurtarma):**
-   - Uygulamayı açıp **Diğer ayarlar → Araçlar → Proxy Sıfırla (Acil)** seçeneğine tıkla (veya `OzeVPN.exe -uninstall`).
+   - Uygulamayı açıp **Gelişmiş → Günlük** sekmesindeki acil proxy sıfırlamaya tıkla (veya `OzeVPN.exe -uninstall`).
    - Uygulama hiç açılmıyorsa Yönetici PowerShell'de şu iki komutu çalıştır:
      ```powershell
      netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound

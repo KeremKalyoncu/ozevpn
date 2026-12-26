@@ -6,6 +6,7 @@
 flowchart LR
     subgraph TB1["Güven Sınırı 1: Yerel Windows Kullanıcısı"]
         WIN["Yerel ana pencere\n(OzeVPN süreci içinde, yönetici)"]
+        APP["ozevpn-ui.exe\n(WebView2, yöneticisiz)"]
         UI["Edge/Chrome --app UI\n(WebRTC non-proxied UDP kapalı)"]
         CFG["ozevpn.json (DPAPI + NTFS DACL)"]
         TOK[".ozevpn_token (256-bit, NTFS DACL)"]
@@ -24,6 +25,7 @@ flowchart LR
         CUSTOM["Özel Sunucu (VLESS+TLS/Reality | WG+PSK)"]
     end
     WIN -->|"X-OzeVPN-Token"| API
+    APP -->|"izin listesi + X-OzeVPN-Token"| API
     UI -->|"HttpOnly Cookie + X-OzeVPN-Token"| API
     API --> CFG
     API --> TOK
@@ -51,4 +53,9 @@ flowchart LR
 | **R — Repudiation** | Kritik API işlemleri | Config/bağlantı/reset izinin kaybolması | Yapılandırılmış `slog` audit logları (`audit_action`, `security_blocked_*`) + `/api/metrics` | Yerel loglar cihaz sahibi tarafından silinebilir |
 | **I — Info Disclosure** | Özel sunucu anahtarları, IP/DNS/IPv6 | Anahtar okuma, IPv6 bypass, DNS/WebRTC sızıntısı | Windows DPAPI + NTFS DACL, dual-stack IPv6 TUN, DoH detour, `ipconfig /flushdns`, WebRTC politikası, `RedactSecrets` | v6.3'ten itibaren Windows'ta proxy-only mod yok: uygulama her zaman TUN (yönetici) modunda çalışır |
 | **D — Denial of Service** | Kontrol API & Alt Süreçler | İstek seli, `sing-box`/`tor` çökmesi, uyku/ağ değişimi | `withRateLimit`, `withConcurrencyLimit`, `sing-box` + `tor` Watchdog (5s→60s backoff), `WM_POWERBROADCAST`, 2 MB log tavanı | Kasıtlı ağ kesintisinde Kill Switch aktifken internet kasıtlı bloke kalır |
-| **E — Elevation of Privilege** | Yönetici `OzeVPN.exe` Süreci | Düşük yetkili süreçten Admin API kontrolü veya güvensiz outbound enjeksiyonu | 256-bit IPC token + sıkı outbound allowlist + plaintext VLESS/SOCKS5 & `tls.insecure` reddi; yönetici görevleri ve motor dosyaları yalnız Program Files'ta (kullanıcı yazamaz), görev XML'i `%TEMP%` yerine korumalı klasörde; `.in` çalışma klasörü araması yok; panel tarayıcısı yöneticisiz açılır; yerel pencere yönetici sürecindedir, düşük yetkili süreçten kabul ettiği tek pencere iletisi "paneli aç"tır | UI ve motor tek süreçtedir; tam servis ayrımı taşınabilir tek-EXE tasarımıyla takas edilmiştir |
+| **E — Elevation of Privilege** | Yönetici `OzeVPN.exe` Süreci | Düşük yetkili süreçten Admin API kontrolü veya güvensiz outbound enjeksiyonu | 256-bit IPC token + sıkı outbound allowlist + plaintext VLESS/SOCKS5 & `tls.insecure` reddi; yönetici görevleri ve motor dosyaları yalnız Program Files'ta (kullanıcı yazamaz), görev XML'i `%TEMP%` yerine korumalı klasörde; `.in` çalışma klasörü araması yok; panel tarayıcısı yöneticisiz açılır; yerel pencere yönetici sürecindedir, düşük yetkili süreçten kabul ettiği tek pencere iletisi "paneli aç"tır; ana pencere (`ozevpn-ui.exe`) hiçbir zaman yönetici olarak başlatılmaz, yalnız izin listesindeki uçları iletir ve anahtarı sayfaya vermez | UI ve motor tek süreçtedir; tam servis ayrımı taşınabilir tek-EXE tasarımıyla takas edilmiştir |
+
+## 4. Arayüz programı (v6.7)
+- Aynı kullanıcıdaki kötü amaçlı yazılım `runtime\bin\ozevpn-ui.exe` dosyasını ya da sürecini değiştirebilir; program yetkisiz çalıştığı ve anahtar zaten o kullanıcıya açık olduğu için ek yetki kazanmaz. Dosya her çekirdek açılışında gömülü arşivle SHA-256 olarak karşılaştırılır.
+- Sayfa yalnız gömülü dosyalardan gelir (`default-src 'self'`, `innerHTML` yok); dış bağlantı içermez.
+- WebView2 bir Microsoft bileşenidir ve sistemden güncellenir; kendi güvenliği bu modelin dışındadır.
