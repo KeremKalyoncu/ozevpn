@@ -58,7 +58,8 @@ export default async function advanced(p, check, { core, tmp }) {
 
   await open('apps');
   await p.choose('#route-discord', 'tunnel');
-  check('uygulama yolu yazılır', await stored(`c.service_routes?.discord === 'tunnel'`));
+  check('uygulama yolu yazılır', await stored(`c.service_routes?.discord === 'tunnel'`),
+    JSON.stringify([(await config()).service_routes, await p.js(`document.querySelector('#route-discord').value`)]));
 
   await open('sites');
   const preset = (await config()).bypass_presets[0];
@@ -82,6 +83,8 @@ export default async function advanced(p, check, { core, tmp }) {
 
   await open('network');
   await toggle('network', 'autostartTitle', `c.setup_completed === true`, 'açılışta başlatma kurulumu çağırır');
+  // setup_completed is already true after the wizard part, so the installer call is what is awaited.
+  for (let i = 0; i < 50 && (await fake()).resident !== true; i++) await p.sleep(100);
   check('sahte kurucu yerleşik oldu', (await fake()).resident === true);
   await toggle('network', 'shareTitle', `c.share_lan_proxy === true && c.block_lan === false`, 'ağ paylaşımı yazılır');
   await toggle('network', 'isolateTitle', `c.block_lan === true`, 'LAN yalıtımı yazılır');

@@ -79,6 +79,7 @@ Uçların tamamı **zaten var**; bu plan hiçbirinin adını, isteğini ya da ya
 | `GET /api/update/status`, `GET /api/update/check`, `POST /api/update/apply` | Güncelleme | check 6 / dk, apply 1 | 3 |
 | `GET /api/install/status`, `POST /api/install/setup` | Kurulum sihirbazı, açılışta başlatma | — | 3 |
 | `GET /api/netinfo`, `GET /api/metrics` | Ağ bilgisi, tanılama | — | 2 |
+| `GET /api/apps/installed` (yeni) | Kurulu katalog uygulamaları; yalnız kimlikler, yol ya da dosya adı yok | aynı anda 2 | 4 |
 | `POST /api/shutdown` | Ayarlardan uygulamayı kapat (onay sorulur) | — | 2 |
 | `POST /api/relaunch-admin` | Arayüz kullanmaz | — | hiç |
 

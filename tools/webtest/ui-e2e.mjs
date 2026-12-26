@@ -10,6 +10,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import wizard from './e2e/wizard.mjs';
 import scenario from './e2e/scenario.mjs';
 import advanced from './e2e/advanced.mjs';
 import flows from './e2e/flows.mjs';
@@ -144,7 +145,7 @@ try {
   const ui = start(uiExe, ['-dir', data], { OZEVPN_UI_DEBUG_PORT: String(debugPort) });
   const p = await page(debugPort);
   const paths = { core: `http://127.0.0.1:${corePort}`, data, tmp };
-  for (const part of [scenario, advanced, flows]) await part(p, check, paths);
+  for (const part of [wizard, scenario, advanced, flows]) await part(p, check, paths);
   check('konsolda hata yok', p.errors.length === 0, p.errors.join(' | '));
   p.close();
   core.kill();

@@ -1,6 +1,6 @@
 // Start of the interface: builds the screens, then keeps them fed.
 import { $, translate, setLanguage, language } from './ui.js';
-import { view, subscribe, refresh, refreshSlow, every, togglePower } from './store.js';
+import { view, subscribe, refresh, refreshSlow, every, togglePower, fail } from './store.js';
 import { mountHero, updateHero } from './hero.js';
 import { mountSimple, updateSimple, closeMenu } from './simple.js';
 import { applyTheme, watchView, setView } from './prefs.js';
@@ -9,6 +9,7 @@ import { mountAdvanced, updateAdvanced } from './advanced.js';
 import { openRescue } from './flow-site.js';
 import { openTest } from './flow-test.js';
 import { mountUpdate, checkUpdateStatus } from './flow-update.js';
+import { openWizard } from './wizard.js';
 
 let updateCard = () => {};
 
@@ -60,6 +61,8 @@ subscribe(update);
 update();
 await refreshSlow();
 await refresh();
+// Only a first run: finishing or skipping the wizard records setup_completed in the core.
+if (view.config && !view.config.setup_completed) openWizard().catch((err) => fail('actionFailed', err));
 every(2000, refresh);
 every(5000, refreshSlow);
 await checkUpdateStatus();

@@ -118,6 +118,18 @@ dialog.wide{width:min(640px,calc(100vw - 24px))}
 .results li{display:flex;gap:10px;padding:4px 0 4px 10px;border-left:3px solid var(--control);border-bottom:1px solid var(--border)}
 .results li.ok{border-left-color:var(--accent)}.results li.no{border-left-color:var(--danger)}.results li.down{border-left-color:var(--warn)}
 details summary{cursor:pointer;color:var(--muted)}
+.wizard{width:min(560px,calc(100vw - 24px))}
+.step{min-height:220px;margin:8px 0 12px}
+.step>*+*{margin-top:10px}
+.reasons dt{font-weight:600;margin-top:8px}.reasons dd{color:var(--muted)}
+.found{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+.found li{border:1px solid var(--accent);border-radius:999px;padding:3px 12px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.picks.one{grid-template-columns:1fr}
+.pick{display:flex;gap:8px;align-items:flex-start;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:6px 10px;cursor:pointer}
+.pick:has(:checked){border-color:var(--accent)}
+.pick input{accent-color:var(--accent);margin-top:3px}
+.pick strong,.pick small{display:block}.pick small{color:var(--muted);font-size:12px}
 ::view-transition-group(*){animation-duration:250ms;animation-timing-function:var(--out)}
 @media (max-width:560px){header h1{font-size:0}.lane{grid-template-columns:1fr}.exit{display:none}.hero,.suggest{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*,::view-transition-group(*){animation:none!important;transition:none!important}}

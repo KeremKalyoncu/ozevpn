@@ -1,6 +1,7 @@
 // The settings sheet, opened over the current view from the gear.
 import { dialog, el, button, selectRow, switchRow, confirmBox, toast, tr, translate, setLanguage } from './ui.js';
 import { view, set, post, fail, changed } from './store.js';
+import { openWizard } from './wizard.js';
 import { THEMES, VIEWS, preferences, setView, setTheme } from './prefs.js';
 
 export function openSettings() {
@@ -23,10 +24,14 @@ export function openSettings() {
       fail('actionFailed', err);
     }
   });
+  const wizard = button('wizardOpen', () => {
+    sheet.close();
+    openWizard().catch((err) => fail('actionFailed', err));
+  });
   const sheet = dialog('settings', 'sheet',
     el('h3', { t: 'appearance' }), views.node, lang.node, theme.node,
     el('h3', { t: 'notifications' }), appNotify.node,
-    el('h3', { t: 'appTitle' }), el('div', { className: 'row end' }, quit));
+    el('h3', { t: 'appTitle' }), el('div', { className: 'row end wrap' }, wizard, quit));
   views.set(preferences.view);
   lang.set(view.config?.language === 'en' ? 'en' : 'tr');
   theme.set(preferences.theme);

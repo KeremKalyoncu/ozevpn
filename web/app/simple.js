@@ -47,6 +47,11 @@ function setApps(list, lane, id) {
   if (id && lane) setRoute(id, lane);
   else draw();
 }
+// The wizard chooses the whole panel at once.
+export function setPanelApps(list) {
+  store(APPS_KEY, list);
+  draw();
+}
 const removeApp = (id) => setApps(apps().filter((x) => x !== id));
 const addApp = (id, lane) => setApps([...apps().filter((x) => x !== id), id], lane, id);
 

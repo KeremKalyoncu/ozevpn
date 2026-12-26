@@ -124,6 +124,7 @@ func NewHandler(opts Options) http.Handler {
 	mux.HandleFunc("/api/config", srv.handleConfig)
 	mux.HandleFunc("/api/services", srv.handleServices)
 	mux.HandleFunc("/api/services/running", withConcurrencyLimit(2, srv.handleServicesRunning))
+	mux.HandleFunc("/api/apps/installed", withConcurrencyLimit(2, srv.handleInstalledApps))
 	mux.HandleFunc("/api/connect", withRateLimit(10, 10*time.Second, srv.handleConnect))
 	mux.HandleFunc("/api/disconnect", srv.handleDisconnect)
 	mux.HandleFunc("/api/emergency-reset", srv.handleEmergencyReset)
@@ -442,6 +443,24 @@ func (s *apiServer) handleServices(w http.ResponseWriter, r *http.Request) {
 
 // runningApps reads which catalog apps are open; a test seam over the Windows process list.
 var runningApps = appwatch.SessionRunning
+
+// installedApps is a test seam over the file system and the process list.
+var installedApps = func() []string {
+	exists := func(path string) bool {
+		_, err := os.Stat(path)
+		return err == nil
+	}
+	return appwatch.Installed(config.Services(), os.Getenv, exists, runningApps)
+}
+
+// handleInstalledApps lists the catalog apps found on this computer, for the setup wizard. Only
+// catalog ids are returned: no paths or file names.
+func (s *apiServer) handleInstalledApps(w http.ResponseWriter, r *http.Request) {
+	if !requireMethod(w, r, http.MethodGet) {
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"installed": installedApps()})
+}
 
 // handleServicesRunning lists the catalog services whose desktop app is open now, for the
 // panel's "açık" marks. One process snapshot per call; the panel polls it every few seconds.

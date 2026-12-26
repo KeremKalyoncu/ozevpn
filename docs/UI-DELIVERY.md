@@ -60,7 +60,7 @@ paketler çalıştırılır; hangileri atlandıysa rapora yazılır.
 - Bitti: her akışın yükleniyor, boş, hata ve başarı durumu testli.
 
 ### A4. İlk açılış sihirbazı
-- [ ] Hoş geldin, izinler (gerekçeli), uygulamaları bulma, panel seçimi, yol önerisi, hazır.
+- [x] Hoş geldin, izinler (gerekçeli), uygulamaları bulma, panel seçimi, yol önerisi, hazır.
 - Bitti: temiz ayar klasöründe sihirbaz açılıyor, bitince bir daha açılmıyor, her adım atlanabiliyor.
 
 ### A5. Bildirimler

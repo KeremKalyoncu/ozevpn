@@ -93,6 +93,8 @@ func (f *fakes) answer(w http.ResponseWriter, r *http.Request, k knobs) bool {
 		body = netinfo.Info{Interface: "Wi-Fi", Gateway: "192.168.1.1", DNSServers: []string{"192.168.1.1"}, ModemHint: "Ev modemi", Country: "TR", Colo: "IST"}
 	case "/api/services/running":
 		body = map[string]any{"running": append([]string{}, k.Running...)}
+	case "/api/apps/installed":
+		body = map[string]any{"installed": []string{"discord", "steam", "browsers"}}
 	case "/api/probe":
 		body = probe.Report{Timestamp: time.Now().Format(time.RFC3339), Trace: f.trace(), Targets: []probe.TargetResult{
 			{Name: "Discord", Reachable: true, StatusCode: 200, LatencyMS: 61},

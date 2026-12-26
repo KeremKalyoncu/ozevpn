@@ -106,3 +106,26 @@ func TestServicesRunningAPI(t *testing.T) {
 		t.Errorf("POST: status %d, want 405", rec.Code)
 	}
 }
+
+func TestInstalledAppsAPI(t *testing.T) {
+	saved := installedApps
+	t.Cleanup(func() { installedApps = saved })
+	installedApps = func() []string { return []string{"discord", "steam"} }
+	tmp := t.TempDir()
+	store, err := config.NewStore(filepath.Join(tmp, "ozevpn.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := testHandler(store, engine.NewManager(tmp, warp.NewClient()))
+
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, localReq(http.MethodGet, "/api/apps/installed", ""))
+	if rec.Code != http.StatusOK || strings.TrimSpace(rec.Body.String()) != `{"installed":["discord","steam"]}` {
+		t.Fatalf("status %d: %s", rec.Code, rec.Body.String())
+	}
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, localReq(http.MethodPost, "/api/apps/installed", "{}"))
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("POST status %d", rec.Code)
+	}
+}

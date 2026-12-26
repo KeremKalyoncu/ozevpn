@@ -50,6 +50,8 @@ var allowedAPI = map[string]string{
 	"GET /api/update/status": "",
 	"POST /api/rescue":       "",
 	"POST /api/update/apply": "",
+	// Setup wizard.
+	"GET /api/apps/installed": "",
 }
 
 func allowed(method, path string) bool {
