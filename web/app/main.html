@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OzeVPN</title>
+  <link rel="stylesheet" href="/app/app.css">
+  <script type="module" src="/app/app.js"></script>
+</head>
+<body>
+  <header>
+    <img src="/brand.png" alt="" width="30" height="30">
+    <h1>OzeVPN</h1>
+    <button type="button" id="lang" translate="no"></button>
+  </header>
+  <main>
+    <section class="card hero" id="hero" aria-labelledby="state">
+      <img class="lynx off" id="lynx" src="/brand.png" alt="">
+      <div class="grow" aria-live="polite">
+        <h2 id="state"></h2>
+        <p id="detail"></p>
+        <p class="muted" id="meta"></p>
+      </div>
+      <button type="button" id="power" class="primary" disabled></button>
+    </section>
+    <p class="card problem" id="problem" role="alert" hidden></p>
+    <section class="card suggest" id="suggest" hidden>
+      <div class="grow"><strong id="suggestText"></strong><p class="muted" data-i18n="suggestNote"></p></div>
+      <button type="button" id="dismiss" data-i18n="notNow"></button>
+      <button type="button" id="apply" class="primary" data-i18n="apply"></button>
+    </section>
+    <section class="card" aria-labelledby="mapTitle">
+      <div class="row">
+        <h2 id="mapTitle" class="grow" data-i18n="mapTitle"></h2>
+        <button type="button" id="edit" aria-pressed="false"></button>
+      </div>
+      <div class="map" id="map"></div>
+      <div class="shelf" id="shelf" hidden></div>
+      <p class="muted" id="hint"></p>
+    </section>
+  </main>
+  <div id="menu" role="menu" hidden></div>
+</body>
+</html>

@@ -114,6 +114,7 @@ func NewHandler(opts Options) http.Handler {
 	mux.HandleFunc("/favicon.ico", srv.handleFavicon)
 	mux.HandleFunc("/brand.png", srv.handleBrandPNG)
 	mux.HandleFunc("/proxy.pac", srv.handleProxyPAC)
+	mux.HandleFunc("/app/", handleApp)
 	mux.HandleFunc("/api/healthz", srv.handleHealthz)
 	mux.HandleFunc("/api/metrics", srv.handleMetrics)
 	mux.HandleFunc("/api/status", srv.handleStatus)
@@ -166,6 +167,17 @@ func (s *apiServer) handleAuth(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteStrictMode,
 	})
 	http.Redirect(w, r, "/", http.StatusFound)
+}
+
+// handleApp serves the main screen's files without a session: they hold no secrets, and the
+// interface program adds the token to its API calls itself. No directory listings.
+func handleApp(w http.ResponseWriter, r *http.Request) {
+	if strings.HasSuffix(r.URL.Path, "/") {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	http.FileServerFS(web.AppFS).ServeHTTP(w, r)
 }
 
 func (s *apiServer) handleStaticOrIndex(w http.ResponseWriter, r *http.Request) {

@@ -91,6 +91,11 @@ Uçların tamamı **zaten var**; bu plan hiçbirinin adını, isteğini ya da ya
 4. Bilinmeyen `state` ya da alan hata sayılmaz.
 5. Aynı anda web paneli ya da tepsi de ayar yazarsa son yazan kazanır (bugün de böyle).
 
+6. Seçim zaten kayıtlı yolla aynıysa hiçbir şey yazılmaz ve `reload` çağrılmaz.
+
+Otomatikteki uygulamalar ayrı bir **Otomatik** şeridinde gösterilir: nereden çıkacakları bağlantı moduna ve siteye
+göre değiştiği için belirli bir şeride konmaz.
+
 ### Sade ekranın yerel tercihi
 
 Panelde hangi uygulamaların görüneceği yalnız arayüzün `localStorage` alanında tutulur. Ayar şeması değişmez.
