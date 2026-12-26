@@ -10,6 +10,12 @@ export default async function scenario(p, check) {
   check('başlangıç: bağlı değil', await p.until(`document.querySelector('#state').textContent === 'Bağlı değil'`), await state());
   check('varsayılan uygulamalar', await p.js(`[...document.querySelectorAll('.track .chip')].map((n) => n.dataset.id).join()`) === 'discord,roblox,browsers');
   await p.shot('simple-off');
+  check('boş yollar tek satırda', await p.js(`document.querySelectorAll('.vacantLine span').length === 4 && !document.querySelector('.lane[data-r=tunnel]').checkVisibility()`));
+  await p.js(`document.querySelector('.track [data-id=roblox]').dispatchEvent(new DragEvent('dragstart', { dataTransfer: new DataTransfer(), bubbles: true }))`);
+  check('sürüklerken boş yollar açılır', await p.until(`document.querySelector('.lane[data-r=tunnel]').checkVisibility()`));
+  await p.shot('simple-dragging');
+  await p.js(`document.querySelector('.track [data-id=roblox]').dispatchEvent(new DragEvent('dragend', { bubbles: true }))`);
+  check('bırakınca kapanır', await p.until(`!document.querySelector('.lane[data-r=tunnel]').checkVisibility()`));
 
   await p.click('#power');
   await p.sleep(1500);
@@ -19,6 +25,8 @@ export default async function scenario(p, check) {
   check('vaşak bağlıyken kes der', await action() === 'Bağlantıyı kes', await action());
   await p.sleep(1000);
   await p.shot('simple-on');
+  check('900x720 pencerede kaydırma yok', await p.js('document.documentElement.scrollHeight <= innerHeight'),
+    await p.js('`${document.documentElement.scrollHeight} > ${innerHeight}`'));
 
   await p.click('#apply');
   check('öneri uygulandı', await laneIs('discord', 'dpi'), await lane('discord'));

@@ -41,22 +41,22 @@
         <button type="button" id="dismiss" data-i18n="notNow"></button>
         <button type="button" id="apply" class="primary" data-i18n="apply"></button>
       </section>
-      <section class="card" aria-labelledby="mapTitle">
-        <div class="row">
+      <section aria-labelledby="mapTitle">
+        <div class="row mapHead">
           <h2 id="mapTitle" class="grow" data-i18n="mapTitle"></h2>
           <button type="button" id="edit" aria-pressed="false"></button>
         </div>
         <div class="map" id="map"></div>
         <div class="shelf" id="shelf" hidden></div>
-        <p class="muted" id="hint"></p>
+        <p class="muted" id="hint" hidden></p>
       </section>
+      <div class="help">
+        <span class="muted" data-i18n="helpTitle"></span>
+        <button type="button" id="openRescue" data-i18n="rescueTitle" aria-keyshortcuts="/"></button>
+        <button type="button" id="openTest" data-i18n="testTitle" aria-keyshortcuts="Alt+T"></button>
+      </div>
     </div>
     <div data-view="advanced" id="advanced" hidden></div>
-    <section class="card suggest plain" aria-labelledby="helpTitle">
-      <div class="grow"><h2 id="helpTitle" data-i18n="helpTitle"></h2><p class="muted" data-i18n="helpNote"></p></div>
-      <button type="button" id="openTest" data-i18n="testTitle" aria-keyshortcuts="Alt+T"></button>
-      <button type="button" id="openRescue" data-i18n="rescueTitle" aria-keyshortcuts="/"></button>
-    </section>
   </main>
   <div id="menu" role="menu" hidden></div>
   <div id="toasts" popover="manual" role="status" aria-live="polite"></div>

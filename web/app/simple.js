@@ -1,6 +1,6 @@
 // The simple view: one lane per way out, apps moved between lanes by drag or menu.
 import { LANES, laneOf, withRoute, withRoutes, panelApps, canUse, suggestion, stateKind } from './logic.js';
-import { $, el, tr, country } from './ui.js';
+import { $, el, tr, country, badge } from './ui.js';
 import { view, save } from './store.js';
 import { openMeasure } from './flow-site.js';
 
@@ -61,21 +61,28 @@ function chip(id, onShelf) {
   const node = el('button', { type: 'button', className: 'chip', draggable: true });
   node.dataset.id = id;
   node.style.viewTransitionName = 'app-' + id;
+  const tile = badge(id, s.name);
   if (onShelf) {
-    node.append('+ ' + s.name);
+    node.append(tile, '+ ' + s.name);
     node.setAttribute('aria-label', tr('add', { app: s.name }));
     node.onclick = () => addApp(id);
   } else {
     node.classList.toggle('auto', lane === 'auto');
-    if (view.running.includes(id)) node.append(el('span', { className: 'dot', title: tr('running') }));
-    node.append(s.name);
+    if (view.running.includes(id)) tile.append(el('span', { className: 'dot', title: tr('running') }));
+    node.append(tile, s.name);
     if (s.blocked_in?.includes('TR')) node.append(el('span', { className: 'tag', textContent: tr('blocked') }));
     node.setAttribute('aria-label', tr('chip', { app: s.name, route: tr(lane) }));
     node.setAttribute('aria-haspopup', 'menu');
     node.onclick = (e) => { e.stopPropagation(); openMenu(id, node); };
   }
-  node.ondragstart = (e) => { state.dragged = id; e.dataTransfer.setData('text/plain', id); closeMenu(); };
-  node.ondragend = () => { state.dragged = ''; updateSimple(); };
+  node.ondragstart = (e) => {
+    state.dragged = id;
+    e.dataTransfer.setData('text/plain', id);
+    closeMenu();
+    // Empty lanes open up as targets. Changing the layout inside dragstart cancels the drag.
+    setTimeout(() => { if (state.dragged) $('map').classList.add('dragging'); });
+  };
+  node.ondragend = () => { state.dragged = ''; $('map').classList.remove('dragging'); updateSimple(); };
   return node;
 }
 
@@ -106,21 +113,31 @@ function exitLabel(lane) {
 function renderMap() {
   const shown = apps();
   const chosen = routes();
-  const lanes = LANES.filter((lane) => lane !== 'auto' || state.editing || shown.some((id) => laneOf(chosen, id) === 'auto'));
-  $('map').replaceChildren(...lanes.map((lane) => {
-    const track = el('div', { className: 'track' }, ...shown.filter((id) => laneOf(chosen, id) === lane).map((id) => chip(id)));
+  const inLane = (lane) => shown.filter((id) => laneOf(chosen, id) === lane);
+  const lanes = LANES.map((lane) => {
+    const track = el('div', { className: 'track' }, ...inLane(lane).map((id) => chip(id)));
     track.dataset.empty = tr('dragHere');
-    const node = el('div', { className: 'lane' },
+    const node = el('div', { className: inLane(lane).length ? 'lane' : 'lane vacant' },
       el('div', {}, el('strong', { textContent: tr(lane) }), el('small', { textContent: tr(lane + 'Sub') })),
       track, el('span', { className: 'exit', textContent: exitLabel(lane) }));
     node.dataset.r = lane;
     dropTarget(node, (id) => canUse(service(id), lane), (id) => addApp(id, lane));
     return node;
-  }));
+  });
+  // Ways out that nothing uses share one line until something is dragged.
+  const vacant = LANES.filter((lane) => !inLane(lane).length);
+  const line = vacant.length ? el('p', { className: 'vacantLine' }, tr('vacant'),
+    ...vacant.map((lane) => el('span', { textContent: tr(lane) }))) : null;
+  const map = $('map');
+  map.classList.remove('dragging');
+  map.classList.toggle('editing', state.editing);
+  map.replaceChildren(...lanes, ...(line ? [line] : []));
   $('shelf').hidden = !state.editing;
   $('shelf').replaceChildren(...view.services.filter((s) => !shown.includes(s.id)).map((s) => chip(s.id, true)));
-  $('hint').textContent = state.editing ? tr('hintEdit') : !shown.length && view.services.length ? tr('none')
-    : tr(stateKind(view.status) === 'on' ? 'hint' : 'hintOff');
+  const hint = state.editing ? tr('hintEdit') : !shown.length && view.services.length ? tr('none')
+    : stateKind(view.status) === 'on' ? '' : tr('hintOff');
+  $('hint').textContent = hint;
+  $('hint').hidden = !hint;
 }
 
 let drawn = '';

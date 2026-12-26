@@ -2,6 +2,7 @@
 import { el, card, button, busy, switchRow, selectRow, confirmBox, toast, tr, country, setText, language } from './ui.js';
 import { view, call, post, set, fail, record, refreshTrace, changed } from './store.js';
 import { stateKind, formatBytes } from './logic.js';
+import { openTest } from './flow-test.js';
 
 const MODES = ['full', 'smart', 'pac', 'dpi'];
 const MASK_KEY = 'ozevpn_ui_mask_ip';
@@ -62,7 +63,7 @@ export function connectionTab(panel) {
     card('modeTitle', el('div', { role: 'radiogroup', className: 'choices', label: 'modeTitle' }, ...radios.map((r) => r.node))),
     card('exitTitle', exit.node, ip, el('div', { className: 'row end' }, mask, identity)),
     card('protectTitle', adBlock.node, killSwitch.node, appNotify.node),
-    card('nowTitle', facts),
+    card('nowTitle', facts, el('div', { className: 'row end' }, button('testTitle', openTest))),
   );
 
   let shown = '';

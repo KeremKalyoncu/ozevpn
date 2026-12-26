@@ -2,6 +2,7 @@
 import { el, card, button, switchRow, tr, language } from './ui.js';
 import { view, save } from './store.js';
 import { cleanDomain, cleanApp } from './logic.js';
+import { openRescue } from './flow-site.js';
 
 const QUICK_APPS = ['obs64.exe', 'steam.exe', 'epicgameslauncher.exe', 'qbittorrent.exe'];
 const reload = { reload: true };
@@ -100,6 +101,7 @@ export function sitesTab(panel) {
   const tunnel = nameList({ field: 'custom_tunnel', labelKey: 'tunnelAdd', placeholderKey: 'tunnelPlaceholder', clean: cleanDomain, invalidKey: 'badDomain' });
   const apps = nameList({ field: 'custom_bypass_apps', labelKey: 'directAppAdd', placeholderKey: 'directAppPlaceholder', clean: cleanApp, invalidKey: 'badApp', quick: QUICK_APPS });
   panel.append(
+    el('div', { className: 'help' }, el('span', { className: 'muted', t: 'helpTitle' }), button('rescueTitle', openRescue)),
     card('directTitle', el('p', { className: 'muted', t: 'directDesc' }), directGroups.node, direct.node),
     card('tunnelTitle', el('p', { className: 'muted', t: 'tunnelDesc' }), tunnelGroups.node, tunnel.node),
     card('directAppsTitle', el('p', { className: 'muted', t: 'directAppsDesc' }), apps.node),
