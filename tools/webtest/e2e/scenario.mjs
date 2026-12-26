@@ -57,11 +57,11 @@ export default async function scenario(p, check) {
   const control = (key) => p.js(`document.querySelector('${field(key)}').htmlFor`);
   const theme = `#${await control('themeLabel')}`;
   await p.choose(theme, 'light');
-  check('açık tema', await p.js(`document.documentElement.dataset.theme === 'light' && getComputedStyle(document.body).backgroundColor === 'rgb(244, 246, 250)'`));
+  check('açık tema', await p.js(`document.documentElement.dataset.theme === 'light' && getComputedStyle(document.body).backgroundColor === 'rgb(238, 242, 247)'`));
   await p.sleep(400);
   await p.shot('settings-light');
   await p.choose(theme, 'dark');
-  check('koyu tema', await p.js(`getComputedStyle(document.body).backgroundColor === 'rgb(8, 10, 15)'`));
+  check('koyu tema', await p.js(`getComputedStyle(document.body).backgroundColor === 'rgb(7, 10, 17)'`));
   await p.choose(theme, 'system');
   await p.choose(`#${await control('languageLabel')}`, 'en');
   check('İngilizce', await p.until(`document.querySelector('#state').textContent === 'Connected' && document.querySelector('dialog h2').textContent === 'Settings'`), await state());

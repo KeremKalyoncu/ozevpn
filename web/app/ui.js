@@ -38,7 +38,7 @@ export function setText(node, text) {
 export const button = (key, onclick, props = {}) => el('button', { type: 'button', t: key, onclick, ...props });
 
 export const card = (titleKey, ...children) =>
-  el('section', { className: 'card' }, titleKey ? el('h2', { t: titleKey }) : null, ...children);
+  el('section', { className: 'card' }, titleKey ? el('h2', { t: titleKey }) : null, el('div', { className: 'group' }, ...children));
 
 // busy disables a button while its action runs; a second click cannot start it twice.
 export async function busy(node, action) {
