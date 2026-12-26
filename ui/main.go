@@ -5,7 +5,6 @@ package main
 import (
 	"context"
 	"crypto/sha256"
-	_ "embed"
 	"encoding/hex"
 	"flag"
 	"log"
@@ -18,11 +17,6 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
-
-// icon is a copy of assets/mascot-ui.png: a module cannot embed files outside its folder.
-//
-//go:embed icon.png
-var icon []byte
 
 // version is set to the core's version by the build; "dev" skips the comparison.
 var version = "dev"
@@ -37,6 +31,10 @@ const (
 	idleRetry      = 30 * time.Second
 )
 
+// The window and taskbar icon comes from rsrc_windows_amd64.syso. To rebuild it, from the
+// repository root: go run ./tools/winicon, then in ui/:
+//
+//	wails3 generate syso -arch amd64 -icon icon.ico -manifest app.manifest -out rsrc_windows_amd64.syso
 func main() {
 	dir := flag.String("dir", filepath.Join(os.Getenv("LOCALAPPDATA"), "OzeVPN"), "OzeVPN veri klasörü")
 	flag.Parse()
@@ -45,7 +43,6 @@ func main() {
 	var window *application.WebviewWindow
 	app := application.New(application.Options{
 		Name:   "OzeVPN",
-		Icon:   icon,
 		Assets: application.AssetOptions{Handler: c.handler()},
 		Windows: application.WindowsOptions{
 			AdditionalBrowserArgs: browserArgs,
