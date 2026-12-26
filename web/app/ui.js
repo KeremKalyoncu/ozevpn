@@ -116,6 +116,22 @@ export function selectRow(titleKey, descKey, options, onchange) {
   };
 }
 
+// A choice between a few values shown side by side. options are [value, i18n key] or
+// [value, null, plain text].
+export function segmentedRow(titleKey, options, onchange) {
+  const id = nextId();
+  const set = (value) => {
+    for (const b of buttons) b.setAttribute('aria-pressed', b.dataset.value === value);
+  };
+  const buttons = options.map(([value, key, text]) => el('button', {
+    type: 'button', 'data-value': value, ...(key ? { t: key } : { textContent: text }),
+    onclick: () => { set(value); onchange(value); },
+  }));
+  const node = el('div', { className: 'field' }, el('span', { className: 'grow', t: titleKey, id }),
+    el('div', { className: 'segmented', role: 'group', 'aria-labelledby': id }, ...buttons));
+  return { node, set };
+}
+
 // A modal <dialog>: the browser traps focus, closes on Escape and returns focus to the opener.
 export function dialog(titleKey, className, ...children) {
   const id = nextId();
@@ -149,12 +165,19 @@ export function confirmBox({ title, text, action, danger }) {
 }
 
 const TOAST_MS = 5000;
-const MAX_TOASTS = 3;
+// An error stays longer; it is also in the log, so nothing is lost when it goes.
+const ERROR_MS = 12000;
+const LEAVE_MS = 180;
+// Two cards at most, so they never wall off what is under them.
+const MAX_TOASTS = 2;
 
-// Notification cards. kind: ok, warn or err; errors stay until dismissed.
+// Notification cards. kind: ok, warn or err.
 export function toast(kind, title, detail = '') {
   const box = $('toasts');
-  const close = () => node.remove();
+  const close = () => {
+    node.classList.add('leaving');
+    setTimeout(() => node.remove(), LEAVE_MS);
+  };
   const node = el('div', { className: `toast ${kind}` },
     el('div', { className: 'grow' }, el('strong', { textContent: title }), detail ? el('small', { textContent: detail }) : null),
     el('button', { type: 'button', className: 'quiet', textContent: '✕', label: 'close', onclick: close }));
@@ -166,7 +189,12 @@ export function toast(kind, title, detail = '') {
   }
   box.append(node);
   while (box.childElementCount > MAX_TOASTS) box.firstElementChild.remove();
-  if (kind !== 'err') setTimeout(close, TOAST_MS);
+  const expire = () => {
+    // Not from under the pointer or the keyboard.
+    if (node.matches(':hover, :focus-within')) setTimeout(expire, TOAST_MS);
+    else close();
+  };
+  setTimeout(expire, kind === 'err' ? ERROR_MS : TOAST_MS);
 }
 
 export const decimal = (value, digits = 1) =>

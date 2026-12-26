@@ -47,6 +47,11 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Windows and menus opened from the keyboard appear at once; only a pointer gets the motion.
+for (const [type, input] of [['keydown', 'key'], ['pointerdown', 'pointer']]) {
+  document.addEventListener(type, () => { document.documentElement.dataset.input = input; }, true);
+}
+
 applyTheme();
 translate();
 mountHero();

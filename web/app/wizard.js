@@ -36,6 +36,7 @@ export async function openWizard() {
   let autostart = null;
   const body = el('div', { className: 'step' });
   const count = el('p', { className: 'muted' });
+  const dots = el('ol', { className: 'dots', 'aria-hidden': 'true' }, ...STEPS.map(() => el('li')));
 
   const skipAll = button('wizardSkipAll', async () => {
     await save((config) => (config.setup_completed ? null : { ...config, setup_completed: true }));
@@ -47,12 +48,12 @@ export async function openWizard() {
     else show(step + 1);
   });
   const next = button('next', () => advance(), { className: 'primary' });
-  const sheet = dialog('wizardTitle', 'wizard', count, body,
+  const sheet = dialog('wizardTitle', 'wizard', dots, count, body,
     el('div', { className: 'row wrap end' }, el('span', { className: 'grow' }, skipAll), back, skip, next));
 
   let read = () => {};
   const screens = {
-    welcome: () => [el('p', { t: 'welcomeText' }), el('p', { className: 'muted', t: 'welcomeNote' })],
+    welcome: () => [el('img', { className: 'mascot', src: '/brand.png', alt: '', width: 96, height: 96 }), el('p', { t: 'welcomeText' }), el('p', { className: 'muted', t: 'welcomeNote' })],
     permissions: () => [el('dl', { className: 'reasons' }, ...['admin', 'tray', 'autostart', 'data'].flatMap((name) => [
       el('dt', { t: `perm_${name}` }), el('dd', { t: `perm_${name}Why` })]))],
     apps: () => {
@@ -89,6 +90,7 @@ export async function openWizard() {
     read = () => {};
     body.replaceChildren(...screens[STEPS[step]]());
     count.textContent = tr('stepCount', { n: step + 1, total: STEPS.length, name: tr(`step_${STEPS[step]}`) });
+    [...dots.children].forEach((dot, i) => { dot.className = i < step ? 'done' : i === step ? 'now' : ''; });
     back.hidden = step === 0;
     const last = step === STEPS.length - 1;
     next.dataset.i18n = !last ? 'next' : stateKind(view.status) === 'off' ? 'finishConnect' : 'finish';

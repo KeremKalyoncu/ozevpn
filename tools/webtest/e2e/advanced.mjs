@@ -172,6 +172,7 @@ export default async function advanced(p, check, { core, tmp }) {
   await p.click('dialog.confirm .danger');
   check('uygulamayı kapat', await called('POST /api/shutdown'));
 
+  check('en çok iki bildirim', await p.js(`document.querySelectorAll('.toast').length <= 2`));
   await p.width(420);
   for (const tab of ['connection', 'apps', 'sites', 'network', 'engine', 'log']) {
     await p.click(`#tab-${tab}`);
