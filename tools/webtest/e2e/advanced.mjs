@@ -143,7 +143,7 @@ export default async function advanced(p, check, { core, tmp }) {
   await p.shot('advanced-confirm');
   await p.click('dialog.confirm .danger');
   check('acil sıfırlama', await called('POST /api/emergency-reset')
-    && await p.until(`document.querySelector('#state').textContent !== 'Connected' && document.querySelector('#state').textContent !== 'Bağlı'`));
+    && await p.until(`document.querySelector('#state').textContent !== 'You’re protected' && document.querySelector('#state').textContent !== 'Korunuyorsun'`));
 
   // Real key presses: Chromium closes dialogs opened without a user action together on Escape.
   const activate = async (selector) => {

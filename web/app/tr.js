@@ -1,6 +1,6 @@
 export default {
   loading: 'Yükleniyor…', unreachable: 'OzeVPN’e ulaşılamıyor.', on: 'Bağlı', off: 'Bağlı değil', wait: 'Bağlanıyor…', err: 'Bağlanılamadı',
-  onDetail: 'Her şey yolunda, korunuyorsun.', offDetail: 'Koruma kapalı. İnternetin her zamanki gibi.', waitDetail: 'Tünel kuruluyor.', errDetail: 'İnternetini kontrol edip tekrar dene.',
+  onTitle: 'Korunuyorsun', offDetail: 'Bağlanmak için vaşağa dokun.', waitDetail: 'Tünel kuruluyor, iptal için tekrar dokun.', errDetail: 'İnternetini kontrol edip vaşağa tekrar dokun.',
   connect: 'Bağlan', disconnect: 'Bağlantıyı kes', cancel: 'Vazgeç', retry: 'Tekrar dene', via: '{country} üzerinden', time: '{h} sa {m} dk',
   mapTitle: 'Trafiğin nereden çıkıyor', edit: 'Uygulama ekle ya da çıkar', done: 'Bitti',
   hint: 'Yolu değiştirmek için uygulamayı başka şeride sürükle ya da üstüne tıkla.', hintOff: 'Yollar bağlanınca geçerli olur.',

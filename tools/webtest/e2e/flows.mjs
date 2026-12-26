@@ -68,7 +68,7 @@ export default async function flows(p, check, { core }) {
   check('tanı: onaysız mod değişmez', await p.js(`fetch('/api/config').then((r) => r.json()).then((c) => c.mode)`) === mode);
   await knobs({});
   await clickText('dialog.flow', 'Try again');
-  check('tanı: tekrar dene bağlanır', await p.until(`document.querySelector('#state').textContent === 'Connected'`));
+  check('tanı: tekrar dene bağlanır', await p.until(`document.querySelector('#state').textContent === 'You’re protected'`));
 
   await knobs({ update: true, fail: ['/api/update/apply'] });
   await p.click('[data-show=advanced]');

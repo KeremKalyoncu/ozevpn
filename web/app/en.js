@@ -1,6 +1,6 @@
 export default {
   loading: 'Loading…', unreachable: 'Cannot reach OzeVPN.', on: 'Connected', off: 'Disconnected', wait: 'Connecting…', err: 'Could not connect',
-  onDetail: 'All good, you’re protected.', offDetail: 'Protection is off. Your internet runs as usual.', waitDetail: 'Building the tunnel.', errDetail: 'Check your internet and try again.',
+  onTitle: 'You’re protected', offDetail: 'Tap the lynx to connect.', waitDetail: 'Building the tunnel, tap again to cancel.', errDetail: 'Check your internet, then tap the lynx again.',
   connect: 'Connect', disconnect: 'Disconnect', cancel: 'Cancel', retry: 'Try again', via: 'Via {country}', time: '{h} h {m} min',
   mapTitle: 'Where your traffic goes', edit: 'Add or remove apps', done: 'Done',
   hint: 'Drag an app to another lane, or click it, to change its route.', hintOff: 'Routes apply once you connect.',

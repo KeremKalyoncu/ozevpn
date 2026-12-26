@@ -13,8 +13,11 @@ export default async function scenario(p, check) {
 
   await p.click('#power');
   await p.sleep(1500);
-  check('bağlanırken sorgular sürer', await state() === 'Bağlanıyor…' && await p.text('#power') === 'Vazgeç', await state());
-  check('bağlandı', await p.until(`document.querySelector('#state').textContent === 'Bağlı'`), await state());
+  const action = () => p.js(`document.querySelector('#power').getAttribute('aria-label')`);
+  check('bağlanırken sorgular sürer', await state() === 'Bağlanıyor…' && await action() === 'Vazgeç', await state());
+  check('bağlandı', await p.until(`document.querySelector('#state').textContent === 'Korunuyorsun'`), await state());
+  check('vaşak bağlıyken kes der', await action() === 'Bağlantıyı kes', await action());
+  await p.sleep(1000);
   await p.shot('simple-on');
 
   await p.click('#apply');
@@ -64,14 +67,19 @@ export default async function scenario(p, check) {
   check('koyu tema', await p.js(`getComputedStyle(document.body).backgroundColor === 'rgb(7, 10, 17)'`));
   await p.choose(theme, 'system');
   await p.choose(`#${await control('languageLabel')}`, 'en');
-  check('İngilizce', await p.until(`document.querySelector('#state').textContent === 'Connected' && document.querySelector('dialog h2').textContent === 'Settings'`), await state());
+  check('İngilizce', await p.until(`document.querySelector('#state').textContent === 'You’re protected' && document.querySelector('dialog h2').textContent === 'Settings'`), await state());
   check('dil çekirdeğe yazıldı', await saved('language', 'en'), await config('language'));
   await p.press.escape();
 
   await p.press.alt('c');
   check('Alt+C bağlantıyı keser', await p.until(`document.querySelector('#state').textContent === 'Disconnected'`), await state());
   await p.press.alt('c');
-  check('Alt+C bağlar', await p.until(`document.querySelector('#state').textContent === 'Connected'`), await state());
+  check('Alt+C bağlar', await p.until(`document.querySelector('#state').textContent === 'You’re protected'`), await state());
+  await p.js(`document.querySelector('#power').focus()`);
+  await p.press.enter();
+  check('vaşak klavyeyle keser', await p.until(`document.querySelector('#state').textContent === 'Disconnected'`), await state());
+  await p.click('#power');
+  check('vaşağa tıklayınca bağlanır', await p.until(`document.querySelector('.lynx.on') !== null`), await state());
 
   await p.js(`document.querySelector('[data-show=advanced]').focus()`);
   await p.press.enter();

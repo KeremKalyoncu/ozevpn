@@ -20,18 +20,40 @@ button:active:not(:disabled){transform:scale(.97)}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .primary{background:var(--accent);color:var(--on-accent)}
-header,.row,.hero,.suggest{display:flex;align-items:center;gap:12px}
+header,.row,.suggest{display:flex;align-items:center;gap:12px}
 header{margin-bottom:10px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
 .grow{flex:1;min-width:0}
 .muted{color:var(--muted)}
-.lynx{width:60px;height:60px;padding:5px;border-radius:18px;border:2px solid var(--control);background:var(--raise)}
-.lynx.on{border-color:var(--accent)}
-.lynx.off{filter:grayscale(1);opacity:.65}
-.lynx.wait{border-color:var(--warn);animation:pulse 1.4s var(--out) infinite}
-.lynx.err{border-color:var(--danger)}
-@keyframes pulse{50%{transform:scale(1.06)}}
-#state{font-size:19px}
+/* The one bold element: the lynx is the connect button. */
+#hero{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:8px 0 14px}
+.lynx{--c:var(--line);width:164px;height:164px;padding:8px;border:0;border-radius:50px;background:transparent;position:relative;isolation:isolate}
+.lynx::before,.lynx::after{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid var(--c);pointer-events:none}
+.lynx::after{opacity:0}
+.lynx:disabled{opacity:1;cursor:default}
+.face{display:block;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#090d18}
+.face img{display:block;width:100%;height:100%;transform:scale(1.14);transition:opacity 300ms var(--out)}
+.glow{position:absolute;inset:-40px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,var(--accent),transparent);opacity:0;pointer-events:none;transition:opacity 500ms var(--out)}
+@media (hover:hover){button.lynx:hover:not(:disabled){transform:scale(1.02);border-color:transparent}}
+button.lynx:active:not(:disabled){transform:scale(.97)}
+.lynx.off .face img{opacity:.5}
+.lynx.on{--c:var(--accent)}
+.lynx.on .glow{opacity:.2}
+.lynx.on::after{animation:ripple 900ms var(--out)}
+.lynx.wait{--c:var(--warn)}
+.lynx.wait::after{animation:ripple 1.3s var(--out) infinite}
+.lynx.err{--c:var(--danger)}
+@keyframes ripple{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.18)}}
+#state{font-size:27px;font-weight:600;line-height:1.2;margin-top:4px}
+#detail:empty{display:none}
+.advanced #hero{flex-direction:row;text-align:left;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:10px}
+.advanced #hero .lynx{width:48px;height:48px;padding:3px;border-radius:15px;flex:none}
+.advanced #hero .lynx::before,.advanced #hero .lynx::after{border-width:2px}
+.advanced #hero .face{border-radius:12px}
+.advanced #hero .glow{display:none}
+.advanced #hero .words{flex:1;min-width:0}
+.advanced #state{font-size:15px;margin:0}
+.advanced #detail,.advanced #meta{font-size:12px}
 .suggest{border-color:var(--accent)}
 .suggest.plain{border-color:var(--line);flex-wrap:wrap}
 .plain .grow{min-width:200px}
@@ -136,5 +158,6 @@ details summary{cursor:pointer;color:var(--muted)}
 .pick input{accent-color:var(--accent);margin-top:3px}
 .pick strong,.pick small{display:block}.pick small{color:var(--muted);font-size:12px}
 ::view-transition-group(*){animation-duration:250ms;animation-timing-function:var(--out)}
-@media (max-width:560px){header h1{font-size:0}.lane{grid-template-columns:1fr}.exit{display:none}.hero,.suggest{flex-wrap:wrap}.hero .grow{flex-basis:190px}}
-@media (prefers-reduced-motion:reduce){*,::view-transition-group(*){animation:none!important;transition:none!important}}
+@media (max-height:700px){.lynx{width:140px;height:140px;border-radius:44px}.face{border-radius:36px}}
+@media (max-width:560px){header h1{font-size:0}.lane{grid-template-columns:1fr}.exit{display:none}.suggest{flex-wrap:wrap}.lynx{width:140px;height:140px;border-radius:44px}.face{border-radius:36px}}
+@media (prefers-reduced-motion:reduce){*,::before,::after,::view-transition-group(*){animation:none!important;transition:none!important}}

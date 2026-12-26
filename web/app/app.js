@@ -28,6 +28,8 @@ function update() {
 function showView(name) {
   closeMenu();
   for (const node of document.querySelectorAll('[data-view]')) node.hidden = node.dataset.view !== name;
+  // The same status block is a big lynx in the simple view and a thin bar in the advanced one.
+  document.body.classList.toggle('advanced', name === 'advanced');
   for (const node of document.querySelectorAll('[data-show]')) node.setAttribute('aria-pressed', node.dataset.show === name);
   updateAdvanced();
 }

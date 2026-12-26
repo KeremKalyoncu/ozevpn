@@ -61,7 +61,7 @@ export default async function wizard(p, check, { core }) {
   check('bitir: kurulum çağrılır', await p.until(`!document.querySelector('dialog.wizard')`) && !!(await calls())['POST /api/install/setup']);
   check('bitir: seçilen öneri yazılır', await stored(`c.service_routes?.discord === 'dpi'`));
   check('bitir: seçilen panel', await p.js(`[...document.querySelectorAll('.track .chip')].map((n) => n.dataset.id).sort().join()`) === 'browsers,discord,steam');
-  check('bitir: bağlanır', await p.until(`document.querySelector('#state').textContent === 'Bağlı'`));
+  check('bitir: bağlanır', await p.until(`document.querySelector('#state').textContent === 'Korunuyorsun'`));
 
   // Back to a fresh state for the checks that follow.
   await p.click('#power');

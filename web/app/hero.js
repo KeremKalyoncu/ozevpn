@@ -21,15 +21,17 @@ export function mountHero() {
 export function updateHero() {
   const known = view.status && view.reachable;
   const kind = known ? stateKind(view.status) : 'off';
-  $('lynx').className = 'lynx ' + kind;
-  setText($('state'), !view.reachable ? tr('unreachable') : known ? tr(kind) : tr('loading'));
-  setText($('detail'), known ? tr(kind + 'Detail') : '');
+  const power = $('power');
+  power.className = 'lynx ' + kind;
+  power.disabled = !known || (busy && kind !== 'wait');
+  // The lynx is the button, so its name says what a press will do now.
+  power.setAttribute('aria-label', tr({ on: 'disconnect', wait: 'cancel', err: 'retry', off: 'connect' }[kind]));
+  setText($('state'), !view.reachable ? tr('unreachable')
+    : known ? tr(kind === 'on' ? 'onTitle' : kind) : tr('loading'));
+  // The line under the state when connected changes every minute, so it stays out of the live region.
+  setText($('detail'), known && kind !== 'on' ? tr(kind + 'Detail') : '');
   $('why').hidden = kind !== 'err';
   const loc = view.trace?.loc;
   setText($('meta'), kind === 'on'
     ? [loc && tr('via', { country: country(loc) }), tr('time', duration(view.status.uptime_sec))].filter(Boolean).join(', ') : '');
-  const power = $('power');
-  setText(power, tr({ on: 'disconnect', wait: 'cancel', err: 'retry', off: 'connect' }[kind]));
-  power.classList.toggle('primary', kind === 'off' || kind === 'err');
-  power.disabled = !known || (busy && kind !== 'wait');
 }

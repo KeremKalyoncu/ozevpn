@@ -22,17 +22,18 @@
   </header>
   <main>
     <section class="card suggest" id="update" aria-labelledby="updateTitle" hidden></section>
-    <section class="card hero" id="hero" aria-labelledby="state">
-      <img class="lynx off" id="lynx" src="/brand.png" alt="" width="60" height="60">
-      <div class="grow">
+    <section id="hero" aria-labelledby="state">
+      <button type="button" id="power" class="lynx off" disabled>
+        <span class="glow"></span><span class="face"><img src="/brand.png" alt="" width="156" height="156"></span>
+      </button>
+      <div class="words">
         <div aria-live="polite">
           <h2 id="state"></h2>
-          <p id="detail"></p>
+          <p class="muted" id="detail"></p>
         </div>
         <p class="muted" id="meta"></p>
       </div>
       <button type="button" id="why" data-i18n="why" hidden></button>
-      <button type="button" id="power" class="primary" disabled></button>
     </section>
     <div data-view="simple">
       <section class="card suggest" id="suggest" hidden>
