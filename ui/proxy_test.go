@@ -2,10 +2,12 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -88,7 +90,8 @@ func TestOnlyListedRequestsPass(t *testing.T) {
 	var seen []*http.Request
 	c := fakeCore(t, "ozevpn", &seen)
 	for _, bad := range [][2]string{
-		{http.MethodPost, "/api/shutdown"}, {http.MethodPost, "/api/relaunch-admin"}, {http.MethodGet, "/api/connect"},
+		{http.MethodGet, "/api/shutdown"}, {http.MethodPost, "/api/relaunch-admin"}, {http.MethodGet, "/api/connect"},
+		{http.MethodPost, "/fake"}, {http.MethodPost, "/proxy.pac"}, {http.MethodGet, "/api/install/setup"},
 		{http.MethodGet, "/auth"}, {http.MethodGet, "/"}, {http.MethodGet, "/app/../api/metrics"},
 	} {
 		if w := request(c, bad[0], bad[1]); w.Code != http.StatusForbidden {
@@ -97,6 +100,21 @@ func TestOnlyListedRequestsPass(t *testing.T) {
 	}
 	if len(seen) != 0 {
 		t.Errorf("%d requests reached the core", len(seen))
+	}
+}
+
+// The page may call exactly these; adding one is a deliberate change here too.
+func TestAllowListIsExactlyTheDocumentedOne(t *testing.T) {
+	want := []string{
+		"GET /api/config", "GET /api/export/openwrt", "GET /api/healthz", "GET /api/install/status",
+		"GET /api/metrics", "GET /api/netinfo", "GET /api/services", "GET /api/services/running",
+		"GET /api/status", "GET /api/tor/countries", "GET /api/trace", "GET /api/update/check", "GET /proxy.pac",
+		"POST /api/config", "POST /api/connect", "POST /api/disconnect", "POST /api/emergency-reset",
+		"POST /api/install/setup", "POST /api/new-identity", "POST /api/reload", "POST /api/shutdown",
+	}
+	got := slices.Sorted(maps.Keys(allowedAPI))
+	if !slices.Equal(got, want) {
+		t.Fatalf("allowed %q", got)
 	}
 }
 

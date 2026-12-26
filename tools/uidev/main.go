@@ -1,5 +1,5 @@
 // Command uidev is a fake core for working on the interface: the real control plane with an engine
-// that only pretends. It never touches the network settings, sing-box or a running OzeVPN.
+// that only pretends (see fake.go). It never touches the network settings, sing-box or a running OzeVPN.
 package main
 
 import (
@@ -22,12 +22,22 @@ type fakeEngine struct {
 	state string
 	since time.Time
 	delay time.Duration
+	err   string
+}
+
+func (f *fakeEngine) setError(text string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.err = text
+	if text != "" {
+		f.state = "Disconnected"
+	}
 }
 
 func (f *fakeEngine) Status() engine.EngineState {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	st := engine.EngineState{State: f.state, Running: f.state == "Connected", IsAdmin: true}
+	st := engine.EngineState{State: f.state, Running: f.state == "Connected", IsAdmin: true, LastError: f.err}
 	if st.Running {
 		st.UptimeSec = int64(time.Since(f.since).Seconds())
 	}
@@ -85,10 +95,11 @@ func main() {
 	if *connected {
 		eng.set("Connected")
 	}
+	fake := &fakes{store: store, eng: eng, calls: map[string]int{}}
 	srv := &http.Server{
 		Addr:              *addr,
 		ReadHeaderTimeout: 10 * time.Second,
-		Handler:           server.NewHandler(server.Options{Store: store, Engine: eng, SessionToken: token, ListenAddr: *addr}),
+		Handler:           fake.wrap(server.NewHandler(server.Options{Store: store, Engine: eng, SessionToken: token, ListenAddr: *addr})),
 	}
 	log.Printf("sahte çekirdek: http://%s/app/main.html", *addr)
 	log.Fatal(srv.ListenAndServe())

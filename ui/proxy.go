@@ -32,6 +32,18 @@ var allowedAPI = map[string]string{
 	"POST /api/reload":          "",
 	"POST /api/connect":         "",
 	"POST /api/disconnect":      "",
+	// Advanced view and settings.
+	"GET /api/tor/countries":    "",
+	"GET /api/netinfo":          "",
+	"GET /api/metrics":          "",
+	"GET /api/install/status":   "",
+	"GET /api/update/check":     "",
+	"GET /api/export/openwrt":   "",
+	"GET /proxy.pac":            "",
+	"POST /api/new-identity":    "",
+	"POST /api/install/setup":   "",
+	"POST /api/emergency-reset": "",
+	"POST /api/shutdown":        "",
 }
 
 func allowed(method, path string) bool {

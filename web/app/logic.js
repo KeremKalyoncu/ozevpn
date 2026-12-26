@@ -47,3 +47,51 @@ export function duration(seconds) {
   const s = Math.max(0, Math.floor(seconds || 0));
   return { h: Math.floor(s / 3600), m: Math.floor((s % 3600) / 60) };
 }
+
+// The same rules as the core's CleanDomain: a public host name, or nothing.
+export function cleanDomain(raw) {
+  const d = String(raw || '').trim().toLowerCase()
+    .replace(/^https?:\/\//, '').split(/[/?#]/)[0].split(':')[0].replace(/^\*\./, '').replace(/^www\./, '');
+  if (d.length > 253 || /^\d+\.\d+\.\d+\.\d+$/.test(d)) return '';
+  return /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(d) ? d : '';
+}
+
+// A program file name; a pasted path or quotes are cut off.
+export function cleanApp(raw) {
+  let s = String(raw || '').trim().replace(/^["']+|["']+$/g, '');
+  if (!s || s.includes('..')) return '';
+  s = s.slice(Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\')) + 1).trim().toLowerCase();
+  if (!s) return '';
+  if (!s.endsWith('.exe')) s += '.exe';
+  return /^[a-z0-9][a-z0-9._-]{0,122}\.exe$/.test(s) ? s : '';
+}
+
+export function scrub(text) {
+  return String(text || '')
+    .replace(/(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}/gi, '[MAC]')
+    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[IP]')
+    .replace(/[A-Za-z0-9+/]{38,}={0,2}/g, '[KEY]');
+}
+
+// What a user pastes into a bug report: only listed fields, and the log with addresses removed.
+export function diagnosticReport(health, status, config, lines) {
+  return [
+    '```text',
+    `OzeVPN Diagnostic · commit=${health?.build_commit || 'dev'} date=${health?.build_date || 'unknown'}`,
+    `State=${status?.state || 'unknown'} AdminTUN=${!!status?.is_admin} NativeWG=${!!status?.warp_native_wg} SingBox=${!!status?.singbox_alive} Tor=${!!status?.tor_alive}`,
+    `Profile=${config?.engine_profile || '-'} Mode=${config?.mode || '-'} AdBlock=${!!config?.ad_block_speed} KillSwitch=${!!config?.kill_switch} LANShare=${!!status?.lan_share_active}`,
+    '--- Last Logs (Redacted) ---',
+    lines.slice(-15).map(scrub).join('\n') || '(empty)',
+    '```',
+  ].join('\n');
+}
+
+export function formatBytes(n) {
+  const b = Number(n) || 0;
+  if (b < 1024) return `${b} B`;
+  if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`;
+  if (b < 1073741824) return `${(b / 1048576).toFixed(1)} MB`;
+  return `${(b / 1073741824).toFixed(2)} GB`;
+}
+
+export const maskAddress = (addr) => String(addr || '').replace(/^(\d+\.\d+)\.\d+\.\d+/, '$1.•••.•••');

@@ -5,6 +5,7 @@ import { mountHero, updateHero } from './hero.js';
 import { mountSimple, updateSimple, closeMenu } from './simple.js';
 import { applyTheme, watchView, setView } from './prefs.js';
 import { openSettings } from './settings.js';
+import { mountAdvanced, updateAdvanced } from './advanced.js';
 
 function update() {
   const wanted = view.config?.language === 'en' ? 'en' : 'tr';
@@ -14,12 +15,14 @@ function update() {
   }
   updateHero();
   updateSimple();
+  updateAdvanced();
 }
 
 function showView(name) {
   closeMenu();
   for (const node of document.querySelectorAll('[data-view]')) node.hidden = node.dataset.view !== name;
   for (const node of document.querySelectorAll('[data-show]')) node.setAttribute('aria-pressed', node.dataset.show === name);
+  updateAdvanced();
 }
 
 // Alt+letter works everywhere; e.code keeps it the same key on a Turkish layout.
@@ -35,6 +38,7 @@ applyTheme();
 translate();
 mountHero();
 mountSimple();
+mountAdvanced();
 for (const node of document.querySelectorAll('[data-show]')) node.onclick = () => setView(node.dataset.show);
 $('gear').onclick = () => openSettings();
 watchView(showView);

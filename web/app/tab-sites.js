@@ -1,0 +1,108 @@
+// Advanced > Sites: what goes around the tunnel and what is sent into it.
+import { el, card, button, switchRow, tr, language } from './ui.js';
+import { view, save } from './store.js';
+import { cleanDomain, cleanApp } from './logic.js';
+
+const QUICK_APPS = ['obs64.exe', 'steam.exe', 'epicgameslauncher.exe', 'qbittorrent.exe'];
+const reload = { reload: true };
+
+// A list of names with an input to add one and a button per entry to remove it.
+function nameList({ field, labelKey, placeholderKey, clean, invalidKey, quick = [] }) {
+  const input = el('input', { type: 'text', id: `add-${field}`, hint: placeholderKey, spellcheck: false, autocomplete: 'off' });
+  const error = el('p', { className: 'error', role: 'alert' });
+  const chips = el('ul', { className: 'names' });
+  input.setAttribute('aria-describedby', `err-${field}`);
+  error.id = `err-${field}`;
+
+  const change = (update) => save((config) => {
+    const next = update(config[field] || []);
+    if (!next) return null;
+    config[field] = next;
+    return config;
+  }, reload);
+
+  const add = async (raw) => {
+    const value = clean(raw);
+    error.textContent = value ? '' : tr(invalidKey);
+    input.setAttribute('aria-invalid', !value);
+    if (!value) return;
+    if ((view.config?.[field] || []).includes(value)) {
+      error.textContent = tr('duplicate', { val: value });
+      return;
+    }
+    if (await change((list) => (list.includes(value) ? null : [...list, value]))) input.value = '';
+  };
+  input.onkeydown = (e) => { if (e.key === 'Enter') add(input.value); };
+
+  const node = el('div', { className: 'namelist' },
+    el('label', { t: labelKey, htmlFor: input.id }),
+    el('div', { className: 'row' }, input, button('addBtn', () => add(input.value))),
+    error,
+    quick.length ? el('div', { className: 'quick' }, el('span', { className: 'muted', t: 'quickAdd' }),
+      ...quick.map((name) => el('button', { type: 'button', textContent: name, onclick: () => add(name) }))) : null,
+    chips);
+
+  let shown = '';
+  const update = () => {
+    const list = view.config?.[field] || [];
+    const key = language() + list.join();
+    if (key === shown) return;
+    shown = key;
+    chips.replaceChildren(...list.map((name) => el('li', {}, el('span', { textContent: name }),
+      el('button', {
+        type: 'button', className: 'quiet', textContent: '✕', 'aria-label': tr('removeName', { val: name }),
+        onclick: async () => {
+          await change((now) => (now.includes(name) ? now.filter((x) => x !== name) : null));
+          input.focus();
+        },
+      }))));
+  };
+  return { node, update };
+}
+
+// Ready-made groups of sites that are switched on or off together.
+function presets(field) {
+  const node = el('div');
+  let built = '';
+  let rows = [];
+  const update = () => {
+    const groups = view.config?.[field] || [];
+    const key = language() + groups.map((g) => g.id).join();
+    if (key !== built) {
+      built = key;
+      rows = groups.map((group) => {
+        const row = switchRow('presetName', 'presetDesc', (on) => save((config) => {
+          const target = (config[field] || []).find((g) => g.id === group.id);
+          if (!target || target.enabled === on) return null;
+          target.enabled = on;
+          return config;
+        }, reload));
+        // The names come from the core's configuration, not from the translation files.
+        const label = row.node.querySelector('label');
+        const desc = row.node.querySelector('small');
+        delete label.dataset.i18n;
+        delete desc.dataset.i18n;
+        label.textContent = `${group.name} (${(group.domains || []).length})`;
+        desc.textContent = group.description || '';
+        return { id: group.id, ...row };
+      });
+      node.replaceChildren(...rows.map((r) => r.node));
+    }
+    for (const row of rows) row.set(groups.find((g) => g.id === row.id)?.enabled);
+  };
+  return { node, update };
+}
+
+export function sitesTab(panel) {
+  const directGroups = presets('bypass_presets');
+  const direct = nameList({ field: 'custom_bypass', labelKey: 'directAdd', placeholderKey: 'directPlaceholder', clean: cleanDomain, invalidKey: 'badDomain' });
+  const tunnelGroups = presets('tunnel_presets');
+  const tunnel = nameList({ field: 'custom_tunnel', labelKey: 'tunnelAdd', placeholderKey: 'tunnelPlaceholder', clean: cleanDomain, invalidKey: 'badDomain' });
+  const apps = nameList({ field: 'custom_bypass_apps', labelKey: 'directAppAdd', placeholderKey: 'directAppPlaceholder', clean: cleanApp, invalidKey: 'badApp', quick: QUICK_APPS });
+  panel.append(
+    card('directTitle', el('p', { className: 'muted', t: 'directDesc' }), directGroups.node, direct.node),
+    card('tunnelTitle', el('p', { className: 'muted', t: 'tunnelDesc' }), tunnelGroups.node, tunnel.node),
+    card('directAppsTitle', el('p', { className: 'muted', t: 'directAppsDesc' }), apps.node),
+  );
+  return () => { for (const part of [directGroups, direct, tunnelGroups, tunnel, apps]) part.update(); };
+}

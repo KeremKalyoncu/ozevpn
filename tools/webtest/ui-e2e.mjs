@@ -11,6 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import scenario from './e2e/scenario.mjs';
+import advanced from './e2e/advanced.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const shots = path.resolve(process.argv[2] ?? path.join(root, 'dist', 'e2e'));
@@ -141,7 +142,8 @@ try {
   }
   const ui = start(uiExe, ['-dir', data], { OZEVPN_UI_DEBUG_PORT: String(debugPort) });
   const p = await page(debugPort);
-  await scenario(p, check, { core: `http://127.0.0.1:${corePort}`, data, tmp });
+  const paths = { core: `http://127.0.0.1:${corePort}`, data, tmp };
+  for (const part of [scenario, advanced]) await part(p, check, paths);
   check('konsolda hata yok', p.errors.length === 0, p.errors.join(' | '));
   p.close();
   core.kill();

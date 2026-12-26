@@ -1,6 +1,6 @@
 // The settings sheet, opened over the current view from the gear.
-import { dialog, el, button, selectRow, switchRow, tr, translate, setLanguage } from './ui.js';
-import { view, set, changed } from './store.js';
+import { dialog, el, button, selectRow, switchRow, confirmBox, toast, tr, translate, setLanguage } from './ui.js';
+import { view, set, post, fail, changed } from './store.js';
 import { THEMES, VIEWS, preferences, setView, setTheme } from './prefs.js';
 
 export function openSettings() {
@@ -13,9 +13,20 @@ export function openSettings() {
   });
   const theme = selectRow('themeLabel', null, THEMES.map((v) => [v, 'theme_' + v]), (v) => setTheme(v));
   const appNotify = switchRow('appNotifyTitle', 'appNotifyDesc', (on) => set('disable_app_notify', !on));
+  const quit = button('quitApp', async () => {
+    if (!await confirmBox({ title: tr('quitTitle'), text: tr('quitText'), action: tr('quitAction'), danger: true })) return;
+    try {
+      await post('shutdown');
+      sheet.close();
+      toast('warn', tr('quitDone'));
+    } catch (err) {
+      fail('actionFailed', err);
+    }
+  });
   const sheet = dialog('settings', 'sheet',
     el('h3', { t: 'appearance' }), views.node, lang.node, theme.node,
-    el('h3', { t: 'notifications' }), appNotify.node);
+    el('h3', { t: 'notifications' }), appNotify.node,
+    el('h3', { t: 'appTitle' }), el('div', { className: 'row end' }, quit));
   views.set(preferences.view);
   lang.set(view.config?.language === 'en' ? 'en' : 'tr');
   theme.set(preferences.theme);

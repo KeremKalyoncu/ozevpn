@@ -46,12 +46,12 @@ paketler çalıştırılır; hangileri atlandıysa rapora yazılır.
 - Bitti: tek komut 15/15 geçiyor.
 
 ### A1. Kabuk ve gezinme
-- [ ] Sade / Gelişmiş geçişi, ayarların pencere içinde yakınlaşarak açılması, bildirim kartları, onay penceresi.
+- [x] Sade / Gelişmiş geçişi, ayarların pencere içinde yakınlaşarak açılması, bildirim kartları, onay penceresi.
 - [ ] Tema (sistem, koyu, açık), dil, klavye kısayolları (Alt+C, Alt+T, `/`, Escape).
 - Bitti: klavyeyle her ekrana gidilip dönülüyor; odak doğru yere dönüyor.
 
 ### A2. Gelişmiş sekmeler (eşitlik tablosu, bölüm 4)
-- [ ] Bağlantı, Uygulamalar, Siteler, Ağ ve gizlilik, Motor ve router, Günlük.
+- [x] Bağlantı, Uygulamalar, Siteler, Ağ ve gizlilik, Motor ve router, Günlük.
 - Bitti: tablodaki her satır yeni ekranda var, sahte çekirdekte yazdığı değer `GET /api/config` ile doğrulanıyor.
 
 ### A3. Akışlar
@@ -103,6 +103,9 @@ paketler çalıştırılır; hangileri atlandıysa rapora yazılır.
 | Tanılama kopyala, güncelleme denetle, acil sıfırlama | Gelişmiş > Günlük | `metrics`, `netinfo`, `update/*`, `emergency-reset` |
 | Uygulamayı kapat | Ayarlar | `shutdown` (izin listesine eklenir, onay sorulur) |
 | Dil, tema, kurulum sihirbazı | Ayarlar | `config.language`, yerel, `install/setup` |
+| Canlı trafik ve durum listesi | Gelişmiş > Bağlantı ("Şu an") | `status` |
+| IP ve modem bilgisini gizle | Gelişmiş > Bağlantı | `trace`, yerel |
+| Hızlı ekle (obs64, steam, epic, qbittorrent) | Gelişmiş > Siteler | `config.custom_bypass_apps` |
 | Yönetici olarak yeniden başlat / görev kur | Uygulama artık hep yönetici; kodda hâlâ erişilebildiği doğrulanır, erişilemiyorsa raporlanıp bırakılır | `relaunch-admin` |
 
 A2 başında `web/index.html` ve `web/js` tek tek yeniden taranır; tabloda olmayan denetim çıkarsa tabloya eklenir.

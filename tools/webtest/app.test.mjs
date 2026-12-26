@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEXT, t } from '../../web/app/i18n.js';
-import { withRoute, withRoutes, panelApps, suggestion, stateKind, canUse, duration, LANES } from '../../web/app/logic.js';
+import { withRoute, withRoutes, panelApps, suggestion, stateKind, canUse, duration, LANES, cleanDomain, cleanApp, diagnosticReport, formatBytes, maskAddress } from '../../web/app/logic.js';
 
 const services = [
   { id: 'discord', routes: ['direct', 'dpi', 'tunnel'], suggested: 'dpi' },
@@ -49,4 +49,31 @@ test('nothing is written when no route actually changes', () => {
   const config = { service_routes: { roblox: 'tunnel' } };
   assert.equal(withRoutes(config, { roblox: 'tunnel', discord: 'auto' }), null);
   assert.deepEqual(withRoutes(config, { roblox: 'auto' }), { service_routes: {} });
+});
+
+test('site and app names are cleaned like the core does, anything else is refused', () => {
+  assert.equal(cleanDomain(' HTTPS://www.Example.com:443/a?b '), 'example.com');
+  assert.equal(cleanDomain('*.roblox.com'), 'roblox.com');
+  for (const bad of ['', 'localhost', '10.0.0.1', 'a b.com', '<img>.com', 'x'.repeat(260) + '.com']) assert.equal(cleanDomain(bad), '', bad);
+  assert.equal(cleanApp('"C:\\Games\\Steam.exe"'), 'steam.exe');
+  assert.equal(cleanApp('obs64'), 'obs64.exe');
+  for (const bad of ['', '..', 'a b.exe', 'a/..', '$(x).exe']) assert.equal(cleanApp(bad), '', bad);
+});
+
+test('a diagnostic report carries no address, key or unknown field', () => {
+  const report = diagnosticReport(
+    { build_commit: 'abc', build_date: 'd' },
+    { state: 'Connected', is_admin: true, lan_share_addr: '192.168.1.5:10808' },
+    { mode: 'full', custom_server: 'vless://secret' },
+    ['ip 203.0.113.9 mac aa:bb:cc:dd:ee:ff key ' + 'A'.repeat(43) + '=']);
+  assert.doesNotMatch(report, /203\.0\.113\.9|192\.168|aa:bb|secret|AAAAAAAAAA/);
+  assert.match(report, /commit=abc/);
+  assert.match(report, /Mode=full/);
+});
+
+test('byte counts and masked addresses', () => {
+  assert.equal(formatBytes(0), '0 B');
+  assert.equal(formatBytes(1536), '1.5 KB');
+  assert.equal(formatBytes(5 * 1048576), '5.0 MB');
+  assert.equal(maskAddress('192.168.1.5:10808'), '192.168.•••.•••:10808');
 });

@@ -81,6 +81,33 @@ dialog.sheet{margin:52px 12px auto auto;transform-origin:top right}
 .toast.warn{border-left-color:var(--warn)}.toast.err{border-left-color:var(--danger)}
 .toast strong{display:block}.toast small{display:block;color:var(--muted);overflow-wrap:anywhere}
 .toast button{padding:0 6px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tabs button{background:transparent}
+.tabs [aria-selected=true]{background:var(--surface);border-color:var(--accent);font-weight:600}
+[role=tabpanel] .card>h2{margin-bottom:6px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.choice{display:flex;gap:8px;align-items:flex-start;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:8px 10px;cursor:pointer}
+.choice:has(:checked){border-color:var(--accent)}
+.choice strong,.choice small{display:block}.choice small{font-size:12px;color:var(--muted)}
+input[type=radio]{accent-color:var(--accent);margin-top:3px}
+.facts{display:grid;grid-template-columns:minmax(110px,max-content) minmax(0,1fr);gap:4px 16px}
+.facts dt{color:var(--muted)}.facts dd{overflow-wrap:anywhere}
+input[type=password],input[type=text]{flex:1}
+input[type=password]{font:inherit;color:inherit;background:var(--surface2);border:1px solid var(--control);border-radius:8px;padding:6px 10px;min-width:0}
+.namelist{margin-top:10px}.namelist>label{display:block;margin-bottom:4px}
+.error{color:var(--danger);font-size:12px}
+.quick,.names,.row.wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.quick{margin-top:6px;font-size:12px}.quick button{padding:2px 8px}
+.names{list-style:none;margin-top:8px}
+.names li{display:flex;align-items:center;gap:2px;max-width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:1px 4px 1px 10px}
+.names span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.names button{padding:0 6px}
+.field .tag{margin-left:0}
+.mono{font-family:Consolas,monospace;overflow-wrap:anywhere}
+pre{overflow:auto;max-height:60vh;background:var(--surface2);border-radius:8px;padding:8px;font-size:12px;margin-top:8px}
+dialog.wide{width:min(640px,calc(100vw - 24px))}
+.log{list-style:none;max-height:240px;overflow:auto;font-size:12px}
+.log time{color:var(--muted)}
 ::view-transition-group(*){animation-duration:250ms;animation-timing-function:var(--out)}
 @media (max-width:560px){header h1{font-size:0}.lane{grid-template-columns:1fr}.exit{display:none}.hero,.suggest{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*,::view-transition-group(*){animation:none!important;transition:none!important}}

@@ -38,7 +38,7 @@ export default async function scenario(p, check) {
   })()`);
   check('sürükle bırak (olay)', await laneIs('roblox', 'tunnel'), await lane('roblox'));
 
-  check('yasak uç 403', await p.js(`fetch('/api/shutdown', { method: 'POST' }).then((r) => r.status)`) === 403);
+  check('yasak uç 403', await p.js(`fetch('/api/relaunch-admin', { method: 'POST' }).then((r) => r.status)`) === 403);
   // That request is expected to fail; keep it out of the error log.
   await p.sleep(200);
   p.errors.splice(0, p.errors.length, ...p.errors.filter((e) => !String(e).includes('403')));
