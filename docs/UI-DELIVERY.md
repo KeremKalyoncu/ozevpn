@@ -77,10 +77,27 @@ paketler çalıştırılır; hangileri atlandıysa rapora yazılır.
 - Bitti: `dist\OzeVPN.exe` derleniyor, boyutu raporlanıyor, gömülü arşivde arayüz exe'si doğrulanıyor.
 
 ### A7. Cila
-- [ ] Geçişler ve animasyonlar (`review-animations` ölçütleri), en kötü veri (`break-ui`), erişilebilirlik
+- [x] Geçişler ve animasyonlar (`review-animations` ölçütleri), en kötü veri (`break-ui`), erişilebilirlik
       denetimi (`web-design-guidelines`), güvenlik incelemesi (`security-review`).
-- [ ] RAM ölçümü: pencere açık / kapalı, bütün süreç ağacı.
+- [x] RAM ölçümü: pencere açık / kapalı, bütün süreç ağacı.
 - Bitti: bulgular tablosu ve ölçümler raporda; kritik ve önemli bulgu kalmadı.
+
+A7 bulguları (2026-12-26):
+
+| Kaynak | Bulgu | Önem | Durum |
+|---|---|---|---|
+| Erişilebilirlik | Bildirim kartı ekran okuyucuya okunmuyordu | Önemli | Düzeldi |
+| Erişilebilirlik | Canlı bölge bağlantı süresini de her saniye okutuyordu | Önemli | Düzeldi |
+| Kötü veri | 420 px'te hata durumunda metin sütunu sıkışıyordu | Önemli | Düzeldi |
+| Erişilebilirlik | Sayılar dile göre biçimlenmiyordu | Küçük | Düzeldi |
+| Erişilebilirlik | Üzerine gelme durumu, dokunma ve kaydırma davranışı, görsel boyutları eksikti | Küçük | Düzeldi |
+| Animasyon | Kenarlık rengi geçişi kurala aykırıydı; pencere 0,92'den büyüyordu | Küçük | Düzeldi |
+| Animasyon | Klavyeyle açılan pencere de canlanıyor; bildirimin çıkış animasyonu yok; yukarı açılan menünün çıkış noktası | Küçük | Açık |
+| Güvenlik | Yüksek ya da orta düzey açık bulunmadı | - | - |
+
+RAM (yayın ayarlı `ozevpn-ui.exe`, sahte çekirdek, 3 tekrar, özel çalışma kümesi): pencere açıkken 7 süreçte
+87-88 MB, kapanınca 0 süreç. Karşılaştırma için kurulu 6.6.0: `OzeVPN.exe` 10 MB, `sing-box.exe` 43 MB.
+`web/app` 112 KB (sınır 150 KB).
 
 ### A8. Belgeler ve sürüm hazırlığı
 - [ ] README (TR, EN), CHANGELOG, ARCHITECTURE (yeni ADR), THREAT-MODEL, PRIVACY (gerekiyorsa), sürüm 6.7.0.
