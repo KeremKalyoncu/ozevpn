@@ -23,6 +23,7 @@ type fakeEngine struct {
 	since time.Time
 	delay time.Duration
 	err   string
+	worst bool
 }
 
 func (f *fakeEngine) setError(text string) {
@@ -40,8 +41,19 @@ func (f *fakeEngine) Status() engine.EngineState {
 	st := engine.EngineState{State: f.state, Running: f.state == "Connected", IsAdmin: true, SingBoxReady: true, LastError: f.err}
 	if st.Running {
 		st.UptimeSec = int64(time.Since(f.since).Seconds())
+		if f.worst { // weeks of uptime and terabytes of traffic
+			st.UptimeSec, st.UpBytesPerSec, st.DownBytesPerSec = 3_000_000, 119_000_000, 119_000_000
+			st.TotalUpBytes, st.TotalDownBytes = 1<<43, 1<<44
+			st.LANShareAddr = "[fd12:3456:789a:bcde:f012:3456:789a:bcde]:10808"
+		}
 	}
 	return st
+}
+
+func (f *fakeEngine) setWorst(worst bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.worst = worst
 }
 
 func (f *fakeEngine) set(state string) {

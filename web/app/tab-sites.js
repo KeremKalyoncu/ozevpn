@@ -48,7 +48,7 @@ function nameList({ field, labelKey, placeholderKey, clean, invalidKey, quick = 
     const key = language() + list.join();
     if (key === shown) return;
     shown = key;
-    chips.replaceChildren(...list.map((name) => el('li', {}, el('span', { textContent: name }),
+    chips.replaceChildren(...list.map((name) => el('li', {}, el('span', { textContent: name, title: name }),
       el('button', {
         type: 'button', className: 'quiet', textContent: '✕', 'aria-label': tr('removeName', { val: name }),
         onclick: async () => {

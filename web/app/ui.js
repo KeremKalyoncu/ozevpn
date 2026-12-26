@@ -131,15 +131,19 @@ export function toast(kind, title, detail = '') {
   const node = el('div', { className: `toast ${kind}` },
     el('div', { className: 'grow' }, el('strong', { textContent: title }), detail ? el('small', { textContent: detail }) : null),
     el('button', { type: 'button', className: 'quiet', textContent: '✕', label: 'close', onclick: close }));
-  box.append(node);
-  while (box.childElementCount > MAX_TOASTS) box.firstElementChild.remove();
-  // Showing again puts the cards above a dialog opened after the last one.
+  // Shown before the card is added: a live region that is not on screen announces nothing.
+  // Showing again also puts the cards above a dialog opened after the last one.
   if (box.showPopover) {
     if (box.matches(':popover-open')) box.hidePopover();
     box.showPopover();
   }
+  box.append(node);
+  while (box.childElementCount > MAX_TOASTS) box.firstElementChild.remove();
   if (kind !== 'err') setTimeout(close, TOAST_MS);
 }
+
+export const decimal = (value, digits = 1) =>
+  value.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 export function country(code) {
   try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code.toUpperCase()); } catch { return code; }

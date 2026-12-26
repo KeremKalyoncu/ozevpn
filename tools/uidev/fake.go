@@ -35,6 +35,7 @@ type knobs struct {
 	LastError string   `json:"last_error"` // makes the engine report a failed connection
 	Update    bool     `json:"update"`     // a newer version exists
 	Blocked   bool     `json:"blocked"`    // no rescue path reaches the site
+	Worst     bool     `json:"worst"`      // the longest and largest values a real machine reports
 }
 
 func (f *fakes) wrap(next http.Handler) http.Handler {
@@ -71,6 +72,7 @@ func (f *fakes) control(w http.ResponseWriter, r *http.Request) {
 		}
 		f.knobs = k
 		f.eng.setError(k.LastError)
+		f.eng.setWorst(k.Worst)
 	}
 	reply(w, http.StatusOK, map[string]any{"calls": f.calls, "resident": f.resident})
 }
@@ -88,9 +90,19 @@ func (f *fakes) answer(w http.ResponseWriter, r *http.Request, k knobs) bool {
 	status := http.StatusOK
 	switch r.URL.Path {
 	case "/api/trace":
-		body = f.trace()
+		t := f.trace()
+		if k.Worst {
+			t.IP, t.Location = "2a02:4780:1234:5678:9abc:def0:1234:5678", "BA" // the longest country name
+		}
+		body = t
 	case "/api/netinfo":
-		body = netinfo.Info{Interface: "Wi-Fi", Gateway: "192.168.1.1", DNSServers: []string{"192.168.1.1"}, ModemHint: "Ev modemi", Country: "TR", Colo: "IST"}
+		info := netinfo.Info{Interface: "Wi-Fi", Gateway: "192.168.1.1", DNSServers: []string{"192.168.1.1"}, ModemHint: "Ev modemi", Country: "TR", Colo: "IST"}
+		if k.Worst {
+			info.Interface = "Realtek PCIe 2.5GbE Family Controller #2 (Hyper-V Virtual Ethernet Adapter)"
+			info.ModemHint = "TurkTelekom_ZyxelVMG3625_5G_MisafirAgiUzunIsimliModem"
+			info.DNSServers = []string{"2606:4700:4700::1111", "2606:4700:4700::1001", "2001:4860:4860::8888", "192.168.100.254"}
+		}
+		body = info
 	case "/api/services/running":
 		body = map[string]any{"running": append([]string{}, k.Running...)}
 	case "/api/apps/installed":

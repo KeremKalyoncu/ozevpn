@@ -86,12 +86,13 @@ export function diagnosticReport(health, status, config, lines) {
   ].join('\n');
 }
 
-export function formatBytes(n) {
+export function formatBytes(n, lang = 'en') {
   const b = Number(n) || 0;
+  const unit = (value, digits) => value.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   if (b < 1024) return `${b} B`;
-  if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`;
-  if (b < 1073741824) return `${(b / 1048576).toFixed(1)} MB`;
-  return `${(b / 1073741824).toFixed(2)} GB`;
+  if (b < 1048576) return `${unit(b / 1024, 1)} KB`;
+  if (b < 1073741824) return `${unit(b / 1048576, 1)} MB`;
+  return `${unit(b / 1073741824, 2)} GB`;
 }
 
 export const maskAddress = (addr) => String(addr || '').replace(/^(\d+\.\d+)\.\d+\.\d+/, '$1.•••.•••');

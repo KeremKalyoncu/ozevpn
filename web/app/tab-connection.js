@@ -100,8 +100,8 @@ export function connectionTab(panel) {
       ['factScope', kind === 'on' ? tr(status.is_admin && config?.mode !== 'pac' ? 'scopeSystem' : 'scopeBrowser') : '—'],
       ['factLayer', kind === 'on' && status.capture_layer ? status.capture_layer : '—'],
       ['factKill', tr(status?.kill_switch_active ? 'factKillOn' : config?.kill_switch ? 'factKillReady' : 'factKillOff')],
-      ['factTraffic', kind === 'on' ? `↓ ${formatBytes(status.down_bps)}/s · ↑ ${formatBytes(status.up_bps)}/s` : '—'],
-      ['factTotal', kind === 'on' ? `↓ ${formatBytes(status.total_down_bytes)} · ↑ ${formatBytes(status.total_up_bytes)}` : '—'],
+      ['factTraffic', kind === 'on' ? `↓ ${formatBytes(status.down_bps, language())}/s · ↑ ${formatBytes(status.up_bps, language())}/s` : '—'],
+      ['factTotal', kind === 'on' ? `↓ ${formatBytes(status.total_down_bytes, language())} · ↑ ${formatBytes(status.total_up_bytes, language())}` : '—'],
     ];
     const key = JSON.stringify([rows, language()]);
     if (key !== shown) {

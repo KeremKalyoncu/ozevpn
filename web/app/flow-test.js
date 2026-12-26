@@ -1,5 +1,5 @@
 // Access and speed test.
-import { el, button, dialog, taskArea, tr, country } from './ui.js';
+import { el, button, dialog, taskArea, tr, country, decimal } from './ui.js';
 import { call, record } from './store.js';
 
 export function openTest() {
@@ -23,7 +23,7 @@ export function openTest() {
     speed.run('speedWorking', async () => {
       const r = await call('speedtest');
       if (r.error) throw new Error(r.error);
-      const line = tr('speedLine', { mbps: r.download_mbps.toFixed(1), ping: r.ping_ms, jitter: r.jitter_ms });
+      const line = tr('speedLine', { mbps: decimal(r.download_mbps), ping: r.ping_ms, jitter: r.jitter_ms });
       record(line);
       return [el('p', {}, el('strong', { textContent: line })),
         el('p', { className: 'muted', t: r.via_proxy ? 'speedTunnel' : 'speedDirect' })];
