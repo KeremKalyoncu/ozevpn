@@ -73,4 +73,6 @@ export default {
   appsFound: 'We found these on your computer:', appsNone: 'No known app was found; you can choose the panel by hand.',
   panelText: 'Which apps should the simple screen show?', routesText: 'Ticked suggestions are applied; the rest stay automatic.', routesNone: 'No suggestions for the apps you chose.',
   readyText: 'Everything is ready. You can change these later.',
+  soundTitle: 'Notification sound', soundDesc: 'Plays a short sound with a notification.',
+  muteFullTitle: 'Silence in full screen', muteFullDesc: 'No notification while a game, video or presentation is full screen.',
 };

@@ -480,7 +480,9 @@ func (s *apiServer) handleServicesRunning(w http.ResponseWriter, r *http.Request
 }
 
 func (s *apiServer) handleConfigUpdate(w http.ResponseWriter, r *http.Request) {
-	var incoming config.Config
+	// Both default to on, so a client that does not send them keeps what is saved.
+	current := s.store.Get()
+	incoming := config.Config{NotifySound: current.NotifySound, NotifyMuteFullscreen: current.NotifyMuteFullscreen}
 	if err := decodeStrictJSON(r, &incoming); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Geçersiz JSON: " + err.Error()})
 		return
@@ -524,6 +526,8 @@ func applyIncomingConfig(c *config.Config, incoming config.Config) {
 	c.DisableStartupNetProbe = incoming.DisableStartupNetProbe
 	c.DisableUpdateCheck = incoming.DisableUpdateCheck
 	c.DisableAppNotify = incoming.DisableAppNotify
+	c.NotifySound = incoming.NotifySound
+	c.NotifyMuteFullscreen = incoming.NotifyMuteFullscreen
 	c.Language = incoming.Language
 	if incoming.InstallStyle != "" {
 		c.InstallStyle = incoming.InstallStyle

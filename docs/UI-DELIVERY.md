@@ -64,7 +64,7 @@ paketler çalıştırılır; hangileri atlandıysa rapora yazılır.
 - Bitti: temiz ayar klasöründe sihirbaz açılıyor, bitince bir daha açılmıyor, her adım atlanabiliyor.
 
 ### A5. Bildirimler
-- [ ] Sağ altta kendi bildirim penceremiz (çekirdekte yerel Win32, arayüz kapalıyken de), ses ve tam ekranda
+- [x] Sağ altta kendi bildirim penceremiz (çekirdekte yerel Win32, arayüz kapalıyken de), ses ve tam ekranda
       susturma ayarları, ilk kapatmada tepsi ipucu.
 - Bitti: sahte olaylarla gösterilip ekran görüntüsü alınıyor; Windows bildirimi yedek olarak kalıyor.
 

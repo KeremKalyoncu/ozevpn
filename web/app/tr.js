@@ -73,4 +73,6 @@ export default {
   appsFound: 'Bilgisayarında şunları bulduk:', appsNone: 'Bilinen bir uygulama bulunamadı; paneli elle seçebilirsin.',
   panelText: 'Sade ekranda hangi uygulamalar görünsün?', routesText: 'İşaretlediğin öneriler uygulanır; diğerleri otomatikte kalır.', routesNone: 'Seçtiğin uygulamalar için öneri yok.',
   readyText: 'Her şey hazır. Bu ayarları sonradan değiştirebilirsin.',
+  soundTitle: 'Bildirim sesi', soundDesc: 'Bildirim gelince kısa bir ses çalar.',
+  muteFullTitle: 'Tam ekranda sustur', muteFullDesc: 'Oyun, video ya da sunum tam ekrandayken bildirim gösterilmez.',
 };

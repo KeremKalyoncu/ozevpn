@@ -34,6 +34,7 @@ import (
 	"ozevpn/internal/installer"
 	"ozevpn/internal/killswitch"
 	"ozevpn/internal/netinfo"
+	"ozevpn/internal/panel"
 	"ozevpn/internal/probe"
 	"ozevpn/internal/procutil"
 	"ozevpn/internal/server"
@@ -124,9 +125,9 @@ func startCatalogUpdates(store *config.Store, dir string) {
 	u.Start(context.Background(), func() bool { return store.Get().DisableUpdateCheck }, prune)
 }
 
-// watchAppLaunches tells, through the tray, which route a catalog app (Discord, Roblox, ...) takes
+// watchAppLaunches tells, with a notification, which route a catalog app (Discord, Roblox, ...) takes
 // when it is opened while connected. Clicking the notice opens the panel.
-func watchAppLaunches(store *config.Store, eng *engine.Manager, t *tray.Tray) {
+func watchAppLaunches(store *config.Store, eng *engine.Manager, notify func(title, text string) bool) {
 	advisor := &appwatch.Advisor{
 		Current: func() *url.URL {
 			st := eng.Status()
@@ -138,7 +139,7 @@ func watchAppLaunches(store *config.Store, eng *engine.Manager, t *tray.Tray) {
 		Routes: eng.ProbeProxies,
 		Config: store.Get,
 		Test:   probe.TestDomainPaths,
-		Notify: t.Notify,
+		Notify: notify,
 	}
 	appwatch.New(appwatch.Options{
 		Services: config.Services,
@@ -154,7 +155,7 @@ func watchAppLaunches(store *config.Store, eng *engine.Manager, t *tray.Tray) {
 				return
 			}
 			slog.Info("app_launch_notice", "service", svc.ID)
-			if !t.Notify(title, text) {
+			if !notify(title, text) {
 				slog.Warn("app_launch_notify_failed", "service", svc.ID)
 			}
 		},
@@ -377,6 +378,7 @@ func main() {
 	}
 	var trayHandle *tray.Tray
 	closeNativePanel := func() {}
+	notify := func(string, string) bool { return false } // until the tray exists
 	gracefulExit := func() {
 		// First: main may return as soon as the listener closes.
 		slog.Info("app_stop")
@@ -415,7 +417,7 @@ func main() {
 				slog.Error("update_rollback_failed", "error", rbErr.Error())
 			}
 			if trayHandle != nil {
-				trayHandle.Notify("OzeVPN güncellenemedi", "Yeni sürüm başlatılamadı; mevcut sürüm çalışmaya devam ediyor.")
+				notify("OzeVPN güncellenemedi", "Yeni sürüm başlatılamadı; mevcut sürüm çalışmaya devam ediyor.")
 			}
 			return
 		}
@@ -455,12 +457,18 @@ func main() {
 		OnUpdateStaged: onUpdateStaged,
 	})
 
-	stillRunning := func() { hintStillRunning(store, trayHandle.Notify) }
+	stillRunning := func() { hintStillRunning(store, notify) }
 	mainWin, nativePanel := newMainWindow(store, listenAddr, authURL, sessionToken, stillRunning)
 	closeNativePanel = nativePanel.Close
 	if !*noTray {
 		trayHandle = startSystemTray(store, eng, mainWin, gracefulExit)
-		go watchAppLaunches(store, eng, trayHandle)
+		notices := panel.NewNotices(panel.NoticeOptions{
+			OnClick:        mainWin.openFromNotice,
+			Sound:          func() bool { return store.Get().NotifySound },
+			MuteFullscreen: func() bool { return store.Get().NotifyMuteFullscreen },
+		})
+		notify = notifier(notices.Show, trayHandle.Notify)
+		go watchAppLaunches(store, eng, notify)
 	}
 	// Runs in the long-lived instance, so it also brands windows that a second launch opened.
 	panelWindows = appwin.Start(uiProfileDir(), stillRunning)
@@ -473,7 +481,7 @@ func main() {
 	server.StartAutoUpdateCheck(context.Background(), store, func(latest, _ string) {
 		if trayHandle != nil {
 			mainWin.updateNews.Store(true)
-			if !trayHandle.Notify("OzeVPN "+latest+" yayımlandı",
+			if !notify("OzeVPN "+latest+" yayımlandı",
 				"Yeni sürüm hazır. Ayrıntılar ve kurulum için tıklayıp paneli aç.") {
 				slog.Warn("update_notify_failed", "latest", latest)
 			}

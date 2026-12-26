@@ -14,6 +14,8 @@ export function openSettings() {
   });
   const theme = selectRow('themeLabel', null, THEMES.map((v) => [v, 'theme_' + v]), (v) => setTheme(v));
   const appNotify = switchRow('appNotifyTitle', 'appNotifyDesc', (on) => set('disable_app_notify', !on));
+  const sound = switchRow('soundTitle', 'soundDesc', (on) => set('notify_sound', on));
+  const mute = switchRow('muteFullTitle', 'muteFullDesc', (on) => set('notify_mute_fullscreen', on));
   const quit = button('quitApp', async () => {
     if (!await confirmBox({ title: tr('quitTitle'), text: tr('quitText'), action: tr('quitAction'), danger: true })) return;
     try {
@@ -30,12 +32,14 @@ export function openSettings() {
   });
   const sheet = dialog('settings', 'sheet',
     el('h3', { t: 'appearance' }), views.node, lang.node, theme.node,
-    el('h3', { t: 'notifications' }), appNotify.node,
+    el('h3', { t: 'notifications' }), appNotify.node, sound.node, mute.node,
     el('h3', { t: 'appTitle' }), el('div', { className: 'row end wrap' }, wizard, quit));
   views.set(preferences.view);
   lang.set(view.config?.language === 'en' ? 'en' : 'tr');
   theme.set(preferences.theme);
   appNotify.set(!view.config?.disable_app_notify, !view.config);
+  sound.set(view.config?.notify_sound, !view.config);
+  mute.set(view.config?.notify_mute_fullscreen, !view.config);
   sheet.open();
   return sheet;
 }

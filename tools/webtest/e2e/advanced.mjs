@@ -81,6 +81,15 @@ export default async function advanced(p, check, { core, tmp }) {
   await p.js(`[...document.querySelectorAll('#panel-sites .quick button')].find((b) => b.textContent === 'steam.exe').click()`);
   check('tünel dışı uygulama eklenir', await stored(`c.custom_bypass_apps?.includes('steam.exe')`));
 
+  await p.click('#gear');
+  const sheetSwitch = (key) => `document.querySelector('dialog.sheet #' + document.querySelector('dialog.sheet label[data-i18n=${key}]').htmlFor)`;
+  await p.js(`${sheetSwitch('soundTitle')}.click()`);
+  check('bildirim sesi kapatılır', await stored(`c.notify_sound === false`));
+  await p.js(`${sheetSwitch('muteFullTitle')}.click()`);
+  check('tam ekran susturması kapatılır', await stored(`c.notify_mute_fullscreen === false && c.notify_sound === false`));
+  await p.shot('settings-notify');
+  await p.press.escape();
+
   await open('network');
   await toggle('network', 'autostartTitle', `c.setup_completed === true`, 'açılışta başlatma kurulumu çağırır');
   // setup_completed is already true after the wizard part, so the installer call is what is awaited.

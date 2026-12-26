@@ -129,3 +129,30 @@ func TestInstalledAppsAPI(t *testing.T) {
 		t.Fatalf("POST status %d", rec.Code)
 	}
 }
+
+// A client that does not send the notification settings must not switch them off.
+func TestConfigUpdateKeepsOmittedNotificationSettings(t *testing.T) {
+	tmp := t.TempDir()
+	store, err := config.NewStore(filepath.Join(tmp, "ozevpn.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := testHandler(store, engine.NewManager(tmp, warp.NewClient()))
+	post := func(body string) {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, localReq(http.MethodPost, "/api/config", body))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("status %d: %s", rec.Code, rec.Body.String())
+		}
+	}
+	post(`{"language":"en"}`)
+	if got := store.Get(); !got.NotifySound || !got.NotifyMuteFullscreen {
+		t.Fatalf("omitted fields switched off: %v %v", got.NotifySound, got.NotifyMuteFullscreen)
+	}
+	post(`{"notify_sound":false,"notify_mute_fullscreen":false}`)
+	post(`{"language":"tr"}`)
+	if got := store.Get(); got.NotifySound || got.NotifyMuteFullscreen {
+		t.Fatalf("saved choice lost: %v %v", got.NotifySound, got.NotifyMuteFullscreen)
+	}
+}
