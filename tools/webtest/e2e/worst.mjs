@@ -9,7 +9,7 @@ export default async function worst(p, check, { core }) {
   })()`);
   const fits = () => p.js(`(() => {
     if (document.documentElement.scrollWidth > innerWidth) return false;
-    return [...document.querySelectorAll('.card, dialog[open], .toast')].every((box) => box.scrollWidth <= box.clientWidth + 1);
+    return [...document.querySelectorAll('.card, .map, .lane, .field, .stats div, .help, dialog[open], .toast')].every((box) => box.scrollWidth <= box.clientWidth + 1);
   })()`);
   const reload = async () => {
     await p.send('Page.reload');
@@ -36,6 +36,11 @@ export default async function worst(p, check, { core }) {
     await p.click('[data-show=simple]');
     await p.sleep(400);
     check(`en kötü veri ${name}: sade`, await fits());
+    await p.click('#gear');
+    await p.sleep(400);
+    check(`en kötü veri ${name}: ayarlar`, await fits());
+    await p.shot(`worst-settings-${name}`);
+    await p.js(`document.querySelectorAll('dialog').forEach((d) => d.close())`);
     await p.click('[data-show=advanced]');
     for (const tab of ['connection', 'apps', 'sites', 'network', 'engine', 'log']) {
       await p.click(`#tab-${tab}`);

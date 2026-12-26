@@ -169,7 +169,9 @@ export function updateSimple() {
 // draw animates a change the user made; polling renders without motion.
 function draw() {
   // A newer change skips the running transition; that rejection is expected.
-  if (document.startViewTransition && !state.dragged) document.startViewTransition(updateSimple).ready.catch(() => {});
+  // A choice made from the keyboard is applied at once.
+  const byKey = document.documentElement.dataset.input === 'key';
+  if (document.startViewTransition && !state.dragged && !byKey) document.startViewTransition(updateSimple).ready.catch(() => {});
   else updateSimple();
 }
 

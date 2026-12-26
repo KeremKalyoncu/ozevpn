@@ -1,6 +1,6 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#eef2f7,#070a11);--surface:light-dark(#fff,#0f1522);--raise:light-dark(#e7ecf4,#18202f);
---line:light-dark(#d5ddea,#222c3f);--control:light-dark(#7b889c,#4a5872);--text:light-dark(#0f172a,#eef3fa);
+--line:light-dark(#d5ddea,#222c3f);--control:light-dark(#7b889c,#5b6b89);--text:light-dark(#0f172a,#eef3fa);
 --muted:light-dark(#526078,#93a2ba);--accent:light-dark(#047857,#12c48b);--on-accent:light-dark(#fff,#03160f);
 --blue:light-dark(#0369a1,#2fb4f0);--warn:light-dark(#92590a,#f5a524);--danger:light-dark(#be123c,#fb7185);
 --eu:light-dark(#6d28d9,#a78bfa);--out:cubic-bezier(.23,1,.32,1);
@@ -33,7 +33,7 @@ header{margin-bottom:10px}
 .lynx:disabled{opacity:1;cursor:default}
 .face{display:block;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#090d18}
 .face img{display:block;width:100%;height:100%;transform:scale(1.14);transition:opacity 300ms var(--out)}
-.glow{position:absolute;inset:-40px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,var(--accent),transparent);opacity:0;pointer-events:none;transition:opacity 500ms var(--out)}
+.glow{position:absolute;inset:-40px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,var(--accent),transparent);opacity:0;pointer-events:none;transition:opacity 300ms var(--out)}
 @media (hover:hover){button.lynx:hover:not(:disabled){transform:scale(1.02);border-color:transparent}}
 button.lynx:active:not(:disabled){transform:scale(.97)}
 .lynx.off .face img{opacity:.5}

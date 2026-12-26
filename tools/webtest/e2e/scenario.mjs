@@ -72,6 +72,16 @@ export default async function scenario(p, check) {
   await pick('dark');
   check('koyu tema', await p.js(`getComputedStyle(document.body).backgroundColor === 'rgb(7, 10, 17)'`));
   await pick('system');
+  await p.press.escape();
+  await p.js(`document.documentElement.dataset.theme = 'light'`);
+  await p.sleep(300);
+  await p.shot('simple-light');
+  await p.click('[data-show=advanced]');
+  await p.sleep(400);
+  await p.shot('advanced-light');
+  await p.click('[data-show=simple]');
+  await p.js(`delete document.documentElement.dataset.theme`);
+  await p.click('#gear');
   await pick('en');
   check('İngilizce', await p.until(`document.querySelector('#state').textContent === 'You’re protected' && document.querySelector('dialog h2').textContent === 'Settings'`), await state());
   check('dil çekirdeğe yazıldı', await saved('language', 'en'), await config('language'));

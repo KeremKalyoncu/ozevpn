@@ -25,7 +25,7 @@ export default {
   killSwitchTitle: 'Kill Switch', killSwitchDesc: 'Cuts the internet if the tunnel drops, so your real IP never leaks.',
   nowTitle: 'Right now', factConnection: 'Connection', factScope: 'Coverage', factLayer: 'Layer', factKill: 'Kill Switch', factTotal: 'Total',
   scopeSystem: 'The whole system', scopeBrowser: 'Browser and apps that use the proxy', factKillOn: 'Active', factKillReady: 'Turns on when connected', factKillOff: 'Off',
-  app_browsers: 'Web browsers', factDown: 'Download', factUp: 'Upload', appSearch: 'Search apps', appNoMatch: 'No app matches.',
+  app_browsers: 'Web browsers', factDown: 'Download', factUp: 'Upload', appSearch: 'Search apps…', appNoMatch: 'No app matches.',
   appsTitle: 'App routes', appsDesc: 'A route you pick wins over the connection mode; banks and e-Devlet still stay direct.', suggested: 'suggested',
   directTitle: 'Sites that go direct', directDesc: 'These sites stay out of the tunnel. e-Devlet and Turkish banks are direct in every mode.', directAdd: 'Add a site that goes direct', directPlaceholder: 'mybank.com.tr',
   tunnelTitle: 'Sites sent into the tunnel', tunnelDesc: 'Addresses tunnelled in selected-sites mode and by the site rescue.', tunnelAdd: 'Add a site to tunnel', tunnelPlaceholder: 'blockedsite.com',

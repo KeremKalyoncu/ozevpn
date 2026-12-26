@@ -25,7 +25,7 @@ export default {
   killSwitchTitle: 'Kill Switch', killSwitchDesc: 'Tünel koparsa interneti keser, gerçek IP’n sızmaz.',
   nowTitle: 'Şu an', factConnection: 'Bağlantı', factScope: 'Kapsam', factLayer: 'Katman', factKill: 'Kill Switch', factTotal: 'Toplam',
   scopeSystem: 'Tüm sistem', scopeBrowser: 'Tarayıcı ve proxy kullanan uygulamalar', factKillOn: 'Devrede', factKillReady: 'Bağlanınca devreye girer', factKillOff: 'Kapalı',
-  app_browsers: 'Web tarayıcıları', factDown: 'İndirme', factUp: 'Yükleme', appSearch: 'Uygulama ara', appNoMatch: 'Eşleşen uygulama yok.',
+  app_browsers: 'Web tarayıcıları', factDown: 'İndirme', factUp: 'Yükleme', appSearch: 'Uygulama ara…', appNoMatch: 'Eşleşen uygulama yok.',
   appsTitle: 'Uygulama yolları', appsDesc: 'Seçtiğin yol bağlantı modunun önüne geçer; bankalar ve e-Devlet yine direkt kalır.', suggested: 'önerilen',
   directTitle: 'Direkt geçen siteler', directDesc: 'Bu siteler tünele girmez. e-Devlet ve Türk bankaları her modda direkttir.', directAdd: 'Direkt geçecek site ekle', directPlaceholder: 'bankam.com.tr',
   tunnelTitle: 'Tünele alınan siteler', tunnelDesc: 'Seçili siteler modunda ve site kurtarıcıda tünele alınan adresler.', tunnelAdd: 'Tünele alınacak site ekle', tunnelPlaceholder: 'engellisite.com',
