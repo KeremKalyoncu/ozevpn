@@ -2,10 +2,12 @@
 import { stateKind, duration } from './logic.js';
 import { $, tr, setText, country } from './ui.js';
 import { view, togglePower } from './store.js';
+import { openDiagnosis } from './flow-connect.js';
 
 let busy = false;
 
 export function mountHero() {
+  $('why').onclick = openDiagnosis;
   $('power').onclick = async () => {
     const cancel = stateKind(view.status) === 'wait';
     if (busy && !cancel) return;
@@ -21,7 +23,8 @@ export function updateHero() {
   const kind = known ? stateKind(view.status) : 'off';
   $('lynx').className = 'lynx ' + kind;
   setText($('state'), !view.reachable ? tr('unreachable') : known ? tr(kind) : tr('loading'));
-  setText($('detail'), known ? (kind === 'err' && view.status.last_error) || tr(kind + 'Detail') : '');
+  setText($('detail'), known ? tr(kind + 'Detail') : '');
+  $('why').hidden = kind !== 'err';
   const loc = view.trace?.loc;
   setText($('meta'), kind === 'on'
     ? [loc && tr('via', { country: country(loc) }), tr('time', duration(view.status.uptime_sec))].filter(Boolean).join(', ') : '');

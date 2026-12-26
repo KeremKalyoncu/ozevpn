@@ -2,6 +2,7 @@
 import { LANES, laneOf, withRoute, withRoutes, panelApps, canUse, suggestion, stateKind } from './logic.js';
 import { $, el, tr, country } from './ui.js';
 import { view, save } from './store.js';
+import { openMeasure } from './flow-site.js';
 
 const APPS_KEY = 'ozevpn_ui_apps';
 const DISMISSED_KEY = 'ozevpn_ui_dismissed';
@@ -162,6 +163,7 @@ function openMenu(id, anchor) {
   menu.replaceChildren(
     ...LANES.filter((lane) => canUse(s, lane)).map((lane) => item(
       tr(lane), () => setRoute(id, lane), lane === current)),
+    ...(s.domains?.length ? [item(tr('measure'), () => openMeasure(s, setRoute))] : []),
     item(tr('remove'), () => removeApp(id)));
   menu.setAttribute('aria-label', s.name);
   menu.hidden = false;

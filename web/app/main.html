@@ -20,6 +20,7 @@
     </button>
   </header>
   <main>
+    <section class="card suggest" id="update" aria-labelledby="updateTitle" hidden></section>
     <section class="card hero" id="hero" aria-labelledby="state">
       <img class="lynx off" id="lynx" src="/brand.png" alt="">
       <div class="grow" aria-live="polite">
@@ -27,6 +28,7 @@
         <p id="detail"></p>
         <p class="muted" id="meta"></p>
       </div>
+      <button type="button" id="why" data-i18n="why" hidden></button>
       <button type="button" id="power" class="primary" disabled></button>
     </section>
     <div data-view="simple">
@@ -46,6 +48,11 @@
       </section>
     </div>
     <div data-view="advanced" id="advanced" hidden></div>
+    <section class="card suggest plain" aria-labelledby="helpTitle">
+      <div class="grow"><h2 id="helpTitle" data-i18n="helpTitle"></h2><p class="muted" data-i18n="helpNote"></p></div>
+      <button type="button" id="openTest" data-i18n="testTitle" aria-keyshortcuts="Alt+T"></button>
+      <button type="button" id="openRescue" data-i18n="rescueTitle" aria-keyshortcuts="/"></button>
+    </section>
   </main>
   <div id="menu" role="menu" hidden></div>
   <div id="toasts" popover="manual" role="status" aria-live="polite"></div>

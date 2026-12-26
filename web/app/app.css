@@ -28,6 +28,8 @@ header{margin-bottom:10px}
 @keyframes pulse{50%{transform:scale(1.06)}}
 #state{font-size:19px}
 .suggest{border-color:var(--accent)}
+.suggest.plain{border-color:var(--border);flex-wrap:wrap}
+.plain .grow{min-width:200px}
 .map{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .lane{--c:var(--muted);display:grid;grid-template-columns:132px minmax(0,1fr) 84px;gap:10px;align-items:center;background:var(--surface2);border:1px solid transparent;border-radius:12px;padding:3px 8px}
 .lane[data-r=dpi]{--c:var(--dpi)}.lane[data-r=tunnel]{--c:var(--accent)}.lane[data-r=europe]{--c:var(--eu)}
@@ -108,6 +110,14 @@ pre{overflow:auto;max-height:60vh;background:var(--surface2);border-radius:8px;p
 dialog.wide{width:min(640px,calc(100vw - 24px))}
 .log{list-style:none;max-height:240px;overflow:auto;font-size:12px}
 .log time{color:var(--muted)}
+.task{margin-top:10px}.task:empty{margin:0}
+.task>*+*{margin-top:8px}
+.working::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid var(--control);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.results{list-style:none}
+.results li{display:flex;gap:10px;padding:4px 0 4px 10px;border-left:3px solid var(--control);border-bottom:1px solid var(--border)}
+.results li.ok{border-left-color:var(--accent)}.results li.no{border-left-color:var(--danger)}.results li.down{border-left-color:var(--warn)}
+details summary{cursor:pointer;color:var(--muted)}
 ::view-transition-group(*){animation-duration:250ms;animation-timing-function:var(--out)}
 @media (max-width:560px){header h1{font-size:0}.lane{grid-template-columns:1fr}.exit{display:none}.hero,.suggest{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*,::view-transition-group(*){animation:none!important;transition:none!important}}

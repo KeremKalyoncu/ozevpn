@@ -47,7 +47,7 @@ paketler çalıştırılır; hangileri atlandıysa rapora yazılır.
 
 ### A1. Kabuk ve gezinme
 - [x] Sade / Gelişmiş geçişi, ayarların pencere içinde yakınlaşarak açılması, bildirim kartları, onay penceresi.
-- [ ] Tema (sistem, koyu, açık), dil, klavye kısayolları (Alt+C, Alt+T, `/`, Escape).
+- [x] Tema (sistem, koyu, açık), dil, klavye kısayolları (Alt+C, Alt+T, `/`, Escape).
 - Bitti: klavyeyle her ekrana gidilip dönülüyor; odak doğru yere dönüyor.
 
 ### A2. Gelişmiş sekmeler (eşitlik tablosu, bölüm 4)
@@ -55,7 +55,7 @@ paketler çalıştırılır; hangileri atlandıysa rapora yazılır.
 - Bitti: tablodaki her satır yeni ekranda var, sahte çekirdekte yazdığı değer `GET /api/config` ile doğrulanıyor.
 
 ### A3. Akışlar
-- [ ] Site kurtarıcı, erişim ve hız testi, ölçülmüş yol önerisi, bağlanamadı ekranı (adım adım: mevcut uçlarla),
+- [x] Site kurtarıcı, erişim ve hız testi, ölçülmüş yol önerisi, bağlanamadı ekranı (adım adım: mevcut uçlarla),
       acil proxy sıfırlama, güncelleme.
 - Bitti: her akışın yükleniyor, boş, hata ve başarı durumu testli.
 

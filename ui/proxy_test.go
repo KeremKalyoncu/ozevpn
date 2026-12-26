@@ -107,10 +107,10 @@ func TestOnlyListedRequestsPass(t *testing.T) {
 func TestAllowListIsExactlyTheDocumentedOne(t *testing.T) {
 	want := []string{
 		"GET /api/config", "GET /api/export/openwrt", "GET /api/healthz", "GET /api/install/status",
-		"GET /api/metrics", "GET /api/netinfo", "GET /api/services", "GET /api/services/running",
-		"GET /api/status", "GET /api/tor/countries", "GET /api/trace", "GET /api/update/check", "GET /proxy.pac",
+		"GET /api/metrics", "GET /api/netinfo", "GET /api/probe", "GET /api/services", "GET /api/services/running", "GET /api/speedtest",
+		"GET /api/status", "GET /api/tor/countries", "GET /api/trace", "GET /api/update/check", "GET /api/update/status", "GET /proxy.pac",
 		"POST /api/config", "POST /api/connect", "POST /api/disconnect", "POST /api/emergency-reset",
-		"POST /api/install/setup", "POST /api/new-identity", "POST /api/reload", "POST /api/shutdown",
+		"POST /api/install/setup", "POST /api/new-identity", "POST /api/reload", "POST /api/rescue", "POST /api/shutdown", "POST /api/update/apply",
 	}
 	got := slices.Sorted(maps.Keys(allowedAPI))
 	if !slices.Equal(got, want) {

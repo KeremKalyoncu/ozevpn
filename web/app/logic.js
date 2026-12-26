@@ -95,3 +95,26 @@ export function formatBytes(n) {
 }
 
 export const maskAddress = (addr) => String(addr || '').replace(/^(\d+\.\d+)\.\d+\.\d+/, '$1.•••.•••');
+
+// Cheapest first: no tunnel, then the DPI bypass that keeps the Turkish IP, then the tunnels.
+const PATH_ORDER = ['direct', 'dpi', 'tunnel', 'europe'];
+
+// The route to offer for an app after its site was measured: the core's recommendation when the
+// app supports it, else the next cheapest path that answered. null when none did.
+export function measuredRoute(report, routes) {
+  const usable = (path) => routes.includes(path) && report.paths.some((p) => p.path === path && p.reachable);
+  if (usable(report.recommended)) return report.recommended;
+  return PATH_ORDER.find(usable) || null;
+}
+
+// What the "could not connect" screen can say from the core's answers; first failure wins.
+export function diagnosis(status, targets) {
+  const reachable = targets?.some((t) => t.reachable);
+  const checks = [
+    ['core', !!status],
+    ['engine', !!status?.singbox_ready],
+    ['internet', targets ? reachable : null],
+  ];
+  const broken = checks.find(([, ok]) => ok === false)?.[0];
+  return { checks, advice: broken || 'tunnel' };
+}

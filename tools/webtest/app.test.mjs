@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEXT, t } from '../../web/app/i18n.js';
-import { withRoute, withRoutes, panelApps, suggestion, stateKind, canUse, duration, LANES, cleanDomain, cleanApp, diagnosticReport, formatBytes, maskAddress } from '../../web/app/logic.js';
+import { withRoute, withRoutes, panelApps, suggestion, stateKind, canUse, duration, LANES, cleanDomain, cleanApp, diagnosticReport, formatBytes, maskAddress, measuredRoute, diagnosis } from '../../web/app/logic.js';
 
 const services = [
   { id: 'discord', routes: ['direct', 'dpi', 'tunnel'], suggested: 'dpi' },
@@ -76,4 +76,19 @@ test('byte counts and masked addresses', () => {
   assert.equal(formatBytes(1536), '1.5 KB');
   assert.equal(formatBytes(5 * 1048576), '5.0 MB');
   assert.equal(maskAddress('192.168.1.5:10808'), '192.168.•••.•••:10808');
+});
+
+test('the measured suggestion is the cheapest reachable route the app supports', () => {
+  const report = { recommended: 'direct', paths: [{ path: 'direct', reachable: true }, { path: 'dpi', reachable: true }, { path: 'tunnel', reachable: true }] };
+  assert.equal(measuredRoute(report, ['direct', 'dpi', 'tunnel']), 'direct');
+  assert.equal(measuredRoute(report, ['tunnel']), 'tunnel');
+  assert.equal(measuredRoute({ recommended: 'none', paths: [{ path: 'direct', reachable: false }] }, ['direct']), null);
+});
+
+test('diagnosis names the first broken piece', () => {
+  const ok = { singbox_ready: true };
+  assert.equal(diagnosis(null, null).advice, 'core');
+  assert.equal(diagnosis({ singbox_ready: false }, [{ reachable: true }]).advice, 'engine');
+  assert.equal(diagnosis(ok, [{ reachable: false }]).advice, 'internet');
+  assert.equal(diagnosis(ok, [{ reachable: false }, { reachable: true }]).advice, 'tunnel');
 });

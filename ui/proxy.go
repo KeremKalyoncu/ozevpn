@@ -44,6 +44,12 @@ var allowedAPI = map[string]string{
 	"POST /api/install/setup":   "",
 	"POST /api/emergency-reset": "",
 	"POST /api/shutdown":        "",
+	// Flows: site rescue, tests and updates.
+	"GET /api/probe":         "",
+	"GET /api/speedtest":     "",
+	"GET /api/update/status": "",
+	"POST /api/rescue":       "",
+	"POST /api/update/apply": "",
 }
 
 func allowed(method, path string) bool {

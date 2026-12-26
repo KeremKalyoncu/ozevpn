@@ -37,7 +37,7 @@ func (f *fakeEngine) setError(text string) {
 func (f *fakeEngine) Status() engine.EngineState {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	st := engine.EngineState{State: f.state, Running: f.state == "Connected", IsAdmin: true, LastError: f.err}
+	st := engine.EngineState{State: f.state, Running: f.state == "Connected", IsAdmin: true, SingBoxReady: true, LastError: f.err}
 	if st.Running {
 		st.UptimeSec = int64(time.Since(f.since).Seconds())
 	}

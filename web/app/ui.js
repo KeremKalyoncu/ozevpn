@@ -144,3 +144,27 @@ export function toast(kind, title, detail = '') {
 export function country(code) {
   try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code.toUpperCase()); } catch { return code; }
 }
+
+// The result area of a flow: working, failed (with a retry) or whatever the task returns.
+export function taskArea() {
+  const node = el('div', { className: 'task', 'aria-live': 'polite' });
+  let latest = 0;
+  const run = async (workingKey, task) => {
+    const turn = ++latest;
+    node.setAttribute('aria-busy', 'true');
+    node.replaceChildren(el('p', { className: 'working', t: workingKey }));
+    let content;
+    try {
+      content = [await task()].flat();
+    } catch (err) {
+      console.warn(workingKey, err.message);
+      content = [el('p', { className: 'error', t: 'flowFailed' }), el('p', { className: 'muted', textContent: err.message }),
+        button('retry', () => run(workingKey, task))];
+    }
+    // A newer run owns the area now.
+    if (turn !== latest) return;
+    node.removeAttribute('aria-busy');
+    node.replaceChildren(...content.filter(Boolean));
+  };
+  return { node, run };
+}

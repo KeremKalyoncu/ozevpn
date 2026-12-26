@@ -6,6 +6,11 @@ import { mountSimple, updateSimple, closeMenu } from './simple.js';
 import { applyTheme, watchView, setView } from './prefs.js';
 import { openSettings } from './settings.js';
 import { mountAdvanced, updateAdvanced } from './advanced.js';
+import { openRescue } from './flow-site.js';
+import { openTest } from './flow-test.js';
+import { mountUpdate, checkUpdateStatus } from './flow-update.js';
+
+let updateCard = () => {};
 
 function update() {
   const wanted = view.config?.language === 'en' ? 'en' : 'tr';
@@ -14,6 +19,7 @@ function update() {
     translate();
   }
   updateHero();
+  updateCard();
   updateSimple();
   updateAdvanced();
 }
@@ -25,18 +31,25 @@ function showView(name) {
   updateAdvanced();
 }
 
-// Alt+letter works everywhere; e.code keeps it the same key on a Turkish layout.
-const shortcuts = { KeyC: togglePower };
+// Alt+letter works everywhere; e.code keeps it the same key on a Turkish layout. "/" opens the
+// site rescue unless the user is typing.
+const shortcuts = { KeyC: togglePower, KeyT: openTest };
 document.addEventListener('keydown', (e) => {
-  if (e.altKey && !e.ctrlKey && shortcuts[e.code] && !document.querySelector('dialog[open]')) {
+  if (e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
+  const typing = e.target.closest('input:not([type=checkbox]):not([type=radio]), textarea, select');
+  const action = e.altKey ? shortcuts[e.code] : e.key === '/' && !typing ? openRescue : null;
+  if (action) {
     e.preventDefault();
-    shortcuts[e.code]();
+    action();
   }
 });
 
 applyTheme();
 translate();
 mountHero();
+updateCard = mountUpdate();
+$('openRescue').onclick = openRescue;
+$('openTest').onclick = openTest;
 mountSimple();
 mountAdvanced();
 for (const node of document.querySelectorAll('[data-show]')) node.onclick = () => setView(node.dataset.show);
@@ -49,3 +62,5 @@ await refreshSlow();
 await refresh();
 every(2000, refresh);
 every(5000, refreshSlow);
+await checkUpdateStatus();
+every(3600000, checkUpdateStatus);

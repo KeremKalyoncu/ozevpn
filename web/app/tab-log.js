@@ -2,6 +2,7 @@
 import { el, card, button, busy, confirmBox, toast, tr, setText, language } from './ui.js';
 import { view, history, call, post, fail, record, refresh, changed } from './store.js';
 import { diagnosticReport } from './logic.js';
+import { offerUpdate } from './flow-update.js';
 
 export async function emergencyReset() {
   if (!await confirmBox({ title: tr('resetTitle'), text: tr('resetText'), action: tr('resetAction'), danger: true })) return false;
@@ -39,6 +40,7 @@ export function logTab(panel) {
       const text = result.update_available ? tr('updateFound', { latest: result.latest }) : tr('updateNone', { current: result.current });
       record(text);
       toast('ok', text);
+      offerUpdate(result);
     } catch (err) {
       fail('actionFailed', err);
     }
