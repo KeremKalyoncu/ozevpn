@@ -27,10 +27,13 @@ const panelStartGrace = 6 * time.Second
 type mainWindow struct {
 	store *config.Store
 	addr  string
-	// native and web are replaced in tests.
+	// ui shows the window program; nil or failing, the native window or the web panel is used.
+	// ui, native and web are replaced in tests.
+	ui     func() error
 	native func() error
 	web    func()
-	// updateNews is set while the last notice was about an update, which only the web panel shows.
+	// updateNews is set while the last notice was about an update, which the native window does
+	// not show.
 	updateNews atomic.Bool
 }
 
@@ -44,16 +47,40 @@ func newMainWindow(store *config.Store, addr, authURL, token string, onClosed fu
 	return w, p
 }
 
-// open shows the native window. The setup wizard exists only in the web panel, which is also the
-// fallback when the window cannot be created.
+// open shows the window program, or one of the older windows when it cannot run.
 func (w *mainWindow) open() {
+	w.waitForAPI()
+	if w.openUI() {
+		return
+	}
+	w.openOlder()
+}
+
+func (w *mainWindow) waitForAPI() {
+	for end := time.Now().Add(5 * time.Second); !portOpen(w.addr) && time.Now().Before(end); {
+		time.Sleep(100 * time.Millisecond) // the first start opens it before the listener is up
+	}
+}
+
+func (w *mainWindow) openUI() bool {
+	if w.ui == nil {
+		return false
+	}
+	err := w.ui()
+	if err != nil {
+		slog.Warn("ui_window_unavailable", "error", err.Error())
+	}
+	return err == nil
+}
+
+// openOlder shows the native window. The setup wizard exists only in the web panel there, which
+// is also the fallback when the window cannot be created.
+func (w *mainWindow) openOlder() {
 	if !w.store.Get().SetupCompleted {
 		w.web()
 		return
 	}
-	for end := time.Now().Add(5 * time.Second); !portOpen(w.addr) && time.Now().Before(end); {
-		time.Sleep(100 * time.Millisecond) // the first start opens it before the listener is up
-	}
+	w.waitForAPI()
 	if err := w.native(); err != nil {
 		slog.Warn("native_panel_failed", "error", err)
 		w.web()
@@ -62,7 +89,10 @@ func (w *mainWindow) open() {
 
 func (w *mainWindow) openFromNotice() {
 	if w.updateNews.Swap(false) {
-		w.web()
+		w.waitForAPI()
+		if !w.openUI() {
+			w.web()
+		}
 		return
 	}
 	w.open()

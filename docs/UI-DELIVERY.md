@@ -69,11 +69,11 @@ paketler çalıştırılır; hangileri atlandıysa rapora yazılır.
 - Bitti: sahte olaylarla gösterilip ekran görüntüsü alınıyor; Windows bildirimi yedek olarak kalıyor.
 
 ### A6. Tek dosya ve entegrasyon
-- [ ] `build-single-exe.ps1` arayüz exe'sini derleyip çalışma zamanı arşivine koyar (SHA-256 doğrulamalı).
-- [ ] Çekirdek arayüzü yöneticisiz açar; açıksa öne getirir; açılamazsa yerel pencereye düşer.
-- [ ] Güncelleme devrinde eski arayüz kapanır; `-quit`, kaldırma ve Çıkış arayüzü de kapatır.
-- [ ] Simge durumunda 5 dakika kapanma (süren testte bekler).
-- [ ] CI ve release iş akışı, SBOM, `THIRD_PARTY_LICENSES.md`, REUSE, Inno kurulumu.
+- [x] `build-single-exe.ps1` arayüz exe'sini derleyip çalışma zamanı arşivine koyar (SHA-256 doğrulamalı).
+- [x] Çekirdek arayüzü yöneticisiz açar; açıksa öne getirir; açılamazsa yerel pencereye düşer.
+- [x] Güncelleme devrinde eski arayüz kapanır; `-quit`, kaldırma ve Çıkış arayüzü de kapatır.
+- [x] Simge durumunda 5 dakika kapanma (süren testte bekler).
+- [x] CI ve release iş akışı, SBOM, `THIRD_PARTY_LICENSES.md`, REUSE, Inno kurulumu.
 - Bitti: `dist\OzeVPN.exe` derleniyor, boyutu raporlanıyor, gömülü arşivde arayüz exe'si doğrulanıyor.
 
 ### A7. Cila

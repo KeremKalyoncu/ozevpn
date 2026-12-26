@@ -4,6 +4,7 @@ package winapi
 
 import (
 	"fmt"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
@@ -246,27 +247,36 @@ func RunAsAdmin(exe string, args []string) error {
 // the browser never runs as administrator. It fails when there is no shell or when the shell
 // belongs to a different user (OzeVPN elevated with another account's credentials).
 func StartUnelevated(exe string, args []string) error {
+	p, err := StartUnelevatedProcess(exe, args)
+	if err == nil {
+		_ = p.Release()
+	}
+	return err
+}
+
+// StartUnelevatedProcess is StartUnelevated for a caller that waits for the program or ends it.
+func StartUnelevatedProcess(exe string, args []string) (*os.Process, error) {
 	hwnd, _, _ := procGetShellWindow.Call()
 	if hwnd == 0 {
-		return fmt.Errorf("masaüstü kabuğu bulunamadı")
+		return nil, fmt.Errorf("masaüstü kabuğu bulunamadı")
 	}
 	var pid uint32
 	_, _, _ = procGetWindowThreadProcessId.Call(hwnd, uintptr(unsafe.Pointer(&pid)))
 	if pid == 0 {
-		return fmt.Errorf("kabuk süreci bulunamadı")
+		return nil, fmt.Errorf("kabuk süreci bulunamadı")
 	}
 	hProc, err := syscall.OpenProcess(processQueryLimitedInformation, false, pid)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer syscall.CloseHandle(hProc)
 	var shellTok syscall.Token
 	if err := syscall.OpenProcessToken(hProc, syscall.TOKEN_DUPLICATE|syscall.TOKEN_QUERY, &shellTok); err != nil {
-		return err
+		return nil, err
 	}
 	defer shellTok.Close()
 	if own := CurrentUserSID(); own == "" || tokenUserSID(shellTok) != own {
-		return fmt.Errorf("kabuk farklı bir kullanıcıya ait")
+		return nil, fmt.Errorf("kabuk farklı bir kullanıcıya ait")
 	}
 	const securityImpersonation, tokenPrimary = 2, 1
 	access := uint32(syscall.TOKEN_QUERY | syscall.TOKEN_ASSIGN_PRIMARY | syscall.TOKEN_DUPLICATE |
@@ -274,7 +284,7 @@ func StartUnelevated(exe string, args []string) error {
 	var tok syscall.Token
 	if r, _, e := procDuplicateTokenEx.Call(uintptr(shellTok), uintptr(access), 0, securityImpersonation,
 		tokenPrimary, uintptr(unsafe.Pointer(&tok))); r == 0 {
-		return e
+		return nil, e
 	}
 	defer tok.Close()
 
@@ -284,7 +294,7 @@ func StartUnelevated(exe string, args []string) error {
 	}
 	cmdLine, err := syscall.UTF16FromString(strings.Join(parts, " "))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var si syscall.StartupInfo
 	si.Cb = uint32(unsafe.Sizeof(si))
@@ -294,11 +304,12 @@ func StartUnelevated(exe string, args []string) error {
 		uintptr(unsafe.Pointer(&cmdLine[0])), createUnicodeEnvironment, 0,
 		uintptr(unsafe.Pointer(utf16Ptr(filepath.Dir(exe)))), uintptr(unsafe.Pointer(&si)), uintptr(unsafe.Pointer(&pi)))
 	if r == 0 {
-		return e
+		return nil, e
 	}
 	_ = syscall.CloseHandle(pi.Thread)
-	_ = syscall.CloseHandle(pi.Process)
-	return nil
+	// Opened while the creation handle is still held, so the id cannot have been reused.
+	defer syscall.CloseHandle(pi.Process)
+	return os.FindProcess(int(pi.ProcessId))
 }
 
 // ---- Single-instance mutex ----

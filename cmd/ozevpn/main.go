@@ -240,6 +240,7 @@ func main() {
 		}
 		// sing-box/Tor left by a crashed instance would lock {app}\runtime during the upgrade.
 		engine.KillRuntimeOrphans()
+		closeStrayUIs()
 		return
 	case *uninstallFlag:
 		// Let a running instance release the system proxy, kill switch and Tor itself first.
@@ -252,6 +253,7 @@ func main() {
 		tmpEng.CleanupStaleOnBoot()
 		tmpEng.EmergencyReset()
 		// An open panel window keeps its browser profile under %LOCALAPPDATA%\OzeVPN locked.
+		closeStrayUIs()
 		if appwin.ClosePanel(uiProfileDir()) > 0 {
 			time.Sleep(time.Second)
 		}
@@ -377,7 +379,7 @@ func main() {
 		IdleTimeout:       60 * time.Second,
 	}
 	var trayHandle *tray.Tray
-	closeNativePanel := func() {}
+	closeWindows := func() {}
 	notify := func(string, string) bool { return false } // until the tray exists
 	gracefulExit := func() {
 		// First: main may return as soon as the listener closes.
@@ -390,7 +392,8 @@ func main() {
 		server.RecordDisconnect()
 		slog.Info("audit_action", "action", "disconnect")
 		eng.Stop()
-		// Do not leave a dead panel window on screen (it could only show "offline").
+		// Do not leave a dead window on screen (it could only show "offline").
+		closeWindows()
 		appwin.ClosePanelWindows(uiProfileDir())
 		os.Exit(0)
 	}
@@ -424,7 +427,7 @@ func main() {
 		// Keep main() from returning when ListenAndServe reports ErrServerClosed below: this
 		// goroutine owns the process until it calls os.Exit after the watchdog.
 		handingOff.Store(true)
-		closeNativePanel() // it belongs to this version
+		closeWindows() // they belong to this version
 		if trayHandle != nil {
 			trayHandle.Stop()
 		}
@@ -459,7 +462,13 @@ func main() {
 
 	stillRunning := func() { hintStillRunning(store, notify) }
 	mainWin, nativePanel := newMainWindow(store, listenAddr, authURL, sessionToken, stillRunning)
-	closeNativePanel = nativePanel.Close
+	window := newUIWindow(baseDir, filepath.Dir(cfgPath))
+	window.onClosed, window.fallback = stillRunning, mainWin.openOlder
+	mainWin.ui = window.open
+	closeWindows = func() {
+		window.close()
+		nativePanel.Close()
+	}
 	if !*noTray {
 		trayHandle = startSystemTray(store, eng, mainWin, gracefulExit)
 		notices := panel.NewNotices(panel.NoticeOptions{

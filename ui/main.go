@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"crypto/sha256"
+	_ "embed"
 	"encoding/hex"
 	"flag"
 	"log"
@@ -18,6 +19,11 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
+// icon is a copy of assets/mascot-ui.png: a module cannot embed files outside its folder.
+//
+//go:embed icon.png
+var icon []byte
+
 // version is set to the core's version by the build; "dev" skips the comparison.
 var version = "dev"
 
@@ -28,6 +34,7 @@ const (
 	minimisedLimit = 5 * time.Minute
 	watchEvery     = 10 * time.Second
 	watchFailures  = 3
+	idleRetry      = 30 * time.Second
 )
 
 func main() {
@@ -38,6 +45,7 @@ func main() {
 	var window *application.WebviewWindow
 	app := application.New(application.Options{
 		Name:   "OzeVPN",
+		Icon:   icon,
 		Assets: application.AssetOptions{Handler: c.handler()},
 		Windows: application.WindowsOptions{
 			AdditionalBrowserArgs: browserArgs,
@@ -66,7 +74,7 @@ func main() {
 		if idle != nil {
 			idle.Stop()
 		}
-		idle = time.AfterFunc(minimisedLimit, app.Quit)
+		idle = time.AfterFunc(minimisedLimit, func() { quitWhenIdle(c.busy, app.Quit, idleRetry) })
 	})
 	window.OnWindowEvent(events.Common.WindowUnMinimise, func(*application.WindowEvent) {
 		mu.Lock()
@@ -80,6 +88,14 @@ func main() {
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// quitWhenIdle closes the window, after a running measurement or update has finished.
+func quitWhenIdle(busy func() bool, quit func(), retry time.Duration) {
+	for busy() {
+		time.Sleep(retry)
+	}
+	quit()
 }
 
 // instanceID is a mutex name for the data folder: Windows refuses backslashes in such names.

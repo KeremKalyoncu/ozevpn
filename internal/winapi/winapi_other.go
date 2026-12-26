@@ -46,6 +46,9 @@ func Terminate(pid uint32) error                      { return errUnsupported }
 func BindToParent(cmd *exec.Cmd) error                { return nil }
 func RunAsAdmin(exe string, args []string) error      { return errUnsupported }
 func StartUnelevated(exe string, args []string) error { return errUnsupported }
+func StartUnelevatedProcess(exe string, args []string) (*os.Process, error) {
+	return nil, errUnsupported
+}
 func InstanceMutexExists(name string) bool            { return false }
 func TryInstanceMutex(name string, wait bool) bool    { return true }
 func RestrictOwnerOnly(path string, isDir bool) error { return nil }

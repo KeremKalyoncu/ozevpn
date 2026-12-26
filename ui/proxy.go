@@ -54,6 +54,14 @@ var allowedAPI = map[string]string{
 	"GET /api/apps/installed": "",
 }
 
+// longTasks are requests whose answer the user is waiting for.
+var longTasks = map[string]bool{
+	"GET /api/probe": true, "GET /api/speedtest": true, "POST /api/rescue": true, "POST /api/update/apply": true,
+}
+
+// busy reports such a request in progress.
+func (c *core) busy() bool { return c.long.Load() > 0 }
+
 func allowed(method, path string) bool {
 	if method == http.MethodGet && (path == "/brand.png" || strings.HasPrefix(path, "/app/") && !strings.Contains(path, "..")) {
 		return true
@@ -72,6 +80,7 @@ type health struct {
 type core struct {
 	dir  string
 	addr atomic.Pointer[string]
+	long atomic.Int32 // longTasks in progress
 	// token is set only after the address proved to be OzeVPN, and dropped on any failure.
 	token atomic.Pointer[string]
 }
@@ -175,6 +184,10 @@ func (c *core) handler() http.Handler {
 				writeError(w, http.StatusBadGateway, "OzeVPN’e ulaşılamıyor")
 				return
 			}
+		}
+		if longTasks[r.Method+" "+r.URL.Path] {
+			c.long.Add(1)
+			defer c.long.Add(-1)
 		}
 		proxy.ServeHTTP(w, r)
 	})

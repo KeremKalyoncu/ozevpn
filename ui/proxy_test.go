@@ -137,3 +137,35 @@ func TestInstanceIDIsAValidMutexName(t *testing.T) {
 		t.Fatal("the same folder must give the same id, another folder another")
 	}
 }
+
+// A measurement still running keeps a minimised window from closing under it.
+func TestCoreIsBusyWhileAMeasurementRuns(t *testing.T) {
+	var during []bool
+	var c *core
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/healthz" {
+			during = append(during, c.busy())
+		}
+		fmt.Fprint(w, `{"ok":true,"app":"ozevpn","version":"v1"}`)
+	}))
+	defer srv.Close()
+	dir := t.TempDir()
+	for name, data := range map[string]string{
+		"ozevpn.json":   fmt.Sprintf(`{"listen_addr":%q}`, strings.TrimPrefix(srv.URL, "http://")),
+		".ozevpn_token": testToken,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c = &core{dir: dir}
+	request(c, http.MethodGet, "/api/speedtest")
+	request(c, http.MethodPost, "/api/rescue")
+	request(c, http.MethodGet, "/api/status")
+	if want := []bool{true, true, false}; !slices.Equal(during, want) {
+		t.Errorf("busy while handling: %v, want %v", during, want)
+	}
+	if c.busy() {
+		t.Error("still busy afterwards")
+	}
+}
