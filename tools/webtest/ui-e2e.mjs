@@ -96,8 +96,22 @@ async function page(port) {
   await send('Runtime.enable');
   await send('Log.enable');
   await send('Page.enable');
+  // A real key press, so the browser does what it does for the user (Escape closes a dialog).
+  const key = async (name, code, virtual, modifiers = 0) => {
+    const base = { key: name, code, windowsVirtualKeyCode: virtual, modifiers };
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', ...base, text: name.length === 1 && !modifiers ? name : name === 'Enter' ? '\r' : undefined });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
+  };
   return {
-    send, js, until, sleep, errors,
+    send, js, until, sleep, errors, key,
+    press: {
+      escape: () => key('Escape', 'Escape', 27),
+      enter: () => key('Enter', 'Enter', 13),
+      tab: (shift) => key('Tab', 'Tab', 9, shift ? 8 : 0),
+      right: () => key('ArrowRight', 'ArrowRight', 39),
+      alt: (letter) => key(letter, `Key${letter.toUpperCase()}`, letter.toUpperCase().charCodeAt(0), 1),
+    },
+    choose: (selector, value) => js(`(() => { const n = document.querySelector(${JSON.stringify(selector)}); n.value = ${JSON.stringify(value)}; n.dispatchEvent(new Event('change', { bubbles: true })); })()`),
     text: (selector) => js(`document.querySelector(${JSON.stringify(selector)})?.textContent`),
     click: (selector) => js(`document.querySelector(${JSON.stringify(selector)}).click()`),
     shot: async (name) => {

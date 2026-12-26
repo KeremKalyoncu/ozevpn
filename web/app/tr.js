@@ -1,0 +1,16 @@
+export default {
+  loading: 'Yükleniyor…', unreachable: 'OzeVPN’e ulaşılamıyor.', on: 'Bağlı', off: 'Bağlı değil', wait: 'Bağlanıyor…', err: 'Bağlanılamadı',
+  onDetail: 'Her şey yolunda, korunuyorsun.', offDetail: 'Koruma kapalı. İnternetin her zamanki gibi.', waitDetail: 'Tünel kuruluyor.', errDetail: 'İnternetini kontrol edip tekrar dene.',
+  connect: 'Bağlan', disconnect: 'Bağlantıyı kes', cancel: 'Vazgeç', retry: 'Tekrar dene', via: '{country} üzerinden', time: '{h} sa {m} dk',
+  mapTitle: 'Trafiğin nereden çıkıyor', edit: 'Uygulama ekle ya da çıkar', done: 'Bitti',
+  hint: 'Yolu değiştirmek için uygulamayı başka şeride sürükle ya da üstüne tıkla.', hintOff: 'Yollar bağlanınca geçerli olur.',
+  hintEdit: 'Eklemek için tıkla ya da şeride sürükle. Çıkarmak için buraya sürükle.',
+  auto: 'Otomatik', autoSub: 'bağlantı moduna göre', direct: 'Direkt', directSub: 'tünelsiz, tam hız', dpi: 'DPI kırıcı', dpiSub: 'engel aşılır',
+  tunnel: 'Hızlı tünel', tunnelSub: 'oyun ve ses', europe: 'Avrupa', europeSub: 'yalnız web', turkishIP: 'Türk IP', abroad: 'Yurt dışı',
+  dragHere: 'Buraya sürükle', blocked: 'Engelli', running: 'açık', chip: '{app}, yolu: {route}', remove: 'Panelden çıkar', add: '{app} ekle', none: 'Panelde uygulama yok.',
+  suggest: '{app} için önerilen yol: {route}', suggestNote: 'Sen onaylamadan bir şey değişmez.', apply: 'Uygula', notNow: 'Şimdilik kalsın',
+  saveFailed: 'Ayar kaydedilemedi', actionFailed: 'İşlem tamamlanamadı',
+  close: 'Kapat', settings: 'Ayarlar', appearance: 'Görünüm', notifications: 'Bildirimler', viewMode: 'Görünüm', view_simple: 'Sade', view_advanced: 'Gelişmiş',
+  languageLabel: 'Dil', themeLabel: 'Tema', theme_system: 'Sistem', theme_dark: 'Koyu', theme_light: 'Açık',
+  appNotifyTitle: 'Uygulama açılınca bildir', appNotifyDesc: 'Bağlıyken Discord ya da Roblox gibi bir uygulama açılınca yolunu haber verir.',
+};

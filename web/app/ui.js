@@ -1,0 +1,146 @@
+// Small DOM helpers shared by every screen. Static text is marked with data-i18n* attributes,
+// so a language change only has to run translate() again.
+import { t } from './i18n.js';
+
+let lang = 'tr';
+export const language = () => lang;
+export const setLanguage = (next) => { lang = next; };
+export const tr = (key, vars) => t(lang, key, vars);
+
+export const $ = (id) => document.getElementById(id);
+
+export function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === undefined) continue;
+    if (key === 't') { node.dataset.i18n = value; node.textContent = tr(value); }
+    else if (key === 'label') { node.dataset.i18nLabel = value; node.setAttribute('aria-label', tr(value)); }
+    else if (key === 'hint') { node.dataset.i18nPlaceholder = value; node.placeholder = tr(value); }
+    else if (key === 'role' || key.includes('-')) node.setAttribute(key, value);
+    else node[key] = value;
+  }
+  node.append(...children.filter((c) => c !== null && c !== undefined && c !== false));
+  return node;
+}
+
+export function translate(root = document) {
+  document.documentElement.lang = lang;
+  for (const node of root.querySelectorAll('[data-i18n]')) node.textContent = tr(node.dataset.i18n);
+  for (const node of root.querySelectorAll('[data-i18n-label]')) node.setAttribute('aria-label', tr(node.dataset.i18nLabel));
+  for (const node of root.querySelectorAll('[data-i18n-placeholder]')) node.placeholder = tr(node.dataset.i18nPlaceholder);
+}
+
+// Text set by update functions; writing only on change keeps screen readers and selection quiet.
+export function setText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+
+export const button = (key, onclick, props = {}) => el('button', { type: 'button', t: key, onclick, ...props });
+
+export const card = (titleKey, ...children) =>
+  el('section', { className: 'card' }, titleKey ? el('h2', { t: titleKey }) : null, ...children);
+
+// busy disables a button while its action runs; a second click cannot start it twice.
+export async function busy(node, action) {
+  if (node.disabled) return undefined;
+  node.disabled = true;
+  node.classList.add('busy');
+  try {
+    return await action();
+  } finally {
+    node.disabled = false;
+    node.classList.remove('busy');
+  }
+}
+
+let ids = 0;
+const nextId = () => `c${++ids}`;
+
+function row(titleKey, descKey, control) {
+  control.id = nextId();
+  const desc = descKey ? el('small', { t: descKey, id: `${control.id}d` }) : null;
+  if (desc) control.setAttribute('aria-describedby', desc.id);
+  return el('div', { className: 'field' },
+    el('div', { className: 'grow' }, el('label', { t: titleKey, htmlFor: control.id }), desc), control);
+}
+
+export function switchRow(titleKey, descKey, onchange) {
+  const input = el('input', { type: 'checkbox', role: 'switch' });
+  input.onchange = () => onchange(input.checked);
+  const node = row(titleKey, descKey, input);
+  return { node, input, set: (on, disabled = false) => { input.checked = !!on; input.disabled = disabled; } };
+}
+
+// options are [value, i18n key] pairs, or [value, null, plain text].
+export function selectRow(titleKey, descKey, options, onchange) {
+  const select = el('select');
+  const fill = (list) => select.replaceChildren(...list.map(([value, key, text]) =>
+    el('option', key ? { value: String(value), t: key } : { value: String(value), textContent: text })));
+  fill(options);
+  select.onchange = () => onchange(select.value);
+  const node = row(titleKey, descKey, select);
+  return {
+    node, select, fill,
+    set: (value, disabled = false) => {
+      // Do not move the choice under the user while the list is open.
+      if (document.activeElement !== select) select.value = String(value);
+      select.disabled = disabled;
+    },
+  };
+}
+
+// A modal <dialog>: the browser traps focus, closes on Escape and returns focus to the opener.
+export function dialog(titleKey, className, ...children) {
+  const id = nextId();
+  const title = el('h2', { t: titleKey, id, className: 'grow' });
+  const node = el('dialog', { className, 'aria-labelledby': id });
+  const close = () => node.close();
+  node.append(el('div', { className: 'row' }, title,
+    el('button', { type: 'button', className: 'quiet', textContent: '✕', label: 'close', onclick: close })), ...children);
+  node.addEventListener('close', () => node.remove());
+  return {
+    node, title,
+    open: () => { document.body.append(node); node.showModal(); },
+    close,
+  };
+}
+
+// The action button names what will happen; Escape and Cancel answer no.
+export function confirmBox({ title, text, action, danger }) {
+  return new Promise((resolve) => {
+    const id = nextId();
+    const node = el('dialog', { className: 'confirm', 'aria-labelledby': id, role: 'alertdialog' },
+      el('h2', { id, textContent: title }), el('p', { textContent: text }));
+    const answer = (value) => { node.returnValue = value; node.close(value); };
+    node.append(el('div', { className: 'row end' },
+      button('cancel', () => answer(''), { autofocus: true }),
+      el('button', { type: 'button', className: danger ? 'danger' : 'primary', textContent: action, onclick: () => answer('yes') })));
+    node.addEventListener('close', () => { node.remove(); resolve(node.returnValue === 'yes'); });
+    document.body.append(node);
+    node.showModal();
+  });
+}
+
+const TOAST_MS = 5000;
+const MAX_TOASTS = 3;
+
+// Notification cards. kind: ok, warn or err; errors stay until dismissed.
+export function toast(kind, title, detail = '') {
+  const box = $('toasts');
+  const close = () => node.remove();
+  const node = el('div', { className: `toast ${kind}` },
+    el('div', { className: 'grow' }, el('strong', { textContent: title }), detail ? el('small', { textContent: detail }) : null),
+    el('button', { type: 'button', className: 'quiet', textContent: '✕', label: 'close', onclick: close }));
+  box.append(node);
+  while (box.childElementCount > MAX_TOASTS) box.firstElementChild.remove();
+  // Showing again puts the cards above a dialog opened after the last one.
+  if (box.showPopover) {
+    if (box.matches(':popover-open')) box.hidePopover();
+    box.showPopover();
+  }
+  if (kind !== 'err') setTimeout(close, TOAST_MS);
+}
+
+export function country(code) {
+  try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code.toUpperCase()); } catch { return code; }
+}

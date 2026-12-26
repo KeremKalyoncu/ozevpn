@@ -1,0 +1,16 @@
+export default {
+  loading: 'Loading…', unreachable: 'Cannot reach OzeVPN.', on: 'Connected', off: 'Disconnected', wait: 'Connecting…', err: 'Could not connect',
+  onDetail: 'All good, you’re protected.', offDetail: 'Protection is off. Your internet runs as usual.', waitDetail: 'Building the tunnel.', errDetail: 'Check your internet and try again.',
+  connect: 'Connect', disconnect: 'Disconnect', cancel: 'Cancel', retry: 'Try again', via: 'Via {country}', time: '{h} h {m} min',
+  mapTitle: 'Where your traffic goes', edit: 'Add or remove apps', done: 'Done',
+  hint: 'Drag an app to another lane, or click it, to change its route.', hintOff: 'Routes apply once you connect.',
+  hintEdit: 'Click or drag onto a lane to add. Drag here to remove.',
+  auto: 'Automatic', autoSub: 'follows the connection mode', direct: 'Direct', directSub: 'no tunnel, full speed', dpi: 'DPI bypass', dpiSub: 'gets past blocks',
+  tunnel: 'Fast tunnel', tunnelSub: 'games and voice', europe: 'Europe', europeSub: 'web only', turkishIP: 'Turkish IP', abroad: 'Abroad',
+  dragHere: 'Drag here', blocked: 'Blocked', running: 'open', chip: '{app}, route: {route}', remove: 'Remove from panel', add: 'Add {app}', none: 'No apps on the panel.',
+  suggest: 'Suggested route for {app}: {route}', suggestNote: 'Nothing changes unless you agree.', apply: 'Apply', notNow: 'Not now',
+  saveFailed: 'Could not save the setting', actionFailed: 'That did not work',
+  close: 'Close', settings: 'Settings', appearance: 'Appearance', notifications: 'Notifications', viewMode: 'View', view_simple: 'Simple', view_advanced: 'Advanced',
+  languageLabel: 'Language', themeLabel: 'Theme', theme_system: 'System', theme_dark: 'Dark', theme_light: 'Light',
+  appNotifyTitle: 'Notify when an app opens', appNotifyDesc: 'While connected, tells you which route an app such as Discord or Roblox takes when it opens.',
+};

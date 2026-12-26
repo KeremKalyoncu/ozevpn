@@ -43,9 +43,43 @@ export default async function scenario(p, check) {
   await p.sleep(200);
   p.errors.splice(0, p.errors.length, ...p.errors.filter((e) => !String(e).includes('403')));
 
-  await p.click('#lang');
-  check('İngilizce', await p.until(`document.querySelector('#state').textContent === 'Connected'`), await state());
+  // Shell: settings, keyboard, theme, language, views.
+  await p.js(`document.querySelector('#gear').focus()`);
+  await p.press.enter();
+  check('ayarlar klavyeyle açılır', await p.until(`!!document.querySelector('dialog.sheet[open]')`));
+  await p.sleep(350);
+  await p.shot('settings');
+  await p.press.escape();
+  check('Escape kapatır, odak dişliye döner', await p.until(`!document.querySelector('dialog') && document.activeElement.id === 'gear'`));
+
+  await p.click('#gear');
+  const field = (key) => `dialog.sheet label[data-i18n=${key}]`;
+  const control = (key) => p.js(`document.querySelector('${field(key)}').htmlFor`);
+  const theme = `#${await control('themeLabel')}`;
+  await p.choose(theme, 'light');
+  check('açık tema', await p.js(`document.documentElement.dataset.theme === 'light' && getComputedStyle(document.body).backgroundColor === 'rgb(244, 246, 250)'`));
+  await p.sleep(400);
+  await p.shot('settings-light');
+  await p.choose(theme, 'dark');
+  check('koyu tema', await p.js(`getComputedStyle(document.body).backgroundColor === 'rgb(8, 10, 15)'`));
+  await p.choose(theme, 'system');
+  await p.choose(`#${await control('languageLabel')}`, 'en');
+  check('İngilizce', await p.until(`document.querySelector('#state').textContent === 'Connected' && document.querySelector('dialog h2').textContent === 'Settings'`), await state());
   check('dil çekirdeğe yazıldı', await saved('language', 'en'), await config('language'));
+  await p.press.escape();
+
+  await p.press.alt('c');
+  check('Alt+C bağlantıyı keser', await p.until(`document.querySelector('#state').textContent === 'Disconnected'`), await state());
+  await p.press.alt('c');
+  check('Alt+C bağlar', await p.until(`document.querySelector('#state').textContent === 'Connected'`), await state());
+
+  await p.js(`document.querySelector('[data-show=advanced]').focus()`);
+  await p.press.enter();
+  check('gelişmiş görünüm', await p.until(`!document.querySelector('#advanced').hidden && document.querySelector('[data-view=simple]').hidden`));
+  await p.js(`document.querySelector('[data-show=simple]').focus()`);
+  await p.press.enter();
+  check('sade görünüme dönüş', await p.until(`document.querySelector('#advanced').hidden && !document.querySelector('[data-view=simple]').hidden`));
+
   check('yatay taşma yok', await p.js('document.documentElement.scrollWidth <= innerWidth'));
   await p.shot('simple-en');
   await p.width(420);
