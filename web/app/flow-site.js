@@ -1,5 +1,5 @@
 // "A site does not open": try it on every path, and measure which route suits an app.
-import { el, button, dialog, taskArea, toast, tr } from './ui.js';
+import { el, button, dialog, taskArea, toast, tr, appName } from './ui.js';
 import { view, call, post, record, refreshSlow } from './store.js';
 import { cleanDomain, measuredRoute, stateKind } from './logic.js';
 
@@ -56,7 +56,7 @@ export function openRescue() {
 // apply(id, route) is only called when the user presses the button.
 export function openMeasure(service, apply) {
   const result = taskArea();
-  const sheet = dialog('measureTitle', 'flow', el('p', { textContent: service.name }), result.node);
+  const sheet = dialog('measureTitle', 'flow', el('p', { textContent: appName(service) }), result.node);
   sheet.open();
   result.run('rescueWorking', async () => {
     const report = await post('rescue', { domain: service.domains[0], add_to_eu: false });

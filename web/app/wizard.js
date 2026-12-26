@@ -1,6 +1,6 @@
 // First run: six steps, each can be skipped. Nothing is written until "Finish"; routes change only
 // for the suggestions the user ticked.
-import { el, button, dialog, toast, tr } from './ui.js';
+import { el, button, dialog, toast, tr, badge, appName } from './ui.js';
 import { view, call, post, save, fail, record, refresh, changed } from './store.js';
 import { withRoutes, stateKind, laneOf } from './logic.js';
 import { setPanelApps } from './simple.js';
@@ -9,7 +9,7 @@ const STEPS = ['welcome', 'permissions', 'apps', 'panel', 'routes', 'ready'];
 
 const check = (label, checked) => {
   const input = el('input', { type: 'checkbox', checked });
-  return { input, node: el('label', { className: 'pick' }, input, el('span', {}, ...[label].flat())) };
+  return { input, node: el('label', { className: 'pick' }, input, el('span', { className: 'grow' }, ...[label].flat())) };
 };
 
 export async function openWizard() {
@@ -56,19 +56,19 @@ export async function openWizard() {
     permissions: () => [el('dl', { className: 'reasons' }, ...['admin', 'tray', 'autostart', 'data'].flatMap((name) => [
       el('dt', { t: `perm_${name}` }), el('dd', { t: `perm_${name}Why` })]))],
     apps: () => {
-      const names = view.services.filter((s) => found.includes(s.id)).map((s) => el('li', { textContent: s.name }));
+      const names = view.services.filter((s) => found.includes(s.id)).map((s) => el('li', {}, badge(s.id, appName(s)), appName(s)));
       return [el('p', { t: names.length ? 'appsFound' : 'appsNone' }), el('ul', { className: 'found' }, ...names)];
     },
     panel: () => {
       const chosen = panel ?? (found.length ? found : ['discord', 'roblox', 'browsers']);
-      const boxes = view.services.map((s) => ({ id: s.id, ...check(s.name, chosen.includes(s.id)) }));
+      const boxes = view.services.map((s) => ({ id: s.id, ...check([badge(s.id, appName(s)), appName(s)], chosen.includes(s.id)) }));
       read = () => { panel = boxes.filter((b) => b.input.checked).map((b) => b.id); };
       return [el('p', { t: 'panelText' }), el('div', { className: 'picks' }, ...boxes.map((b) => b.node))];
     },
     routes: () => {
       const offered = view.services.filter((s) => (panel ?? found).includes(s.id) && s.suggested
         && laneOf(view.config?.service_routes, s.id) === 'auto');
-      const boxes = offered.map((s) => ({ service: s, ...check(tr('suggest', { app: s.name, route: tr(s.suggested) }), !!routes[s.id]) }));
+      const boxes = offered.map((s) => ({ service: s, ...check(tr('suggest', { app: appName(s), route: tr(s.suggested) }), !!routes[s.id]) }));
       read = () => {
         for (const { service, input } of boxes) {
           if (input.checked) routes[service.id] = service.suggested;

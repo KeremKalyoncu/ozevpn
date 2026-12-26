@@ -61,6 +61,16 @@ function nameList({ field, labelKey, placeholderKey, clean, invalidKey, quick = 
   return { node, update };
 }
 
+// The ready-made groups come from the core in Turkish; the English screen translates the known ones.
+const PRESET_EN = {
+  tr_gov_bank: ['Government, public (.gov.tr, .edu.tr) and Turkish banks', 'All .gov.tr, .edu.tr and .bel.tr institutions and Turkish banks go direct on your normal line.'],
+  game_cdns: ['Steam, Epic and Riot download servers', 'Large game downloads stay out of the tunnel and run at full speed.'],
+  video_cdn_speed: ['4K video, YouTube, Netflix and large downloads', 'Video and file servers that are not blocked stay out of the tunnel and run at full speed.'],
+  discord: ['Discord', 'Discord web, desktop, media and voice domains.'],
+  roblox: ['Roblox', 'Roblox web, API, CDN and game client domains.'],
+  blocked_common: ['Commonly blocked services', 'Pastebin, Wattpad, Imgur, Archive.org and the like.'],
+};
+
 // Ready-made groups of sites that are switched on or off together.
 function presets(field) {
   const node = el('div');
@@ -83,8 +93,9 @@ function presets(field) {
         const desc = row.node.querySelector('small');
         delete label.dataset.i18n;
         delete desc.dataset.i18n;
-        label.textContent = `${group.name} (${(group.domains || []).length})`;
-        desc.textContent = group.description || '';
+        const [name, about] = (language() === 'en' && PRESET_EN[group.id]) || [group.name, group.description || ''];
+        label.textContent = `${name} (${(group.domains || []).length})`;
+        desc.textContent = about;
         return { id: group.id, ...row };
       });
       node.replaceChildren(...rows.map((r) => r.node));

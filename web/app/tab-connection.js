@@ -58,12 +58,14 @@ export function connectionTab(panel) {
   const appNotify = switchRow('appNotifyTitle', 'appNotifyDesc', (on) => set('disable_app_notify', !on));
 
   const facts = el('dl', { className: 'facts' });
+  const stats = ['factDown', 'factUp', 'factTotal'].map((key) => ({ value: el('strong'), key }));
+  const tiles = el('div', { className: 'stats' }, ...stats.map((s) => el('div', {}, s.value, el('small', { t: s.key }))));
 
   panel.append(
     card('modeTitle', el('div', { role: 'radiogroup', className: 'choices', label: 'modeTitle' }, ...radios.map((r) => r.node))),
     card('exitTitle', exit.node, ip, el('div', { className: 'row end' }, mask, identity)),
     card('protectTitle', adBlock.node, killSwitch.node, appNotify.node),
-    card('nowTitle', facts, el('div', { className: 'row end' }, button('testTitle', openTest))),
+    card('nowTitle', tiles, facts, el('div', { className: 'row end' }, button('testTitle', openTest))),
   );
 
   let shown = '';
@@ -101,9 +103,12 @@ export function connectionTab(panel) {
       ['factScope', kind === 'on' ? tr(status.is_admin && config?.mode !== 'pac' ? 'scopeSystem' : 'scopeBrowser') : '—'],
       ['factLayer', kind === 'on' && status.capture_layer ? status.capture_layer : '—'],
       ['factKill', tr(status?.kill_switch_active ? 'factKillOn' : config?.kill_switch ? 'factKillReady' : 'factKillOff')],
-      ['factTraffic', kind === 'on' ? `↓ ${formatBytes(status.down_bps, language())}/s · ↑ ${formatBytes(status.up_bps, language())}/s` : '—'],
-      ['factTotal', kind === 'on' ? `↓ ${formatBytes(status.total_down_bytes, language())} · ↑ ${formatBytes(status.total_up_bytes, language())}` : '—'],
     ];
+    const on = kind === 'on';
+    const size = (n) => formatBytes(n, language());
+    [on ? `${size(status.down_bps)}/s` : '—', on ? `${size(status.up_bps)}/s` : '—',
+      on ? `↓ ${size(status.total_down_bytes)} · ↑ ${size(status.total_up_bytes)}` : '—']
+      .forEach((text, i) => setText(stats[i].value, text));
     const key = JSON.stringify([rows, language()]);
     if (key !== shown) {
       shown = key;

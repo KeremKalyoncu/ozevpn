@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEXT, t } from '../../web/app/i18n.js';
-import { withRoute, withRoutes, panelApps, suggestion, stateKind, canUse, duration, LANES, cleanDomain, cleanApp, diagnosticReport, formatBytes, maskAddress, measuredRoute, diagnosis } from '../../web/app/logic.js';
+import { withRoute, withRoutes, panelApps, suggestion, stateKind, canUse, duration, LANES, cleanDomain, fold, cleanApp, diagnosticReport, formatBytes, maskAddress, measuredRoute, diagnosis } from '../../web/app/logic.js';
 
 const services = [
   { id: 'discord', routes: ['direct', 'dpi', 'tunnel'], suggested: 'dpi' },
@@ -91,4 +91,10 @@ test('diagnosis names the first broken piece', () => {
   assert.equal(diagnosis({ singbox_ready: false }, [{ reachable: true }]).advice, 'engine');
   assert.equal(diagnosis(ok, [{ reachable: false }]).advice, 'internet');
   assert.equal(diagnosis(ok, [{ reachable: false }, { reachable: true }]).advice, 'tunnel');
+});
+
+test('search folds the Turkish and English forms of i together', () => {
+  for (const [typed, name] of [['inst', 'Instagram'], ['İNST', 'instagram'], ['wattp', 'Wattpad'], ['tarayıcı', 'Web tarayıcıları']]) {
+    assert.ok(fold(name).includes(fold(typed)), typed);
+  }
 });

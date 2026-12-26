@@ -32,6 +32,8 @@ export default async function advanced(p, check, { core, tmp }) {
   await p.js(`document.querySelector('#tab-connection').focus()`);
   await p.press.right();
   check('sekmeler ok tuşuyla gezilir', await p.until(`document.activeElement.id === 'tab-apps' && !document.querySelector('#panel-apps').hidden`));
+  await p.key('ArrowDown', 'ArrowDown', 40);
+  check('menü aşağı okla da gezilir', await p.until(`document.activeElement.id === 'tab-sites'`));
 
   await open('connection');
   await p.click('#panel-connection input[value=smart]');
@@ -61,7 +63,16 @@ export default async function advanced(p, check, { core, tmp }) {
   check('uygulama yolu yazılır', await stored(`c.service_routes?.discord === 'tunnel'`),
     JSON.stringify([(await config()).service_routes, await p.js(`document.querySelector('#route-discord').value`)]));
 
+  const rowsShown = () => p.js(`[...document.querySelectorAll('#panel-apps .field')].filter((n) => n.checkVisibility()).map((n) => n.querySelector('select').id).join()`);
+  const search = async (text) => p.js(`(() => { const n = document.querySelector('#appSearch'); n.value = ${JSON.stringify(text)}; n.dispatchEvent(new Event('input')); })()`);
+  await search('İNST');
+  check('uygulama araması', await rowsShown() === 'route-instagram', await rowsShown());
+  await search('zzz');
+  check('arama boş sonucu söyler', await rowsShown() === '' && await p.js(`document.querySelector('#panel-apps [role=status]').textContent !== ''`));
+  await search('');
+
   await open('sites');
+  check('hazır gruplar İngilizce', await p.js(`!/[ğışİ]/.test([...document.querySelectorAll('#panel-sites .field label')].map((n) => n.textContent).join())`));
   const preset = (await config()).bypass_presets[0];
   await p.click('#panel-sites input[role=switch]');
   check('hazır grup yazılır', await stored(`c.bypass_presets[0].enabled === ${!preset.enabled}`));

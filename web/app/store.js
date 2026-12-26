@@ -21,15 +21,15 @@ export const post = (path, body) => call(path, body, 'POST');
 
 // The log of this window's own actions; the newest last.
 export const history = [];
-export function record(text) {
-  history.push({ at: new Date(), text });
+export function record(text, kind = 'ok') {
+  history.push({ at: new Date(), text, kind });
   if (history.length > 200) history.shift();
   changed();
 }
 
 export function fail(key, err) {
   console.warn(key, err.message);
-  record(`${tr(key)}: ${err.message}`);
+  record(`${tr(key)}: ${err.message}`, 'err');
   toast('err', tr(key), err.message);
 }
 
@@ -72,7 +72,7 @@ export async function refresh() {
     view.status = await call('status');
     view.reachable = true;
     if (view.status.state !== lastState) {
-      if (lastState) record(tr(stateKind(view.status)));
+      if (lastState) record(tr(stateKind(view.status)), stateKind(view.status));
       lastState = view.status.state;
       view.trace = null;
       if (stateKind(view.status) === 'on') refreshTrace();

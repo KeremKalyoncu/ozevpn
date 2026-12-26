@@ -81,7 +81,7 @@ export function logTab(panel) {
     shown = key;
     net.replaceChildren(...rows.flatMap(([name, value]) => [el('dt', { textContent: tr(name) }), el('dd', { textContent: value })]));
     lines.replaceChildren(...(history.length
-      ? history.map((e) => el('li', {}, el('time', { textContent: e.at.toLocaleTimeString(language()) }), ' ' + e.text))
+      ? history.map((e) => el('li', { className: e.kind }, el('time', { textContent: e.at.toLocaleTimeString(language()) }), el('span', { textContent: e.text })))
       : [el('li', { className: 'muted', textContent: tr('logEmpty') })]));
     lines.scrollTop = lines.scrollHeight;
   };

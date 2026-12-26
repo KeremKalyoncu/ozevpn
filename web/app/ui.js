@@ -46,6 +46,22 @@ export function badge(id, name) {
   return node;
 }
 
+// The catalog's names are proper nouns, except the one for the browsers.
+export const appName = (service) => (service.id === 'browsers' ? tr('app_browsers') : service.name);
+
+// A line icon from path data, drawn in the text colour.
+export function icon(path) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'icon');
+  const line = document.createElementNS(ns, 'path');
+  line.setAttribute('d', path);
+  svg.append(line);
+  return svg;
+}
+
 export const button = (key, onclick, props = {}) => el('button', { type: 'button', t: key, onclick, ...props });
 
 export const card = (titleKey, ...children) =>

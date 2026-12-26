@@ -1,6 +1,6 @@
 // The simple view: one lane per way out, apps moved between lanes by drag or menu.
 import { LANES, laneOf, withRoute, withRoutes, panelApps, canUse, suggestion, stateKind } from './logic.js';
-import { $, el, tr, country, badge } from './ui.js';
+import { $, el, tr, country, badge, appName } from './ui.js';
 import { view, save } from './store.js';
 import { openMeasure } from './flow-site.js';
 
@@ -61,17 +61,18 @@ function chip(id, onShelf) {
   const node = el('button', { type: 'button', className: 'chip', draggable: true });
   node.dataset.id = id;
   node.style.viewTransitionName = 'app-' + id;
-  const tile = badge(id, s.name);
+  const name = appName(s);
+  const tile = badge(id, name);
   if (onShelf) {
-    node.append(tile, '+ ' + s.name);
-    node.setAttribute('aria-label', tr('add', { app: s.name }));
+    node.append(tile, '+ ' + name);
+    node.setAttribute('aria-label', tr('add', { app: name }));
     node.onclick = () => addApp(id);
   } else {
     node.classList.toggle('auto', lane === 'auto');
     if (view.running.includes(id)) tile.append(el('span', { className: 'dot', title: tr('running') }));
-    node.append(tile, s.name);
+    node.append(tile, name);
     if (s.blocked_in?.includes('TR')) node.append(el('span', { className: 'tag', textContent: tr('blocked') }));
-    node.setAttribute('aria-label', tr('chip', { app: s.name, route: tr(lane) }));
+    node.setAttribute('aria-label', tr('chip', { app: name, route: tr(lane) }));
     node.setAttribute('aria-haspopup', 'menu');
     node.onclick = (e) => { e.stopPropagation(); openMenu(id, node); };
   }
@@ -148,7 +149,7 @@ export function updateSimple() {
     ? suggestion(view.services, apps(), routes(), stored(DISMISSED_KEY) || []) : null;
   $('suggest').hidden = !hint;
   if (hint) {
-    $('suggestText').textContent = tr('suggest', { app: hint.name, route: tr(hint.suggested) });
+    $('suggestText').textContent = tr('suggest', { app: appName(hint), route: tr(hint.suggested) });
     $('apply').onclick = () => setRoute(hint.id, hint.suggested);
     $('dismiss').onclick = () => { store(DISMISSED_KEY, [...(stored(DISMISSED_KEY) || []), hint.id]); draw(); };
   }
@@ -187,7 +188,7 @@ function openMenu(id, anchor) {
       tr(lane), () => setRoute(id, lane), lane === current)),
     ...(s.domains?.length ? [item(tr('measure'), () => openMeasure(s, setRoute))] : []),
     item(tr('remove'), () => removeApp(id)));
-  menu.setAttribute('aria-label', s.name);
+  menu.setAttribute('aria-label', appName(s));
   menu.hidden = false;
   menu.dataset.app = id;
   const box = anchor.getBoundingClientRect();

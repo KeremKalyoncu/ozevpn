@@ -2,6 +2,9 @@
 export const LANES = ['auto', 'direct', 'dpi', 'tunnel', 'europe'];
 export const DEFAULT_APPS = ['discord', 'roblox', 'browsers'];
 
+// Search ignores case; İ, I and ı all match i, so "instagram" finds "Instagram" in Turkish too.
+export const fold = (text) => String(text).replace(/[İIı]/g, 'i').toLowerCase();
+
 export const laneOf = (routes, id) => routes?.[id] || 'auto';
 
 // The core replaces the whole configuration on POST, so only the one choice may change.
