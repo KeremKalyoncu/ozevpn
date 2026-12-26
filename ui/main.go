@@ -37,9 +37,13 @@ func main() {
 	c := &core{dir: *dir}
 	var window *application.WebviewWindow
 	app := application.New(application.Options{
-		Name:    "OzeVPN",
-		Assets:  application.AssetOptions{Handler: c.handler()},
-		Windows: application.WindowsOptions{AdditionalBrowserArgs: browserArgs},
+		Name:   "OzeVPN",
+		Assets: application.AssetOptions{Handler: c.handler()},
+		Windows: application.WindowsOptions{
+			AdditionalBrowserArgs: browserArgs,
+			// Next to the settings it belongs to, instead of a folder in the roaming profile.
+			WebviewUserDataPath: filepath.Join(*dir, "webview"),
+		},
 		SingleInstance: &application.SingleInstanceOptions{
 			// One window per data folder, so a development copy does not focus the installed one.
 			UniqueID: instanceID(*dir),

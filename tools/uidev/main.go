@@ -56,7 +56,7 @@ func (f *fakeEngine) OpSeq() uint64                               { return 0 }
 func (f *fakeEngine) StopForHandoff() bool                        { return false }
 
 func main() {
-	dir := flag.String("dir", "", "veri klasörü (config.json ve oturum anahtarı buraya yazılır)")
+	dir := flag.String("dir", "", "veri klasörü (ozevpn.json ve oturum anahtarı buraya yazılır)")
 	addr := flag.String("addr", "127.0.0.1:7799", "dinlenecek yerel adres")
 	noAuth := flag.Bool("noauth", false, "anahtarsız (sayfayı düz tarayıcıda denemek için)")
 	connected := flag.Bool("connected", false, "bağlı durumda başla")
@@ -67,7 +67,7 @@ func main() {
 	if err := os.MkdirAll(*dir, 0o700); err != nil {
 		log.Fatal(err)
 	}
-	store, err := config.NewStore(filepath.Join(*dir, "config.json"))
+	store, err := config.NewStore(filepath.Join(*dir, "ozevpn.json"))
 	if err != nil {
 		log.Fatal(err)
 	}

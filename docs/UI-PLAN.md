@@ -42,7 +42,7 @@ pencere açılır.
 
 | Olay | Davranış |
 |---|---|
-| Adres | `config.json` içindeki `listen_addr` (varsayılan `127.0.0.1:7777`, yedek port seçilmiş olabilir). |
+| Adres | `ozevpn.json` içindeki `listen_addr` (varsayılan `127.0.0.1:7777`, yedek port seçilmiş olabilir). |
 | Açılış | Tepsi ya da ikinci `OzeVPN.exe` → çekirdek arayüzü başlatır. Açıksa yeni süreç öne getirip çıkar (tek örnek). |
 | Sorgulama | `status` 2 sn, `services/running` 5 sn, `trace` yalnız durum değişince. Pencere görünmezken sorgu durur. |
 | Çekirdek yanıt vermiyor | Ekranda "OzeVPN'e ulaşılamıyor"; 3 başarısız denemeden sonra arayüz kapanır. |

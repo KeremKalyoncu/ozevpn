@@ -57,7 +57,7 @@ type core struct {
 }
 
 func (c *core) address() string {
-	raw, err := os.ReadFile(filepath.Join(c.dir, "config.json"))
+	raw, err := os.ReadFile(filepath.Join(c.dir, "ozevpn.json"))
 	if err == nil {
 		var cfg struct {
 			ListenAddr string `json:"listen_addr"`

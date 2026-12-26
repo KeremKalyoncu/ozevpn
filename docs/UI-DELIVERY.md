@@ -41,8 +41,8 @@ paketler çalıştırılır; hangileri atlandıysa rapora yazılır.
 ## 3. Aşamalar
 
 ### A0. Hazırlık
-- [ ] Başlangıç test durumu kaydedilir (önceden kırık olan ayrı tutulur).
-- [ ] Uçtan uca sürücü depoya alınır (`tools/webtest/ui-e2e.mjs`), tek komutla çalışır.
+- [x] Başlangıç test durumu kaydedilir (önceden kırık olan ayrı tutulur).
+- [x] Uçtan uca sürücü depoya alınır (`tools/webtest/ui-e2e.mjs`), tek komutla çalışır.
 - Bitti: tek komut 15/15 geçiyor.
 
 ### A1. Kabuk ve gezinme

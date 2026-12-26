@@ -26,7 +26,7 @@ func fakeCore(t *testing.T, app string, seen *[]*http.Request) *core {
 			t.Fatal(err)
 		}
 	}
-	write("config.json", fmt.Sprintf(`{"listen_addr":%q}`, strings.TrimPrefix(srv.URL, "http://")))
+	write("ozevpn.json", fmt.Sprintf(`{"listen_addr":%q}`, strings.TrimPrefix(srv.URL, "http://")))
 	write(".ozevpn_token", testToken)
 	return &core{dir: dir}
 }
@@ -102,7 +102,7 @@ func TestOnlyListedRequestsPass(t *testing.T) {
 
 func TestOnlyLoopbackAddressesAreUsed(t *testing.T) {
 	c := &core{dir: t.TempDir()}
-	if err := os.WriteFile(filepath.Join(c.dir, "config.json"), []byte(`{"listen_addr":"192.0.2.1:7777"}`), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(c.dir, "ozevpn.json"), []byte(`{"listen_addr":"192.0.2.1:7777"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if got := c.address(); got != defaultAddr {
