@@ -63,7 +63,19 @@ jobs:
           Get-ChildItem web\js -Filter *.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
           node --check web/theme.js
           node --check docs/site.js
-          node --test tools/webtest/web.test.mjs
+          Get-ChildItem web\app -Filter *.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+          node --test tools/webtest/web.test.mjs tools/webtest/app.test.mjs
+
+      # ui/ is its own module: the only place with third-party Go code.
+      - name: Interface program (vet, tests, vulnerability scan)
+        shell: pwsh
+        working-directory: ui
+        run: |
+          go vet ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go test ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 
       - name: Unit, security, race & schema tests
         run: go test -race -v -cover ./...
