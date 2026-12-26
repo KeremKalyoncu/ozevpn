@@ -9,7 +9,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 > Android: işlevsel değişiklik yok; sürüm numarası masaüstü ile hizalandı.
 
 ### Added
-- **Yeni ana pencere:** Sade görünümde bağlan düğmesi ve uygulamaları yollar arasında sürükleyebildiğin şeritler; Gelişmiş görünümde web panelindeki bütün ayarlar altı sekmede. Türkçe/İngilizce, açık/koyu tema, klavye kısayolları. Ayrı bir program (`ozevpn-ui.exe`) olarak yönetici izni olmadan çalışır; kapanınca bellekte hiçbir şey bırakmaz (açıkken yaklaşık 90 MB). Microsoft Edge WebView2 ister; yoksa ya da açılamazsa eski yerel pencere açılır.
+- **Yeni ana pencere:** Sade görünümde vaşağın kendisi bağlan düğmesidir; altında uygulamaları yollar arasında sürükleyebildiğin şeritler durur ve boş yollar tek satırda toplanır. Gelişmiş görünümde web panelindeki bütün ayarlar, soldaki menüde altı bölümde; uygulama listesinde arama vardır. Türkçe/İngilizce, açık/koyu tema, klavye kısayolları. Ayrı bir program (`ozevpn-ui.exe`) olarak yönetici izni olmadan çalışır; kapanınca bellekte hiçbir şey bırakmaz (açıkken yaklaşık 90 MB). Microsoft Edge WebView2 ister; yoksa ya da açılamazsa eski yerel pencere açılır.
 - **Akışlar:** Site kurtarıcı, erişim ve hız testi, ölçülen yol ("neden bu yol?"), bağlantı sorunu tanısı ve güncelleme kartı.
 - **Kurulum sihirbazı:** Altı adım; bilgisayardaki desteklenen uygulamaları bulur ve her iznin ne için olduğunu yazar.
 - **Kendi bildirim kartı:** Sağ altta, tıklanınca pencereyi açar. Ses ve tam ekranda susturma ayarlardan kapatılabilir (`notify_sound`, `notify_mute_fullscreen`, ikisi de varsayılan açık). Kart oluşturulamazsa Windows bildirimi kullanılır.

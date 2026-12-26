@@ -1,7 +1,13 @@
 # Arayüz yenileme: "Vaşak merkezde"
 
-Durum: taslak sahibin onayında (2026-12-26). Onay gelmeden `web/app` değişmez.
+Durum: sahibi taslağı onayladı ve R1-R6 uygulandı (2026-12-26).
 Taslak: `dist/taslak/a-vasak-merkezde.html` (git'e girmez; kaynağı yanındaki `a-kaynak.html`).
+
+Taslaktan ayrılan yerler:
+
+- Gelişmiş görünümde durum çubuğu menünün sağında değil, pencerenin tamamında.
+- "Siteyi kurtar" Siteler bölümünde, "Erişim ve hız testi" Bağlantı bölümünde de var; ana ekrandaki kart yalnız Sade görünümde.
+- "Şu an" kutularında web gecikmesi yerine toplam trafik var (gecikme için yeni uç gerekirdi).
 
 ## Amaç
 
