@@ -26,20 +26,18 @@ export function CurtainRevealFooter() {
   return (
     <footer onFocus={(event) => event.target.matches(':focus-visible') && uncover()} className="curtain overflow-hidden bg-canvas">
       <div className="wrap flex min-h-[78svh] flex-col justify-between gap-10 pt-16 pb-6">
-        <div className="grid gap-10 md:grid-cols-[1fr_auto]">
-          <div>
-            <p className="max-w-[18ch] text-3xl font-medium tracking-tight md:text-5xl">{f.line}</p>
-          </div>
-          <ul className="grid grid-cols-2 gap-x-10 md:grid-cols-1">
+        <div className="swiss gap-y-10">
+          <ul className="max-md:order-last md:col-span-3">
             {links.map(([href, label]) => (
               <li key={href}>
-                <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-muted transition-colors hover:text-signal">{label}</a>
+                <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink">{label}</a>
               </li>
             ))}
           </ul>
+          <p className="max-w-[15ch] text-[clamp(2.2rem,10vw,3rem)] leading-[0.95] font-medium tracking-[-0.045em] md:col-span-9 md:text-[clamp(3rem,5.6vw,6rem)]">{f.line}</p>
         </div>
 
-        <div className="border-t border-line pt-5 font-mono text-sm">
+        <div className="border-t border-line-strong pt-5 font-mono text-sm">
           {ready ? (
             <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
               <div>
@@ -54,7 +52,7 @@ export function CurtainRevealFooter() {
               </div>
               <div role="img" aria-label={f.files} className="flex h-12 items-end gap-1">
                 {ready.files.map((file) => (
-                  <i key={file.name} title={file.name} className={`w-1.5 rounded-sm ${file.hashed ? 'bg-signal' : 'bg-muted'}`} style={{ height: `${8 + 92 * (Math.log1p(file.size) / Math.log1p(biggest)) ** 3}%` }} />
+                  <i key={file.name} title={file.name} className={`w-1.5 ${file.hashed ? 'bg-signal' : 'bg-muted'}`} style={{ height: `${8 + 92 * (Math.log1p(file.size) / Math.log1p(biggest)) ** 3}%` }} />
                 ))}
               </div>
             </div>
@@ -64,7 +62,7 @@ export function CurtainRevealFooter() {
         </div>
 
         <div>
-          <p aria-hidden="true" className="-ml-[0.05em] text-[clamp(4.5rem,27.5vw,26.5rem)] leading-[0.8] font-medium tracking-[-0.075em] select-none">ozevpn</p>
+          <p aria-hidden="true" className="-ml-[0.05em] text-[clamp(4.5rem,30vw,32.5rem)] leading-[0.8] font-medium tracking-[-0.075em] select-none">ozevpn</p>
           <div className="mt-8 flex items-center justify-between text-sm text-muted">
             <span>© 2026 OzeVPN</span>
             <a href="#top" className="inline-flex min-h-11 items-center transition-colors hover:text-signal">{f.top}</a>

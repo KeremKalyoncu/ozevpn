@@ -1,26 +1,30 @@
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import type { PointerEvent, ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { gsap, prefersStill, useGSAP } from '../lib/motion';
 
-const SPRING = { stiffness: 260, damping: 18, mass: 0.4 };
-
-/** Leans its content toward the mouse. */
+/** Leans its content toward the mouse, with weight: no spring, no overshoot. */
 export function Magnetic({ children }: { children: ReactNode }) {
-  const still = useReducedMotion();
-  const x = useSpring(useMotionValue(0), SPRING);
-  const y = useSpring(useMotionValue(0), SPRING);
-  const move = (event: PointerEvent<HTMLDivElement>) => {
-    if (still || event.pointerType !== 'mouse') return;
-    const box = event.currentTarget.getBoundingClientRect();
-    x.set((event.clientX - box.left - box.width / 2) * 0.28);
-    y.set((event.clientY - box.top - box.height / 2) * 0.28);
-  };
-  const rest = () => {
-    x.set(0);
-    y.set(0);
-  };
-  return (
-    <motion.div className="inline-block" style={{ x, y }} onPointerMove={move} onPointerLeave={rest}>
-      {children}
-    </motion.div>
-  );
+  const root = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    const node = root.current;
+    if (!node || prefersStill()) return;
+    const x = gsap.quickTo(node, 'x', { duration: 1, ease: 'expo.out' });
+    const y = gsap.quickTo(node, 'y', { duration: 1, ease: 'expo.out' });
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      const box = node.getBoundingClientRect();
+      x((event.clientX - box.left - box.width / 2) * 0.2);
+      y((event.clientY - box.top - box.height / 2) * 0.2);
+    };
+    const rest = () => {
+      x(0);
+      y(0);
+    };
+    node.addEventListener('pointermove', move);
+    node.addEventListener('pointerleave', rest);
+    return () => {
+      node.removeEventListener('pointermove', move);
+      node.removeEventListener('pointerleave', rest);
+    };
+  });
+  return <div ref={root} className="inline-block">{children}</div>;
 }

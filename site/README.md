@@ -13,8 +13,12 @@ npm run preview  # the built page
 | What | Where |
 | :--- | :--- |
 | Texts (TR and EN, same keys; a test checks it) | `src/lib/copy.ts` |
-| Colours and fonts | `@theme` in `src/globals.css`; the scene and the globe repeat the signal colour |
+| Dark colours and fonts | `@theme` in `src/globals.css`; the scene and the globe repeat the signal colour |
+| Light colours of the middle part | `src/lib/tone.ts` |
+| Packet inspector (bytes, curtain) | `src/lib/packet.ts`, `src/components/PacketInspector.tsx` |
 | Scroll scene | `src/components/PinnedEncryptionStory.tsx` |
 | Globe and cities | `src/components/GlobalNetworkGlobe.tsx` |
 
-Rules: every figure on the page has a source (`docs/VERIFICATION.md`, the GitHub API or a formula in `src/lib/geo.ts`). No invented node counts, server loads or audits. Fonts are bundled; the only outside request is the GitHub release API. `prefers-reduced-motion` turns off smooth scrolling, the pinned scene and the hover effects.
+Look: 12-column grid with a narrow technical column and monumental type, matte surfaces, 1px lines, square corners. No pills, glow, glass, icon boxes or rows of equal cards; motion uses `expo` curves without bounce.
+
+Rules: every figure on the page has a source (`docs/VERIFICATION.md`, the GitHub API or a formula in `src/lib/geo.ts`). No invented node counts, server loads or audits. The packet bytes are real and a test decrypts them. Fonts are bundled; the only outside request is the GitHub release API. `prefers-reduced-motion` turns off smooth scrolling, the pinned scene, the colour change and the hover effects.

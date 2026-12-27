@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { glyph } from '../lib/cipher';
 import { gsap, MOVES, ScrollTrigger, useGSAP } from '../lib/motion';
 import { useSite } from '../lib/site';
+import { SectionHead } from './SectionHead';
 
 const NAME = [...'discord.com'];
 const TILE = 40;
@@ -23,14 +24,16 @@ export function PinnedEncryptionStory() {
       media.add(MOVES, () => {
         const q = gsap.utils.selector(root);
         const stages = q('.stage');
-        gsap.set(stages.slice(1), { autoAlpha: 0, y: 28 });
+        const lines = (i: number) => gsap.utils.selector(stages[i] ?? null)('.rise');
+        gsap.set(stages.slice(1), { autoAlpha: 0 });
+        [1, 2].forEach((i) => gsap.set(lines(i), { yPercent: 130 }));
         gsap.set(q('.tile-cipher'), { opacity: 0 });
         gsap.set(q('.layer'), { strokeDashoffset: 1, opacity: 0 });
         gsap.set(q('.miss, .site-name'), { opacity: 0 });
 
         const line = gsap.timeline({
           defaults: { ease: 'none' },
-          scrollTrigger: { trigger: root.current, start: 'top top', end: '+=320%', pin: '.pin', scrub: 1, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: '.pin', start: 'top top', end: '+=320%', pin: true, scrub: 1, invalidateOnRefresh: true },
         });
         // One unit of time is 1% of the journey.
         const at = (x: number) => ((x - START) / (END - START)) * 100;
@@ -57,11 +60,12 @@ export function PinnedEncryptionStory() {
         const open = at(PIPE[1]) - 1;
         line.to(q('.tile-cipher'), { opacity: 0, duration: 1, stagger: 0.2 }, open);
         line.to(q('.tile-plain'), { opacity: 1, duration: 1, stagger: 0.2 }, open + 0.3);
-        line.to(q('.tile-box'), { stroke: '#5b6670', fill: '#0b0f15', duration: 1, stagger: 0.2 }, open);
+        line.to(q('.tile-box'), { stroke: '#6b6f70', fill: '#141617', duration: 1, stagger: 0.2 }, open);
 
         [at(1640), at(2560)].forEach((time, i) => {
-          line.to(stages[i]!, { autoAlpha: 0, y: -28, duration: 3 }, time);
-          line.to(stages[i + 1]!, { autoAlpha: 1, y: 0, duration: 3 }, time + 2.4);
+          line.to(lines(i), { yPercent: -130, duration: 3, ease: 'power2.in' }, time);
+          line.set(stages[i]!, { autoAlpha: 0 }, time + 3).set(stages[i + 1]!, { autoAlpha: 1 }, time + 3);
+          line.to(lines(i + 1), { yPercent: 0, duration: 4, ease: 'expo.out' }, time + 3);
         });
       });
       return () => media.revert();
@@ -73,13 +77,9 @@ export function PinnedEncryptionStory() {
   useEffect(() => ScrollTrigger.refresh(), [lang]);
 
   return (
-    <section id="story" ref={root} aria-labelledby="story-title" className="relative border-t border-line">
-      <div className="pin flex min-h-svh flex-col justify-between gap-6 overflow-hidden pt-24 pb-8 motion-reduce:justify-start">
-        <div className="wrap grid gap-4 lg:grid-cols-2 lg:items-end">
-          <h2 id="story-title" className="title">{t.story.title}</h2>
-          <p className="lead lg:justify-self-end">{t.story.lead}</p>
-        </div>
-
+    <section id="story" ref={root} aria-labelledby="story-title" className="relative pt-28 md:pt-48">
+      <SectionHead index="01" label={t.story.label} id="story-title" title={t.story.title} lead={t.story.lead} />
+      <div className="pin flex min-h-svh flex-col justify-between gap-6 overflow-hidden pt-20 pb-8 motion-reduce:min-h-0 motion-reduce:justify-start">
         <svg viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label={t.story.scene} className="min-h-0 w-full flex-1 font-mono motion-reduce:h-80 motion-reduce:flex-none">
           <defs>
             <linearGradient id="pipe" x1="0" x2="1">
@@ -93,18 +93,20 @@ export function PinnedEncryptionStory() {
             <line x1={START} x2={END} y1="230" y2="230" stroke="#fff" strokeOpacity="0.22" strokeDasharray="2 10" />
 
             <g fill="none" stroke="#fff" strokeOpacity="0.3">
-              <rect x={START - 290} y="110" width="580" height="240" rx="22" />
+              <rect x={START - 290} y="110" width="580" height="240" />
               <path d={`M${START - 80} 385h160M${START} 350v35`} />
             </g>
-            <text x={START} y="82" fill="#9aa8b2">{t.story.device}</text>
+            <text x={START} y="82" fill="#979a98">{t.story.device}</text>
 
             <g>
               <path d={`M${GATE - 34} 40v380M${GATE + 34} 40v380`} stroke="#fff" strokeOpacity="0.4" />
               {Array.from({ length: 19 }, (_, i) => (
                 <path key={i} d={`M${GATE - 34} ${50 + i * 20}h68`} stroke="#fff" strokeOpacity="0.14" />
               ))}
-              <text x={GATE + 60} y="66" textAnchor="start" fill="#eef3f1" fontSize="20">{t.story.filter}</text>
-              <text x={GATE + 60} y="96" textAnchor="start" fill="#9aa8b2">{t.story.rule}</text>
+              <text x={GATE + 60} y="66" textAnchor="start" fill="#ecebe5" fontSize="20">{t.story.filter}</text>
+              <text textAnchor="start" fill="#979a98">
+                {t.story.rule.split(' ').map((part, i) => <tspan key={i} x={GATE + 60} y={94 + i * 24}>{part}</tspan>)}
+              </text>
               <text className="miss" x={GATE + 60} y="400" textAnchor="start" fill="#00ff94" fontSize="20">{t.story.miss}</text>
             </g>
 
@@ -116,48 +118,52 @@ export function PinnedEncryptionStory() {
             {RELAYS.map((x, i) => (
               <g key={x} className={`relay-${i}`}>
                 <path d={`M${x} 82v-26`} stroke="#fff" strokeOpacity="0.4" />
-                <circle cx={x} cy="44" r="13" fill="#0b0f15" stroke="#5b6670" strokeWidth="2" />
-                <text x={x} y="418" fill="#9aa8b2">{t.story.relays[i]}</text>
+                <circle cx={x} cy="44" r="13" fill="#141617" stroke="#6b6f70" strokeWidth="2" />
+                <text x={x} y="418" fill="#979a98">{t.story.relays[i]}</text>
               </g>
             ))}
 
             <g fill="none" stroke="#fff" strokeOpacity="0.3">
-              <rect x={END - 290} y="110" width="580" height="240" rx="22" />
+              <rect x={END - 290} y="110" width="580" height="240" />
               <path d={`M${END - 290} 156h580`} />
             </g>
-            <text x={END} y="82" fill="#9aa8b2">{t.story.site}</text>
+            <text x={END} y="82" fill="#979a98">{t.story.site}</text>
           </g>
 
           {/* The packet stays in the middle; the world moves past it. */}
           <g transform="translate(720 230)" textAnchor="middle" fontSize="22" fontWeight="600">
+            <g className="max-md:scale-[0.66]">
             {LAYERS.map((i) => (
-              <rect key={i} className={`layer motion-reduce:hidden layer-${i}`} x={-242 - i * 13} y={-40 - i * 13} width={484 + i * 26} height={80 + i * 26} rx={26 + i * 10} fill="none" stroke="#00ff94" strokeOpacity={0.95 - i * 0.25} strokeWidth="2" pathLength="1" strokeDasharray="1" />
+              <rect key={i} className={`layer motion-reduce:hidden layer-${i}`} x={-242 - i * 13} y={-40 - i * 13} width={484 + i * 26} height={80 + i * 26} rx={6 + i * 6} fill="none" stroke="#00ff94" strokeOpacity={0.95 - i * 0.25} strokeWidth="2" pathLength="1" strokeDasharray="1" />
             ))}
             {NAME.map((char, i) => (
               <g key={i} transform={`translate(${(i - 5) * TILE} 0)`}>
                 <g className="tile">
-                  <rect className="tile-box" x={-TILE / 2 + 1.5} y="-24" width={TILE - 3} height="48" rx="6" fill="#0b0f15" stroke="#5b6670" />
-                  <text className="tile-plain" y="8" fill="#eef3f1">{char}</text>
+                  <rect className="tile-box" x={-TILE / 2 + 1.5} y="-24" width={TILE - 3} height="48" fill="#141617" stroke="#6b6f70" />
+                  <text className="tile-plain" y="8" fill="#ecebe5">{char}</text>
                   <text className="tile-cipher motion-reduce:hidden" y="8" fill="#00ff94" opacity="0">{glyph(i, 3)}</text>
                 </g>
               </g>
             ))}
+            </g>
           </g>
         </svg>
 
         <div className="wrap">
-          <div className="mb-6 h-px bg-line motion-reduce:hidden">
-            <div className="progress h-px origin-left scale-x-0 bg-signal" />
+          <div className="mb-8 h-px bg-line-strong motion-reduce:hidden">
+            <div className="progress h-[3px] origin-left -translate-y-px scale-x-0 bg-signal" />
           </div>
-          <ol className="grid motion-reduce:gap-10 motion-reduce:lg:grid-cols-3">
+          <ol className="grid motion-reduce:gap-14">
             {t.story.stages.map((stage, i) => (
               // Keyed by position: a language change must keep the elements the timeline holds.
-              <li key={i} className="stage col-start-1 row-start-1 grid content-start gap-x-12 gap-y-3 motion-reduce:col-auto motion-reduce:row-auto md:grid-cols-[1fr_1.2fr] motion-reduce:md:grid-cols-1">
-                <div>
-                  <p className="font-mono text-sm text-signal">{stage.route}</p>
-                  <h3 className="mt-1 text-2xl font-medium tracking-tight md:text-4xl">{stage.title}</h3>
+              <li key={i} className="stage swiss col-start-1 row-start-1 content-start gap-y-3 motion-reduce:col-auto motion-reduce:row-auto">
+                <p className="meta text-signal md:col-span-3">{i + 1}/3 {stage.route}</p>
+                <h3 className="line-mask overflow-hidden text-[clamp(1.9rem,8vw,2.6rem)] leading-[0.96] font-medium tracking-[-0.04em] md:col-span-5 md:text-[clamp(2.4rem,4.2vw,4.4rem)]">
+                  <span className="rise block">{stage.title}</span>
+                </h3>
+                <div className="overflow-hidden md:col-span-4">
+                  <p className="rise lead min-h-40 md:min-h-32">{stage.text}</p>
                 </div>
-                <p className="lead min-h-40 md:min-h-28">{stage.text}</p>
               </li>
             ))}
           </ol>

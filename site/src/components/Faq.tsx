@@ -1,20 +1,20 @@
-import { Plus } from 'lucide-react';
 import { useSite } from '../lib/site';
+import { SectionHead } from './SectionHead';
 
 export function Faq() {
   const { t } = useSite();
   return (
-    <section id="faq" aria-labelledby="faq-title" className="border-t border-line">
-      <div className="wrap grid gap-10 py-24 md:py-36 lg:grid-cols-[1fr_1.6fr]">
-        <h2 id="faq-title" className="title">{t.faq.title}</h2>
-        <div className="border-t border-line">
-          {t.faq.items.map((item) => (
-            <details key={item.title} className="group border-b border-line">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-medium transition-colors hover:text-signal">
+    <section id="faq" aria-labelledby="faq-title" className="pt-28 pb-28 md:pt-48 md:pb-48">
+      <SectionHead index="07" label={t.faq.label} id="faq-title" title={t.faq.title} />
+      <div className="wrap swiss mt-16 md:mt-28">
+        <div className="border-b border-line-strong md:col-span-9 md:col-start-4">
+          {t.faq.items.map((item, i) => (
+            <details key={i} className="group border-t border-line-strong">
+              <summary className="flex cursor-pointer list-none items-baseline justify-between gap-6 py-6 text-xl leading-snug tracking-tight transition-colors hover:text-signal md:py-7 md:text-3xl">
                 {item.title}
-                <Plus size={20} aria-hidden="true" className="shrink-0 transition-transform duration-300 group-open:rotate-45" />
+                <span aria-hidden="true" className="font-mono text-2xl leading-none font-light transition-transform duration-700 ease-out-expo group-open:rotate-45">+</span>
               </summary>
-              <p className="max-w-[65ch] pb-6 leading-relaxed text-muted">{item.text}</p>
+              <p className="max-w-[60ch] pb-8 leading-relaxed text-muted md:text-lg">{item.text}</p>
             </details>
           ))}
         </div>

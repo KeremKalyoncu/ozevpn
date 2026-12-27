@@ -21,3 +21,16 @@ export function nearestTurn(from: number, target: number): number {
   const full = 2 * Math.PI;
   return target + Math.round((from - target) / full) * full;
 }
+
+/** Where cobe draws a place, in globe radii from the centre (y up). It is on the near side when z > 0. */
+export function project([lat, lng]: Place, phi: number, theta: number) {
+  const x = Math.cos(rad(lat)) * Math.cos(rad(lng));
+  const y = Math.sin(rad(lat));
+  const z = -Math.cos(rad(lat)) * Math.sin(rad(lng));
+  const depth = Math.cos(phi) * z - Math.sin(phi) * x;
+  return {
+    x: Math.cos(phi) * x + Math.sin(phi) * z,
+    y: Math.cos(theta) * y - Math.sin(theta) * depth,
+    z: Math.sin(theta) * y + Math.cos(theta) * depth,
+  };
+}

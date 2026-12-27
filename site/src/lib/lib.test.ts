@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { createDecipheriv, createHash } from 'node:crypto';
 import test from 'node:test';
 import { scramble } from './cipher.ts';
 import { copy } from './copy.ts';
-import { distanceKm, fibreFloorMs, nearestTurn } from './geo.ts';
+import { distanceKm, facing, fibreFloorMs, nearestTurn, project } from './geo.ts';
+import { bytes, inName, PLAIN, SEALED } from './packet.ts';
 import { LATEST, REPO, parseRelease } from './release.ts';
 
 test('distance and fibre floor', () => {
@@ -15,6 +17,30 @@ test('distance and fibre floor', () => {
 test('the globe takes the short way round', () => {
   assert.ok(Math.abs(nearestTurn(0.1, 2 * Math.PI - 0.1) + 0.1) < 1e-9);
   assert.ok(Math.abs(nearestTurn(20, 1) - 20) <= Math.PI);
+});
+
+test('a city the globe faces is in the middle of the near side', () => {
+  for (const place of [[50.11, 8.68], [35.68, 139.69], [40.71, -74.01]] as const) {
+    const { phi, theta } = facing(place);
+    const { x, y, z } = project(place, phi, theta);
+    assert.ok(Math.abs(x) < 1e-9 && y > 0 && y < 0.4 && z > 0.9);
+    assert.ok(project(place, phi + Math.PI, theta).z < 0);
+  }
+});
+
+test('the sealed packet really is the plain one inside WireGuard', () => {
+  const sealed = Buffer.from(SEALED, 'hex');
+  assert.equal(sealed.length, 124);
+  const message = sealed.subarray(28);
+  assert.equal(message.readUInt32LE(0), 4);
+  const key = createHash('sha256').update('ozevpn.tech packet inspector').digest();
+  const nonce = Buffer.concat([Buffer.alloc(4), message.subarray(8, 16)]);
+  const open = createDecipheriv('chacha20-poly1305', key, nonce, { authTagLength: 16 });
+  open.setAuthTag(message.subarray(-16));
+  const inner = Buffer.concat([open.update(message.subarray(16, -16)), open.final()]);
+  assert.equal(inner.subarray(0, 57).toString('hex'), PLAIN);
+  const name = Buffer.from(bytes(PLAIN).filter((_, i) => inName(i)).join(''), 'hex');
+  assert.equal(name.toString('latin1').replace('\x03', '.'), 'discord.com');
 });
 
 test('scramble keeps length and spaces and settles on the text', () => {

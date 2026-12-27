@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { glyph } from '../lib/cipher';
 import { gsap, prefersStill, whileVisible } from '../lib/motion';
 import { useSite } from '../lib/site';
@@ -17,7 +17,7 @@ const ROWS = [
 const wrapIndex = (value: number, length: number) => ((value % length) + length) % length;
 
 /** Names flow left to right behind the lynx; when it is on they leave it as cipher. */
-function Wire({ on }: { on: boolean }) {
+function Wire({ on, gate }: { on: boolean; gate: RefObject<HTMLElement | null> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reach = useRef({ value: 0 });
   const redraw = useRef<() => void>(() => {});
@@ -26,8 +26,8 @@ function Wire({ on }: { on: boolean }) {
     const still = prefersStill();
     gsap.to(reach.current, {
       value: on ? 1 : 0,
-      duration: still ? 0 : 1.1,
-      ease: 'power2.out',
+      duration: still ? 0 : 1.8,
+      ease: 'expo.out',
       overwrite: true,
       onUpdate: () => still && redraw.current(),
     });
@@ -42,13 +42,13 @@ function Wire({ on }: { on: boolean }) {
     let clock = 0;
 
     const draw = () => {
-      const size = width < 640 ? 14 : 18;
+      const size = width < 640 ? 15 : 22;
       ctx.clearRect(0, 0, width, height);
       ctx.font = `500 ${size}px "JetBrains Mono", monospace`;
       ctx.textBaseline = 'middle';
       const cell = ctx.measureText('0').width;
-      const middle = width / 2;
-      const front = middle + reach.current.value * (middle + cell);
+      const middle = gate.current ? gate.current.offsetLeft + gate.current.offsetWidth / 2 : width / 2;
+      const front = middle + reach.current.value * (width - middle + cell);
       ROWS.forEach((row, r) => {
         const y = (height / ROWS.length) * (r + 0.5);
         const moved = (clock * row.speed) / cell;
@@ -72,10 +72,10 @@ function Wire({ on }: { on: boolean }) {
             tail += char;
           }
         }
-        ctx.fillStyle = 'rgba(238,243,241,0.62)';
+        ctx.fillStyle = 'rgba(236,235,229,0.62)';
         ctx.fillText(plain, x0, y);
         if (tail) {
-          ctx.fillStyle = row.direct ? 'rgba(238,243,241,0.62)' : 'rgba(238,243,241,0.95)';
+          ctx.fillStyle = row.direct ? 'rgba(236,235,229,0.62)' : 'rgba(236,235,229,0.95)';
           ctx.fillText(tail, tailAt, y);
         }
         if (sealed) {
@@ -110,68 +110,65 @@ function Wire({ on }: { on: boolean }) {
       stopWatching();
       gsap.ticker.remove(tick);
     };
-  }, []);
+  }, [gate]);
 
   return <canvas ref={canvas} aria-hidden="true" className="wire absolute inset-0 size-full" />;
 }
 
 export function HeroTunnel() {
-  const { t, encrypted, setEncrypted } = useSite();
+  const { t, lang, encrypted, setEncrypted, release } = useSite();
+  const gate = useRef<HTMLButtonElement>(null);
+  const version = release && release !== 'failed' ? release.version : null;
   return (
-    <section id="top" aria-labelledby="hero-title" className="relative flex min-h-svh flex-col justify-between gap-8 pt-28 pb-10 md:pt-32">
-      <h1 id="hero-title" className="wrap text-[clamp(2.6rem,9.2vw,9.25rem)] leading-[0.92] font-medium tracking-[-0.05em]">
-        {t.hero.lines.map((line) => (
-          <span key={line} className="mask">
-            <span>{line}</span>
-          </span>
-        ))}
-      </h1>
-
-      <div>
-        <div className="wrap mb-3 flex justify-between gap-6 text-sm text-muted">
-          <span>{t.hero.device}</span>
-          <span className="text-right">{t.hero.provider}</span>
-        </div>
-        <div className="relative h-52 border-y border-line md:h-60">
-          <Wire on={encrypted} />
-          <button
-            type="button"
-            aria-pressed={encrypted}
-            aria-label={t.hero.connect}
-            aria-describedby="hero-hint"
-            onClick={() => setEncrypted(!encrypted)}
-            className="lynx absolute top-1/2 left-1/2 -mt-16 -ml-16 size-32 overflow-hidden rounded-[27%] border border-line-strong bg-canvas md:-mt-22 md:-ml-22 md:size-44"
-          >
-            <img src="/lynx.png" alt="" width="176" height="176" className="size-full" />
-          </button>
-        </div>
-        <p id="hero-hint" aria-live="polite" className="wrap mt-3 text-center text-sm text-muted">
-          {encrypted ? t.hero.hintOn : t.hero.hintOff}
-        </p>
-      </div>
-
-      <div className="wrap grid items-end gap-8 lg:grid-cols-[1.3fr_1fr]">
-        <div>
-          <p className="lead">{t.hero.deck}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
+    <section id="top" aria-labelledby="hero-title" className="relative flex min-h-svh flex-col justify-between gap-10 pt-28 pb-8 md:pt-32">
+      <div className="wrap"><div className="swiss relative gap-y-8">
+        <ul className="meta max-md:hidden md:col-span-3 md:pt-[1.4vw]">
+          {t.hero.facts.map((fact) => <li key={fact}>{fact}</li>)}
+          {version && <li>{version}</li>}
+        </ul>
+        <h1 id="hero-title" className="display md:col-span-9 md:-ml-[0.05em]">
+          {t.hero.lines.map((line, i) => (
+            <span key={`${lang}${line}`} className={`mask ${i === 1 ? 'md:pl-[16.5%]' : ''}`}>
+              <span className={i === 1 ? 'pr-[0.1em] font-serif text-[1.12em] leading-[0.8] font-normal tracking-[-0.03em] italic' : ''}>{line}</span>
+            </span>
+          ))}
+        </h1>
+        <div className="max-[1400px]:grid max-[1400px]:gap-6 md:col-span-9 md:col-start-4 min-[1400px]:absolute min-[1400px]:right-0 min-[1400px]:bottom-[0.6vw] min-[1400px]:w-[24%]">
+          <p className="max-w-[34ch] text-lg leading-snug">{t.hero.deck}</p>
+          <div className="grid gap-px max-[1400px]:sm:grid-cols-2 min-[1400px]:mt-7">
             <DownloadLink platform="windows" label={t.hero.windows} primary />
             <DownloadLink platform="android" label={t.hero.android} />
           </div>
         </div>
-        <div>
-          <dl className="grid grid-cols-2 gap-6 border-t border-line pt-4 font-mono">
-            <div>
-              <dt className="font-sans text-sm text-muted">{t.hero.ip}</dt>
-              <dd className={`mt-1 text-base transition-colors sm:text-lg ${encrypted ? 'text-signal' : ''}`}>{encrypted ? '198.51.100.7' : '203.0.113.24'}</dd>
-            </div>
-            <div>
-              <dt className="font-sans text-sm text-muted">{t.hero.state}</dt>
-              <dd className={`mt-1 text-base transition-colors sm:text-lg ${encrypted ? 'text-signal' : ''}`}>
-                {encrypted ? t.hero.sealed : t.hero.open}
-              </dd>
-            </div>
-          </dl>
-          <p className="mt-4 text-sm text-muted">{t.hero.note}</p>
+      </div></div>
+
+      <div>
+        <div className="wrap swiss meta mb-3 max-md:grid-cols-2">
+          <span className="md:col-span-3">{t.hero.device}</span>
+          <span className="max-md:text-right md:col-span-9">{t.hero.provider}</span>
+        </div>
+        <div className="border-y border-line-strong">
+          <div className="relative h-52 md:h-60">
+            <Wire on={encrypted} gate={gate} />
+            <button
+              ref={gate}
+              type="button"
+              aria-pressed={encrypted}
+              aria-label={t.hero.connect}
+              aria-describedby="hero-hint"
+              onClick={() => setEncrypted(!encrypted)}
+              className="lynx absolute top-1/2 left-1/2 -mt-16 -ml-16 size-32 overflow-hidden rounded-[27%] bg-canvas md:left-[25.5%] md:-mt-22 md:-ml-22 md:size-44"
+            >
+              <img src="/lynx.png" alt="" width="176" height="176" className="size-full" />
+            </button>
+          </div>
+        </div>
+        <div className="wrap swiss mt-4 gap-y-3 text-sm text-muted">
+          <p className="font-mono text-xs leading-5 md:col-span-3 md:pr-6">{t.hero.note}</p>
+          <p id="hero-hint" aria-live="polite" className="text-ink max-md:order-first md:col-span-5">{encrypted ? t.hero.hintOn : t.hero.hintOff}</p>
+          <p className="font-mono text-xs leading-5 md:col-span-4 md:text-right">
+            {t.hero.ip} <span className={`transition-colors duration-500 ${encrypted ? 'text-signal' : 'text-ink'}`}>{encrypted ? '198.51.100.7' : '203.0.113.24'}</span>
+          </p>
         </div>
       </div>
     </section>
