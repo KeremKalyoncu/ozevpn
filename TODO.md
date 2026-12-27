@@ -22,3 +22,4 @@
 - PR #23 non-required scanners are red: CodeQL (`js/bad-code-sanitization`, `js/unvalidated-dynamic-method-call`, all in `tools/webtest`) and SonarCloud (floating promises and nested ternaries in `web/app`, client-side "log injection", 4.4% duplication). Triage before the release.
 - `site/` npm packages are not watched: add an `npm` entry for `/site` to `.github/dependabot.yml`.
 - ozevpn.tech shows no Android screenshot; add one after the Android redesign.
+- [ ] `TestNewTextDoesNotFlash` (`internal/panel/panel_windows_test.go`) is flaky on the CI runner: it passed on ac3fac1 and timed out on 5ad59fd, which only changed this file. Suspect, not proven: `GetPixel` returns `CLR_INVALID` for a covered window and `bright()` reads that as white.
