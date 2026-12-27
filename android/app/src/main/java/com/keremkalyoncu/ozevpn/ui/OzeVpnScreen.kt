@@ -72,6 +72,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.keremkalyoncu.ozevpn.BuildConfig
 import com.keremkalyoncu.ozevpn.R
 import com.keremkalyoncu.ozevpn.core.TorCountry
 import com.keremkalyoncu.ozevpn.core.TorExit
@@ -225,7 +226,7 @@ private fun TopBrandHeader(snapshot: TunnelSnapshot, accentColor: Color) {
                         border = BorderStroke(1.dp, LynxEmerald.copy(alpha = 0.45f)),
                     ) {
                         Text(
-                            text = "v6.4",
+                            text = "v${BuildConfig.VERSION_NAME}",
                             color = LynxEmeraldBright,
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.SemiBold,
