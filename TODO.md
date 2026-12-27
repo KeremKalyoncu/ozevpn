@@ -20,3 +20,5 @@
 - `web/index.html` panel and the native window can be removed after one release without fallbacks in the field.
 - `go run ./tools/genicon` still draws the old shield and would overwrite the mascot in `assets/ozevpn.ico`; remove it or make it use the mascot (README mentions it).
 - PR #23 non-required scanners are red: CodeQL (`js/bad-code-sanitization`, `js/unvalidated-dynamic-method-call`, all in `tools/webtest`) and SonarCloud (floating promises and nested ternaries in `web/app`, client-side "log injection", 4.4% duplication). Triage before the release.
+- `site/` npm packages are not watched: add an `npm` entry for `/site` to `.github/dependabot.yml`.
+- ozevpn.tech shows no Android screenshot; add one after the Android redesign.

@@ -62,9 +62,19 @@ jobs:
         run: |
           Get-ChildItem web\js -Filter *.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
           node --check web/theme.js
-          node --check docs/site.js
           Get-ChildItem web\app -Filter *.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
           node --test tools/webtest/web.test.mjs tools/webtest/app.test.mjs
+
+      - name: Website (types, tests, build)
+        shell: pwsh
+        working-directory: site
+        run: |
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # ui/ is its own module: the only place with third-party Go code.
       - name: Interface program (vet, tests, vulnerability scan)

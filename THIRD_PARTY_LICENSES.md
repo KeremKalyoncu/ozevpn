@@ -16,3 +16,11 @@ Tek-dosya masaüstü derlemesi (`scripts/build-single-exe.ps1`) tüm gömülü i
 | **hev-socks5-tunnel (Android)** (`hev-socks5-tunnel.aar`) | `2.20.0` | https://github.com/heiher/hev-socks5-tunnel | MIT License | `android/ANDROID_CHECKSUMS.txt` (SHA256) |
 | **Tor (Android)** (`lib/*/libtor.so`) + **Tor GeoIP** (`assets/tor/geoip`) | Tor Expert Bundle Android `16.0.3` | https://archive.torproject.org/tor-package-archive/torbrowser/16.0.3/ | 3-Clause BSD License | `android/ANDROID_CHECKSUMS.txt` (SHA256) |
 | **Cloudflare WARP CLI** *(isteğe bağlı sistem aracı)* | Sistem kurulu sürüm | https://developers.cloudflare.com/warp-client/ | Cloudflare Terms (paketlenmez) | Sistem kurulumu |
+| **React, React DOM** (site, `docs/app/`) | `19.3.1` | https://github.com/facebook/react | MIT License | `site/package-lock.json` |
+| **GSAP, ScrollTrigger, @gsap/react** (site, `docs/app/`) | `3.15.1` | https://gsap.com | GSAP Standard “No Charge” License (özgür yazılım lisansı değildir; metin: https://gsap.com/standard-license) | `site/package-lock.json` |
+| **Lenis** (site, `docs/app/`) | `1.3.32` | https://github.com/darkroomengineering/lenis | MIT License | `site/package-lock.json` |
+| **Framer Motion** (site, `docs/app/`) | `15.0.3` | https://github.com/motiondivision/motion | MIT License | `site/package-lock.json` |
+| **COBE** (site, `docs/app/`) | `2.2.1` | https://github.com/shuding/cobe | MIT License | `site/package-lock.json` |
+| **Lucide** (site, `docs/app/`) | `1.94.0` | https://github.com/lucide-icons/lucide | ISC License | `site/package-lock.json` |
+| **Space Grotesk** (site, `docs/app/`) | `5.3.1` | https://github.com/floriankarsten/space-grotesk | SIL Open Font License 1.1 | `site/package-lock.json` |
+| **JetBrains Mono** (site, `docs/app/`) | `5.3.1` | https://github.com/JetBrains/JetBrainsMono | SIL Open Font License 1.1 | `site/package-lock.json` |

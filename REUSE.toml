@@ -8,3 +8,16 @@ path = "**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Kerem Kalyoncu"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# The website build bundles third-party code and fonts (see THIRD_PARTY_LICENSES.md).
+[[annotations]]
+path = "docs/app/*.js"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kerem Kalyoncu", "Meta Platforms, Inc. and affiliates", "2008-2026 GreenSock", "darkroom.engineering", "Framer B.V.", "Lucide Contributors", "Shu Ding"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND MIT AND ISC AND LicenseRef-GSAP-Standard"
+
+[[annotations]]
+path = "docs/app/*.woff2"
+precedence = "override"
+SPDX-FileCopyrightText = ["The Space Grotesk Project Authors", "The JetBrains Mono Project Authors"]
+SPDX-License-Identifier = "OFL-1.1"
