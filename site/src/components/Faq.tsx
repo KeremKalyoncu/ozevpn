@@ -5,7 +5,7 @@ export function Faq() {
   const { t } = useSite();
   return (
     <section id="faq" aria-labelledby="faq-title" className="pt-28 pb-28 md:pt-48 md:pb-48">
-      <SectionHead index="07" label={t.faq.label} id="faq-title" title={t.faq.title} />
+      <SectionHead id="faq-title" title={t.faq.title} />
       <div className="wrap swiss mt-16 md:mt-28">
         <div className="border-b border-line-strong md:col-span-9 md:col-start-4">
           {t.faq.items.map((item, i) => (

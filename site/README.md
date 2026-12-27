@@ -19,6 +19,6 @@ npm run preview  # the built page
 | Scroll scene | `src/components/PinnedEncryptionStory.tsx` |
 | Globe and cities | `src/components/GlobalNetworkGlobe.tsx` |
 
-Look: 12-column grid with a narrow technical column and monumental type, matte surfaces, 1px lines, square corners. No pills, glow, glass, icon boxes or rows of equal cards; motion uses `expo` curves without bounce.
+Look: monumental type at the left edge of a 12-column grid, matte surfaces, 1px lines, square corners. No section numbers or technical labels that say nothing, no pills, glow, glass, icon boxes or rows of equal cards; motion uses `expo` curves without bounce.
 
 Rules: every figure on the page has a source (`docs/VERIFICATION.md`, the GitHub API or a formula in `src/lib/geo.ts`). No invented node counts, server loads or audits. The packet bytes are real and a test decrypts them. Fonts are bundled; the only outside request is the GitHub release API. `prefers-reduced-motion` turns off smooth scrolling, the pinned scene, the colour change and the hover effects.

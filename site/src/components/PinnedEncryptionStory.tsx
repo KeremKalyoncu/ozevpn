@@ -78,7 +78,7 @@ export function PinnedEncryptionStory() {
 
   return (
     <section id="story" ref={root} aria-labelledby="story-title" className="relative pt-28 md:pt-48">
-      <SectionHead index="01" label={t.story.label} id="story-title" title={t.story.title} lead={t.story.lead} />
+      <SectionHead id="story-title" title={t.story.title} lead={t.story.lead} />
       <div className="pin flex min-h-svh flex-col justify-between gap-6 overflow-hidden pt-20 pb-8 motion-reduce:min-h-0 motion-reduce:justify-start">
         <svg viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label={t.story.scene} className="min-h-0 w-full flex-1 font-mono motion-reduce:h-80 motion-reduce:flex-none">
           <defs>
@@ -157,7 +157,7 @@ export function PinnedEncryptionStory() {
             {t.story.stages.map((stage, i) => (
               // Keyed by position: a language change must keep the elements the timeline holds.
               <li key={i} className="stage swiss col-start-1 row-start-1 content-start gap-y-3 motion-reduce:col-auto motion-reduce:row-auto">
-                <p className="meta text-signal md:col-span-3">{i + 1}/3 {stage.route}</p>
+                <p className="meta text-signal md:col-span-3">{stage.route}</p>
                 <h3 className="line-mask overflow-hidden text-[clamp(1.9rem,8vw,2.6rem)] leading-[0.96] font-medium tracking-[-0.04em] md:col-span-5 md:text-[clamp(2.4rem,4.2vw,4.4rem)]">
                   <span className="rise block">{stage.title}</span>
                 </h3>

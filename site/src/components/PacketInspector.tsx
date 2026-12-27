@@ -59,7 +59,7 @@ export function PacketInspector() {
 
   return (
     <section id="packet" aria-labelledby="packet-title" className="pt-28 md:pt-48">
-      <SectionHead index="02" label={p.label} id="packet-title" title={p.title} lead={p.lead} />
+      <SectionHead id="packet-title" title={p.title} lead={p.lead} />
 
       <div
         ref={stage}

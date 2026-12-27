@@ -64,7 +64,6 @@ test('release links only point to the official repository', () => {
   });
   assert.equal(release?.windows, `${REPO}/releases/download/v1.2.3/OzeVPN.exe`);
   assert.equal(release?.android, LATEST);
-  assert.deepEqual(release?.files.map((file) => file.hashed), [true, false]);
 });
 
 test('both languages have the same shape and no empty text', () => {

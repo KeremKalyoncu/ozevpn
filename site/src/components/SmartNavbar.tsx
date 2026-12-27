@@ -5,7 +5,7 @@ import { Magnetic } from './Magnetic';
 
 /** Clear at the top, away while reading down, back as a flat bar on the way up. */
 export function SmartNavbar() {
-  const { t, lang, setLang, encrypted } = useSite();
+  const { t, lang, setLang } = useSite();
   const [top, setTop] = useState(true);
   const [hidden, setHidden] = useState(false);
   const last = useRef(0);
@@ -40,10 +40,6 @@ export function SmartNavbar() {
           <img src="/lynx.png" width="34" height="34" alt="" />
           <span className="max-[400px]:hidden">ozevpn</span>
         </a>
-        <span className="meta flex items-center gap-2.5 lg:ml-8">
-          <i className={`h-3 w-1 transition-colors duration-500 ${encrypted ? 'bg-signal' : 'bg-muted'}`} />
-          <span className="max-sm:hidden">{encrypted ? t.nav.sealed : t.nav.open}</span>
-        </span>
         <nav aria-label={t.nav.label} className="ml-auto hidden gap-7 lg:flex">
           {links.map(([href, label]) => (
             <a key={href} href={href} className="flex min-h-11 items-center text-[0.95rem] text-muted transition-colors hover:text-ink">

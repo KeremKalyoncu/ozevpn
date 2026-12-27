@@ -185,7 +185,7 @@ export function GlobalNetworkGlobe() {
   return (
     <section id="network" aria-labelledby="network-title" className="relative overflow-hidden pt-28 md:pt-48">
       <div className="pointer-events-none relative z-10">
-        <SectionHead index="03" label={t.network.label} id="network-title" title={t.network.title} />
+        <SectionHead id="network-title" title={t.network.title} />
       </div>
       <div className="relative h-[118vw] md:h-[68vw]">
         <div className="absolute top-1/2 left-1/2 aspect-square w-[150vw] -translate-x-1/2 -translate-y-1/2 md:w-[108vw]">

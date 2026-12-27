@@ -18,7 +18,7 @@ function Logs() {
   ] as const;
   return (
     <section id="logs" aria-labelledby="logs-title" className="pt-28 md:pt-48">
-      <SectionHead index="05" label={l.label} id="logs-title" title={l.title} />
+      <SectionHead id="logs-title" title={l.title} />
       <div className="wrap mt-20 md:mt-36">
         <dl>
           {l.rows.map((row, i) => (
@@ -50,7 +50,7 @@ function Pricing() {
     <section id="download" aria-labelledby="pricing-title" className="wrap pt-28 pb-28 md:pt-56 md:pb-48">
       <div className="swiss gap-y-6 border-t border-line-strong pt-5">
         <div className="flex flex-col justify-between gap-8 md:col-span-3">
-          <h2 id="pricing-title" className="meta">06 / {p.title}</h2>
+          <h2 id="pricing-title" className="text-2xl font-medium tracking-tight">{p.title}</h2>
           <div>
             <fieldset className="flex gap-6">
               <legend className="sr-only">{p.period}</legend>

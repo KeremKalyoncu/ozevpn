@@ -15,7 +15,6 @@ export function CurtainRevealFooter() {
     [`${REPO}/blob/main/LICENSE`, f.links.licence],
   ] as const;
   const ready = release && release !== 'failed' ? release : null;
-  const biggest = Math.max(1, ...(ready?.files.map((file) => file.size) ?? []));
 
   // Keyboard focus can land here while the page still covers the footer.
   const uncover = () => {
@@ -39,23 +38,11 @@ export function CurtainRevealFooter() {
 
         <div className="border-t border-line-strong pt-5 font-mono text-sm">
           {ready ? (
-            <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
-              <div>
-                <p>
-                  <span className="text-muted">{f.release} </span>
-                  <span className="text-signal">{ready.version}</span>
-                  {ready.date && <span className="text-muted"> · {new Date(ready.date).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })}</span>}
-                </p>
-                <p className="mt-1 text-muted">
-                  {ready.files.filter((file) => file.hashed).length} {f.of} {ready.files.length} {f.hashed}
-                </p>
-              </div>
-              <div role="img" aria-label={f.files} className="flex h-12 items-end gap-1">
-                {ready.files.map((file) => (
-                  <i key={file.name} title={file.name} className={`w-1.5 ${file.hashed ? 'bg-signal' : 'bg-muted'}`} style={{ height: `${8 + 92 * (Math.log1p(file.size) / Math.log1p(biggest)) ** 3}%` }} />
-                ))}
-              </div>
-            </div>
+            <p>
+              <span className="text-muted">{f.release} </span>
+              <span className="text-signal">{ready.version}</span>
+              {ready.date && <span className="text-muted"> · {new Date(ready.date).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })}</span>}
+            </p>
           ) : (
             <p className="text-muted">{release === 'failed' ? f.failed : f.loading}</p>
           )}

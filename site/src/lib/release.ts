@@ -1,8 +1,7 @@
 export const REPO = 'https://github.com/KeremKalyoncu/ozevpn';
 export const LATEST = `${REPO}/releases/latest`;
 
-export type ReleaseFile = { name: string; size: number; hashed: boolean };
-export type Release = { version: string; date: string; windows: string; android: string; files: ReleaseFile[] };
+export type Release = { version: string; date: string; windows: string; android: string };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
@@ -20,10 +19,5 @@ export function parseRelease(data: unknown): Release | null {
     // Only the full build ships the engines; OzeVPN-core.exe alone cannot connect.
     windows: link('OzeVPN.exe'),
     android: link('OzeVPN-Android-arm64.apk'),
-    files: assets.map((asset) => ({
-      name: String(asset.name),
-      size: Number(asset.size) || 0,
-      hashed: typeof asset.digest === 'string' && asset.digest.startsWith('sha256:'),
-    })),
   };
 }
