@@ -1,0 +1,4 @@
+v6.7.0 — Yeni Windows arayüzü
+
+- Android: İşlevsel değişiklik yok; sürüm masaüstü v6.7.0 ile hizalandı.
+- Masaüstü: Yeni ana pencere, kurulum sihirbazı ve kendi bildirim kartı.

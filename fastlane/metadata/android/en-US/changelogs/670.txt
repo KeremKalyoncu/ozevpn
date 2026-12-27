@@ -1,0 +1,4 @@
+v6.7.0 — A new Windows interface
+
+- Android: No functional changes; version aligned with desktop v6.7.0.
+- Desktop: New main window, setup wizard and OzeVPN's own notification card.

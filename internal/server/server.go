@@ -114,6 +114,7 @@ func NewHandler(opts Options) http.Handler {
 	mux.HandleFunc("/favicon.ico", srv.handleFavicon)
 	mux.HandleFunc("/brand.png", srv.handleBrandPNG)
 	mux.HandleFunc("/proxy.pac", srv.handleProxyPAC)
+	mux.HandleFunc("/app/", handleApp)
 	mux.HandleFunc("/api/healthz", srv.handleHealthz)
 	mux.HandleFunc("/api/metrics", srv.handleMetrics)
 	mux.HandleFunc("/api/status", srv.handleStatus)
@@ -123,6 +124,7 @@ func NewHandler(opts Options) http.Handler {
 	mux.HandleFunc("/api/config", srv.handleConfig)
 	mux.HandleFunc("/api/services", srv.handleServices)
 	mux.HandleFunc("/api/services/running", withConcurrencyLimit(2, srv.handleServicesRunning))
+	mux.HandleFunc("/api/apps/installed", withConcurrencyLimit(2, srv.handleInstalledApps))
 	mux.HandleFunc("/api/connect", withRateLimit(10, 10*time.Second, srv.handleConnect))
 	mux.HandleFunc("/api/disconnect", srv.handleDisconnect)
 	mux.HandleFunc("/api/emergency-reset", srv.handleEmergencyReset)
@@ -166,6 +168,17 @@ func (s *apiServer) handleAuth(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteStrictMode,
 	})
 	http.Redirect(w, r, "/", http.StatusFound)
+}
+
+// handleApp serves the main screen's files without a session: they hold no secrets, and the
+// interface program adds the token to its API calls itself. No directory listings.
+func handleApp(w http.ResponseWriter, r *http.Request) {
+	if strings.HasSuffix(r.URL.Path, "/") {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	http.FileServerFS(web.AppFS).ServeHTTP(w, r)
 }
 
 func (s *apiServer) handleStaticOrIndex(w http.ResponseWriter, r *http.Request) {
@@ -431,6 +444,24 @@ func (s *apiServer) handleServices(w http.ResponseWriter, r *http.Request) {
 // runningApps reads which catalog apps are open; a test seam over the Windows process list.
 var runningApps = appwatch.SessionRunning
 
+// installedApps is a test seam over the file system and the process list.
+var installedApps = func() []string {
+	exists := func(path string) bool {
+		_, err := os.Stat(path)
+		return err == nil
+	}
+	return appwatch.Installed(config.Services(), os.Getenv, exists, runningApps)
+}
+
+// handleInstalledApps lists the catalog apps found on this computer, for the setup wizard. Only
+// catalog ids are returned: no paths or file names.
+func (s *apiServer) handleInstalledApps(w http.ResponseWriter, r *http.Request) {
+	if !requireMethod(w, r, http.MethodGet) {
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"installed": installedApps()})
+}
+
 // handleServicesRunning lists the catalog services whose desktop app is open now, for the
 // panel's "açık" marks. One process snapshot per call; the panel polls it every few seconds.
 func (s *apiServer) handleServicesRunning(w http.ResponseWriter, r *http.Request) {
@@ -449,7 +480,9 @@ func (s *apiServer) handleServicesRunning(w http.ResponseWriter, r *http.Request
 }
 
 func (s *apiServer) handleConfigUpdate(w http.ResponseWriter, r *http.Request) {
-	var incoming config.Config
+	// Both default to on, so a client that does not send them keeps what is saved.
+	current := s.store.Get()
+	incoming := config.Config{NotifySound: current.NotifySound, NotifyMuteFullscreen: current.NotifyMuteFullscreen}
 	if err := decodeStrictJSON(r, &incoming); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Geçersiz JSON: " + err.Error()})
 		return
@@ -493,6 +526,8 @@ func applyIncomingConfig(c *config.Config, incoming config.Config) {
 	c.DisableStartupNetProbe = incoming.DisableStartupNetProbe
 	c.DisableUpdateCheck = incoming.DisableUpdateCheck
 	c.DisableAppNotify = incoming.DisableAppNotify
+	c.NotifySound = incoming.NotifySound
+	c.NotifyMuteFullscreen = incoming.NotifyMuteFullscreen
 	c.Language = incoming.Language
 	if incoming.InstallStyle != "" {
 		c.InstallStyle = incoming.InstallStyle

@@ -28,7 +28,7 @@ PC, telefon, televizyon ve konsolların **hiçbirine tek tek VPN kurmadan** tüm
    scp router/openwrt-setup.sh root@192.168.1.1:/tmp/
    ssh root@192.168.1.1 "sh /tmp/openwrt-setup.sh"
    ```
-3. PC'deki **OzeVPN** penceresinde **Diğer ayarlar → Ağ & Gelişmiş → OpenWrt Router & Ortak Avrupa VPS** bölümünden `sing-box-openwrt.json` dosyasını indir.
+3. PC'deki **OzeVPN** penceresinde **Gelişmiş → Motor ve router** sekmesindeki **OpenWrt ayarını indir** düğmesiyle `sing-box-openwrt.json` dosyasını indir.
 4. İçindeki `private_key` alanına ücretsiz Cloudflare WARP WireGuard profilini (`wgcf` ile üretilebilir) veya ileride kiralayacağın kendi VPS anahtarını yaz.
 5. Router'a kopyala ve başlat:
    ```bash

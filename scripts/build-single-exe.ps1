@@ -1,5 +1,6 @@
 # OzeVPN Tek Dosya (Standalone) Masaüstü Uygulaması Derleyicisi
 # - sing-box.exe, Tor, lyrebird.exe ve GeoIP verilerini SHA256 doğrulayarak tek .exe içine gömer
+# - ui/ arayüz programını (ozevpn-ui.exe) derleyip aynı arşive koyar
 # - Git commit & tarih provenance bilgilerini -ldflags ile gömer, CycloneDX SBOM üretir
 # - İsteğe bağlı Authenticode kod imzalama ($env:OZEVPN_SIGN_THUMBPRINT) destekler
 $ErrorActionPreference = 'Stop'
@@ -28,6 +29,8 @@ try {
   $appVersion = "dev"
   $verMatch = Select-String -Path "internal/server/update.go" -Pattern 'var AppVersion = "v([^"]+)"' | Select-Object -First 1
   if ($verMatch) { $appVersion = $verMatch.Matches[0].Groups[1].Value }
+  # The window program closes itself when the core reports another version.
+  if ($appVersion -eq "dev") { throw "AppVersion okunamadı (internal/server/update.go)" }
   $buildDate = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 
   $stage = ".\dist\_embed_stage"
@@ -44,8 +47,32 @@ try {
   Copy-Item .\bin\tor "$stage\bin\tor" -Recurse -Force
 
   try {
+    Write-Output "Arayüz programı (ozevpn-ui.exe) derleniyor..."
+    $uiExe = Join-Path $repoRoot "dist\_embed_stage\bin\ozevpn-ui.exe"
+    Push-Location .\ui
+    try {
+      go build -tags production -trimpath -ldflags="-H windowsgui -s -w -X main.version=v$appVersion" -o $uiExe .
+      if ($LASTEXITCODE -ne 0) { throw "arayüz derlemesi başarısız oldu" }
+      $wails = go list -m -f '{{.Version}}' github.com/wailsapp/wails/v3
+      if ($LASTEXITCODE -ne 0 -or -not $wails) { throw "Wails sürümü okunamadı" }
+    } finally { Pop-Location }
+    $uiHash = (Get-FileHash $uiExe -Algorithm SHA256).Hash
+
     Write-Output "Gömülü çalışma zamanı arşivi hazırlanıyor..."
     Compress-Archive -Path "$stage\bin" -DestinationPath $embedZip -CompressionLevel Optimal -Force
+
+    # The archive that gets embedded must hold exactly the program built above. At run time every
+    # extracted file is checked against this archive again (internal/embedded).
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $embedZip).Path)
+    try {
+      $entry = $zip.Entries | Where-Object { $_.FullName.Replace('\', '/') -eq 'bin/ozevpn-ui.exe' }
+      if (-not $entry) { throw "arşivde bin/ozevpn-ui.exe yok" }
+      $stream = $entry.Open()
+      try { $packed = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash } finally { $stream.Dispose() }
+    } finally { $zip.Dispose() }
+    if ($packed -ne $uiHash) { throw "arşivdeki arayüz programı farklı: $packed" }
+    Write-Output "UI_EMBEDDED_OK: bin/ozevpn-ui.exe SHA256=$uiHash"
 
     Write-Output "Tek dosya masaüstü uygulaması (dist\OzeVPN.exe) derleniyor (commit=$commit)..."
     $ldflags = "-H=windowsgui -s -w -X main.buildCommit=$commit -X main.buildDate=$buildDate"
@@ -80,6 +107,7 @@ try {
         }
       }
       components  = @(
+        @{ type = "library"; name = "github.com/wailsapp/wails/v3"; version = "$wails"; licenses = @(@{ license = @{ id = "MIT" } }) },
         @{ type = "application"; name = "sing-box"; version = "1.14.4"; licenses = @(@{ license = @{ id = "GPL-3.0-or-later" } }) },
         @{ type = "application"; name = "tor"; version = "0.4.9.17"; licenses = @(@{ license = @{ id = "BSD-3-Clause" } }) },
         @{ type = "application"; name = "lyrebird-snowflake"; version = "16.0.3"; licenses = @(@{ license = @{ id = "BSD-3-Clause" } }) }

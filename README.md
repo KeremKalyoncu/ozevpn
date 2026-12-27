@@ -53,12 +53,7 @@ OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servisleri engellenen ya da y
 ## Ekran görüntüleri
 
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/window-tr-dark.png">
-    <img src="docs/screenshots/window-tr-light.png" alt="OzeVPN Windows ana penceresi: bağlantı durumu ve servis yolları" width="88%">
-  </picture>
-  <br><br>
-  <img src="docs/screenshots/settings.png" alt="Diğer ayarlar: bağlantı modu, reklam kalkanı, Kill Switch ve açılışta başlatma" width="88%">
+  <img src="docs/screenshots/app-tr.png" alt="OzeVPN Windows ana penceresi: bağlantı durumu ve uygulamaların çıkış yolları" width="88%">
   <br><br>
   <img src="docs/screenshots/android-v62-idle.png" alt="OzeVPN Android, hazır" width="270">
   <img src="docs/screenshots/android-v62-connected.png" alt="OzeVPN Android, bağlı" width="270">
@@ -90,7 +85,7 @@ irm https://raw.githubusercontent.com/KeremKalyoncu/ozevpn/main/scripts/install.
 
 OzeVPN yalnız yönetici izniyle çalışır; izin verilmezse başlamaz. Kaldırmak için *Ayarlar → Uygulamalar → OzeVPN* ya da `.\OzeVPN.exe -uninstall`.
 
-Açılan küçük pencerede bağlanır, hızı görür ve servislerin yolunu seçersin. Mod, Site Kurtarıcı, DNS, Kill Switch ve diğer ayarlar **Diğer ayarlar** düğmesiyle tarayıcı penceresinde açılır.
+Açılan pencerede bağlanır ve uygulamaları sürükleyerek yollarını seçersin. Mod, DNS, Kill Switch ve diğer her şey aynı pencerenin **Gelişmiş** görünümündedir. Pencere Microsoft Edge WebView2 ile çizilir (Windows 11'de yüklü gelir); yoksa eski küçük pencere açılır.
 
 **Android 10+ (root gerekmez):** aynı sayfadan `OzeVPN-Android-arm64.apk` dosyasını indir (emin değilsen `OzeVPN-Android-universal.apk`).
 
@@ -119,7 +114,7 @@ go run ./tools/bench -samples 10 -bytes 3000000
 .\scripts\build-single-exe.ps1
 ```
 
-- **Tüm Ev (OpenWrt Router — `sing-box 1.14+` + SQM/CAKE):** *Diğer ayarlar → Ağ & Gelişmiş* sekmesinden `sing-box-openwrt.json` dışa aktarın ve [router/openwrt-setup.sh](router/openwrt-setup.sh) ile [router/README.md](router/README.md) adımlarını izleyin.
+- **Tüm Ev (OpenWrt Router — `sing-box 1.14+` + SQM/CAKE):** *Gelişmiş → Motor ve router* sekmesinden `sing-box-openwrt.json` dışa aktarın ve [router/openwrt-setup.sh](router/openwrt-setup.sh) ile [router/README.md](router/README.md) adımlarını izleyin.
 - **Kendi Avrupa VPS'in (WireGuard + PQ PSK + BBR + UFW):** Ubuntu/Debian sunucuda [vps/setup-vps.sh](vps/setup-vps.sh) betiğini çalıştırın — default-deny UFW, SSH sertleştirme, Cloud Metadata (`169.254.0.0/16`) engeli, `chrony` ve `unattended-upgrades` otomatik kurulur.
 
 > **Üretilmiş kaynak notu:** `cmd/ozevpn/rsrc_windows_amd64.syso` dosyası Windows EXE ikonu ve sürüm kaynağı için `assets/ozevpn.rc` dosyasından (`windres`) üretilir; elle düzenlenmez. Sürüm yükseltirken `.rc` ile birlikte `.syso` da yeniden üretilmelidir: `cmd/ozevpn/versionres_test.go` ikisinin de `server.AppVersion` ile aynı olduğunu denetler ve unutulursa CI'ı kırar. İkonlar `go run ./tools/genicon` ile `assets/` içine yenilenebilir.

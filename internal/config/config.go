@@ -83,6 +83,8 @@ type Config struct {
 	DisableStartupNetProbe bool          `json:"disable_startup_net_probe"`  // Opt-out of automatic startup external IP/country trace
 	DisableUpdateCheck     bool          `json:"disable_update_check"`       // Opt-out of the daily GitHub latest-release and service catalog checks
 	DisableAppNotify       bool          `json:"disable_app_notify"`         // Opt-out of the tray notice when a catalog app starts
+	NotifySound            bool          `json:"notify_sound"`               // Play a sound with a notification
+	NotifyMuteFullscreen   bool          `json:"notify_mute_fullscreen"`     // Hold notifications back while an app is full screen
 	Language               string        `json:"language,omitempty"`         // Panel language ("tr", "en"); the tray notices follow it
 	TrayHintShown          bool          `json:"tray_hint_shown,omitempty"`  // The "still running in the tray" notice was shown once
 	ProxyPort              int           `json:"proxy_port"`
@@ -107,15 +109,17 @@ type Store struct {
 
 func DefaultConfig() Config {
 	return Config{
-		SetupCompleted: false,
-		InstallStyle:   InstallOnDemand,
-		EngineProfile:  "hybrid_eu",
-		Mode:           ModeGlobalUnrestricted,
-		Protocol:       "Auto",
-		DNSFamilies:    "off",
-		AdBlockSpeed:   true,
-		ProxyPort:      40000,
-		ListenAddr:     "127.0.0.1:7777",
+		SetupCompleted:       false,
+		InstallStyle:         InstallOnDemand,
+		EngineProfile:        "hybrid_eu",
+		Mode:                 ModeGlobalUnrestricted,
+		Protocol:             "Auto",
+		DNSFamilies:          "off",
+		AdBlockSpeed:         true,
+		NotifySound:          true,
+		NotifyMuteFullscreen: true,
+		ProxyPort:            40000,
+		ListenAddr:           "127.0.0.1:7777",
 		BypassPresets: []PresetGroup{
 			{
 				ID:          "tr_gov_bank",
@@ -227,7 +231,7 @@ func NewStore(path string) (*Store, error) {
 		cfg:  DefaultConfig(),
 	}
 	if data, err := os.ReadFile(path); err == nil {
-		var loaded Config
+		loaded := Config{NotifySound: true, NotifyMuteFullscreen: true} // on unless the file says otherwise
 		if err := json.Unmarshal(data, &loaded); err == nil {
 			if loaded.ProxyPort == 0 {
 				loaded.ProxyPort = 40000

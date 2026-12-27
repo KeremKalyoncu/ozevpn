@@ -4,6 +4,21 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
+## [6.7.0] - Yayımlanmadı
+
+> Android: işlevsel değişiklik yok; sürüm numarası masaüstü ile hizalandı.
+
+### Added
+- **Yeni ana pencere:** Sade görünümde vaşağın kendisi bağlan düğmesidir; altında uygulamaları yollar arasında sürükleyebildiğin şeritler durur ve boş yollar tek satırda toplanır. Gelişmiş görünümde web panelindeki bütün ayarlar, soldaki menüde altı bölümde; uygulama listesinde arama vardır. Türkçe/İngilizce, açık/koyu tema, klavye kısayolları. Ayrı bir program (`ozevpn-ui.exe`) olarak yönetici izni olmadan çalışır; kapanınca bellekte hiçbir şey bırakmaz (açıkken yaklaşık 90 MB). Microsoft Edge WebView2 ister; yoksa ya da açılamazsa eski yerel pencere açılır.
+- **Akışlar:** Site kurtarıcı, erişim ve hız testi, ölçülen yol ("neden bu yol?"), bağlantı sorunu tanısı ve güncelleme kartı.
+- **Kurulum sihirbazı:** Altı adım; bilgisayardaki desteklenen uygulamaları bulur ve her iznin ne için olduğunu yazar.
+- **Kendi bildirim kartı:** Sağ altta, tıklanınca pencereyi açar. Ses ve tam ekranda susturma ayarlardan kapatılabilir (`notify_sound`, `notify_mute_fullscreen`, ikisi de varsayılan açık). Kart oluşturulamazsa Windows bildirimi kullanılır.
+- **Yeni uç:** `GET /api/apps/installed` yalnız katalog kimliklerini döndürür.
+
+### Changed
+- İlk kurulum ve güncelleme bildirimi artık yeni pencerede açılır; web paneli ve eski yerel pencere yedek olarak durur.
+- `OzeVPN.exe` yaklaşık 5 MB büyüdü (arayüz programı içine gömülü). Arayüz programı `ui/` altında ayrı bir Go modülüdür ve Wails v3.2.0 kullanır; çekirdek modülü bağımlılıksız kalır.
+
 ## [6.6.0] - 2026-12-24
 
 > Android: işlevsel değişiklik yok; sürüm numarası masaüstü ile hizalandı.

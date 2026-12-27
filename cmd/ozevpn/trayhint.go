@@ -24,3 +24,10 @@ func hintStillRunning(store *config.Store, notify func(title, text string) bool)
 		slog.Warn("tray_hint_save_failed", "error", err.Error())
 	}
 }
+
+// notifier shows notices on OzeVPN's own card and falls back to the Windows notification.
+func notifier(card, balloon func(title, text string) bool) func(title, text string) bool {
+	return func(title, text string) bool {
+		return card(title, text) || balloon(title, text)
+	}
+}

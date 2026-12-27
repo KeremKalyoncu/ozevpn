@@ -1,0 +1,4 @@
+GSAP (GreenSock Animation Platform), Copyright 2008-2026, GreenSock. All rights reserved.
+
+GSAP is used under GreenSock's Standard "No Charge" License.
+The full terms are published at https://gsap.com/standard-license
