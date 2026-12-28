@@ -33,6 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # the sign-off check reads every commit of the pull request
 
       - name: Setup Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -40,6 +41,14 @@ jobs:
           go-version: '^1.26.11'
           # Take the newest patch release, not the runner's cached one: stdlib fixes land there.
           check-latest: true
+
+      - name: Commit sign-off (DCO)
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: go run ./tools/signoff "$env:BASE_SHA..$env:HEAD_SHA"
 
       - name: Formatting check (gofmt)
         shell: pwsh
