@@ -45,7 +45,7 @@ OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servisleri engellenen ya da y
 | Kill Switch (WFP) | Var | Yok |
 | Ev ağıyla paylaşım (varsayılan kapalı) | Var | Yok |
 | Kendi sunucun (VLESS, WireGuard) | Var | Yok |
-| Canlı hız göstergesi | Var | Yok |
+| Canlı hız göstergesi | Var | Var |
 | Hızlı Ayarlar kutucuğu | Yok | Var |
 
 </details>
@@ -55,8 +55,8 @@ OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servisleri engellenen ya da y
 <div align="center">
   <img src="docs/screenshots/app-tr.png" alt="OzeVPN Windows ana penceresi: bağlantı durumu ve uygulamaların çıkış yolları" width="88%">
   <br><br>
-  <img src="docs/screenshots/android-v62-idle.png" alt="OzeVPN Android, hazır" width="270">
-  <img src="docs/screenshots/android-v62-connected.png" alt="OzeVPN Android, bağlı" width="270">
+  <img src="docs/screenshots/android-tr-simple.png" alt="OzeVPN Android, Sade görünüm: bağlı" width="270">
+  <img src="docs/screenshots/android-tr-advanced.png" alt="OzeVPN Android, Gelişmiş görünüm" width="270">
 </div>
 
 ## Yollar
@@ -87,7 +87,9 @@ OzeVPN yalnız yönetici izniyle çalışır; izin verilmezse başlamaz. Kaldır
 
 Açılan pencerede bağlanır ve uygulamaları sürükleyerek yollarını seçersin. Mod, DNS, Kill Switch ve diğer her şey aynı pencerenin **Gelişmiş** görünümündedir. Pencere Microsoft Edge WebView2 ile çizilir (Windows 11'de yüklü gelir); yoksa eski küçük pencere açılır.
 
-**Android 10+ (root gerekmez):** aynı sayfadan `OzeVPN-Android-arm64.apk` dosyasını indir (emin değilsen `OzeVPN-Android-universal.apk`).
+**Android 10+ (root gerekmez):** aynı sayfadan `OzeVPN-Android-arm64.apk` dosyasını indir (emin değilsen `OzeVPN-Android-universal.apk`). Telefon ilk kurulumda "bilinmeyen kaynak" izni ister.
+
+**Güncelleme:** yeni sürümü eskisinin üstüne kur; ayarların kalır, eski sürümü kaldırman gerekmez. Windows'ta uygulamadaki güncelleme kartı da aynı işi yapar.
 
 **Winget:** başvuru [incelemede](https://github.com/microsoft/winget-pkgs/pull/491333), henüz yayında değil.
 

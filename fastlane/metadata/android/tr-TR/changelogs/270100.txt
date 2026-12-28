@@ -1,4 +1,7 @@
-v27.1.0 — Yeni Windows arayüzü
+v27.1.0 — Android ve Windows'ta yeni görünüm
 
-- Android: İşlevsel değişiklik yok; sürüm masaüstü v27.1.0 ile hizalandı.
-- Masaüstü: Yeni ana pencere, kurulum sihirbazı ve kendi bildirim kartı.
+- Yeni tasarım: bağlan düğmesi vaşağın kendisi; Sade ve Gelişmiş görünüm.
+- Açık ve koyu tema, Türkçe ve İngilizce.
+- Trafiğinin hangi yoldan çıktığını gösteren kart.
+- Erişim testi sonuçları kendi penceresinde; hatalar ne yapacağını söyler.
+- Eski sürümün üstüne kur: ayarların kalır.
