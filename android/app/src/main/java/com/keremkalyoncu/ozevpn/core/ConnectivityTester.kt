@@ -85,7 +85,7 @@ object ConnectivityTester {
             httpsGetDirect("https://${t.host}${t.path}", 6000)
         }
         if (resp == null) {
-            return ProbeItem(name = t.name, reachable = false, latencyMs = 0, detail = "Ulaşılamadı")
+            return ProbeItem(name = t.name, reachable = false, latencyMs = 0, detail = "unreachable")
         }
         val ok = resp.statusCode in 200..399
         return ProbeItem(

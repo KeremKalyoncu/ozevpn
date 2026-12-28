@@ -7,6 +7,9 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.keremkalyoncu.ozevpn.MainActivity
+import com.keremkalyoncu.ozevpn.R
+import com.keremkalyoncu.ozevpn.core.AppLocale
+import com.keremkalyoncu.ozevpn.data.PreferencesStore
 import com.keremkalyoncu.ozevpn.data.TunnelPhase
 import com.keremkalyoncu.ozevpn.data.TunnelStateHolder
 
@@ -52,26 +55,27 @@ class OzeQuickTileService : TileService() {
     private fun syncTile() {
         val tile = qsTile ?: return
         val snap = TunnelStateHolder.current()
+        val text = AppLocale.wrap(this, PreferencesStore(this).loadLanguage())
         when (snap.phase) {
             TunnelPhase.CONNECTED -> {
                 tile.state = Tile.STATE_ACTIVE
                 tile.label = "OzeVPN"
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    tile.subtitle = snap.exitColo.ifBlank { "Bağlı" }
+                    tile.subtitle = text.getString(R.string.tile_on)
                 }
             }
             TunnelPhase.CONNECTING -> {
                 tile.state = Tile.STATE_ACTIVE
                 tile.label = "OzeVPN"
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    tile.subtitle = "Bağlanıyor..."
+                    tile.subtitle = text.getString(R.string.tile_wait)
                 }
             }
             else -> {
                 tile.state = Tile.STATE_INACTIVE
                 tile.label = "OzeVPN"
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    tile.subtitle = "Kapalı"
+                    tile.subtitle = text.getString(R.string.tile_off)
                 }
             }
         }
