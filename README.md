@@ -136,6 +136,7 @@ go run ./tools/bench -samples 10 -bytes 3000000
 
 <p>
   <a href="https://www.bestpractices.dev/projects/17200"><img src="https://www.bestpractices.dev/projects/17200/badge" alt="OpenSSF Best Practices"></a>
+  <a href="https://www.bestpractices.dev/projects/17200/baseline-1"><img src="https://www.bestpractices.dev/projects/17200/baseline" alt="OpenSSF Baseline"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/KeremKalyoncu/ozevpn"><img src="https://api.scorecard.dev/projects/github.com/KeremKalyoncu/ozevpn/badge" alt="OpenSSF Scorecard"></a>
   <a href="https://sonarcloud.io/summary/new_code?id=KeremKalyoncu_ozevpn"><img src="https://sonarcloud.io/api/project_badges/measure?project=KeremKalyoncu_ozevpn&metric=alert_status" alt="SonarCloud Quality Gate"></a>
   <a href="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml"><img src="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
@@ -146,7 +147,7 @@ go run ./tools/bench -samples 10 -bytes 3000000
 </div>
 
 > [!NOTE]
-> Pano ölçüm günündeki değerleri gösterir; güncel sonuç için rozetlere tıkla. Best Practices bir öz değerlendirmedir, diğerleri otomatik araçlardır. **Bağımsız bir sızma testi yapılmadı**; OTF Security Lab ve OSTIF’e başvuruldu. Windows dosyaları Authenticode ile imzalı değil, bu yüzden SmartScreen uyarı verebilir ([kod imzalama politikası](CODE_SIGNING_POLICY.md)).
+> Pano ölçüm günündeki değerleri gösterir; güncel sonuç için rozetlere tıkla. Best Practices ve Baseline öz değerlendirmedir, diğerleri otomatik araçlardır. **Bağımsız bir sızma testi yapılmadı**; OTF Security Lab ve OSTIF’e başvuruldu. Windows dosyaları Authenticode ile imzalı değil, bu yüzden SmartScreen uyarı verebilir ([kod imzalama politikası](CODE_SIGNING_POLICY.md)).
 
 İndirdiğin dosyayı kendin doğrula:
 
