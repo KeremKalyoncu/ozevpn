@@ -29,7 +29,7 @@ export function appsTab(panel) {
         select.onchange = () => save((config) => withRoutes(config, { [service.id]: select.value }), { reload: true });
         const dot = el('span', { className: 'dot', title: tr('running') });
         const node = el('div', { className: 'field' },
-          badge(service.id, name),
+          badge(service.id),
           el('div', { className: 'grow' },
             el('label', { htmlFor: select.id }, name),
             service.blocked_in?.includes('TR') ? el('span', { className: 'tag', textContent: tr('blocked') }) : null),
