@@ -23,3 +23,5 @@
 - `site/` npm packages are not watched: add an `npm` entry for `/site` to `.github/dependabot.yml`.
 - ozevpn.tech shows no Android screenshot; add one after the Android redesign.
 - [ ] `TestNewTextDoesNotFlash` (`internal/panel/panel_windows_test.go`) is flaky on the CI runner: it passed on ac3fac1 and timed out on 5ad59fd, which only changed this file. Suspect, not proven: `GetPixel` returns `CLR_INVALID` for a covered window and `bright()` reads that as white.
+- Android UI review (2026-12-28, emulator, Android 15): Turkish only (texts are hard-coded in `OzeVpnScreen.kt`); no light theme; no app routes or site rescue, unlike the Windows window; access test results open below the screen edge without scrolling to them; two descriptions are cut at 150% font size; exit shown as `AMS · TR` is unclear.
+- Windows window at phone width: the selected tab can stay cut off at the right edge (Network and privacy).
