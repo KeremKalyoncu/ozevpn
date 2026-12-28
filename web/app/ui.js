@@ -9,6 +9,9 @@ export const tr = (key, vars) => t(lang, key, vars);
 
 export const $ = (id) => document.getElementById(id);
 
+// Error text can quote an outside answer; on one line it cannot pass for another log entry.
+export const warn = (key, err) => console.warn(key, err.message.replace(/[\r\n]+/g, ' '));
+
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
@@ -216,7 +219,7 @@ export function taskArea() {
     try {
       content = [await task()].flat();
     } catch (err) {
-      console.warn(workingKey, err.message);
+      warn(workingKey, err);
       content = [el('p', { className: 'error', t: 'flowFailed' }), el('p', { className: 'muted', textContent: err.message }),
         button('retry', () => run(workingKey, task))];
     }

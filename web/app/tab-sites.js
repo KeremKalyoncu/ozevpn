@@ -33,7 +33,7 @@ function nameList({ field, labelKey, placeholderKey, clean, invalidKey, quick = 
     }
     if (await change((list) => (list.includes(value) ? null : [...list, value]))) input.value = '';
   };
-  input.onkeydown = (e) => { if (e.key === 'Enter') add(input.value); };
+  input.onkeydown = (e) => { if (e.key === 'Enter') void add(input.value); };
 
   const node = el('div', { className: 'namelist' },
     el('label', { t: labelKey, htmlFor: input.id }),

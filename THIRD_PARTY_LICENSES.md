@@ -9,6 +9,7 @@ Tek-dosya masaüstü derlemesi (`scripts/build-single-exe.ps1`) tüm gömülü i
 | **go-ole** (`bin/ozevpn-ui.exe` içinde) | `v1.3.0` | https://github.com/go-ole/go-ole | MIT License | `ui/go.sum` |
 | **golang.org/x/sys, x/term** (`bin/ozevpn-ui.exe` içinde) | `v0.48.0`, `v0.46.0` | https://go.googlesource.com/sys, /term | 3-Clause BSD License | `ui/go.sum` |
 | **sing-box** (`bin/sing-box.exe`) | `v1.14.4` (`go1.26.10`) | https://github.com/SagerNet/sing-box | GNU General Public License v3.0 (GPL-3.0) | `BINARY_CHECKSUMS.txt` (SHA256) |
+| **Wintun** (`bin/sing-box.exe` içinde, sing-box ile gelir) | sing-box `v1.14.4` ile gelen sürüm | https://www.wintun.net | WireGuard LLC Prebuilt Binaries License (hazır `wintun.dll` için; özgür yazılım lisansı değildir, izin verilen API üzerinden birlikte dağıtıma izin verir) | sing-box ikilisinin parçası |
 | **Tor** (`bin/tor/tor/tor.exe`) | `0.4.9.17` (`OpenSSL 3.5.9`) | https://dist.torproject.org/torbrowser/ | 3-Clause BSD License | `BINARY_CHECKSUMS.txt` (SHA256) |
 | **lyrebird (Snowflake PT)** (`bin/tor/tor/pluggable_transports/lyrebird.exe`) | Tor Bundle `16.0.3` | https://dist.torproject.org/torbrowser/ | 3-Clause BSD License | `BINARY_CHECKSUMS.txt` (SHA256) |
 | **Tor GeoIP / GeoIPv6** (`bin/tor/data/geoip*`) | Tor Bundle `16.0.3` | https://dist.torproject.org/torbrowser/ | 3-Clause BSD / CC | `BINARY_CHECKSUMS.txt` (SHA256) |

@@ -36,8 +36,8 @@ OzeVPN yalnızca yerel cihazda (`127.0.0.1:7777`) çalışan, bulut sunucusu ve 
 ### Desteklenen Sürümler (Supported Versions)
 | Sürüm | Güvenlik Güncellemesi |
 | :--- | :--- |
-| `6.7.x` | Aktif olarak desteklenir |
-| `< 6.7` | Desteklenmez (güncelleyin) |
+| [En son yayımlanan sürüm](https://github.com/KeremKalyoncu/ozevpn/releases/latest) | Aktif olarak desteklenir |
+| Daha eski sürümler | Desteklenmez (güncelleyin) |
 
 ### Güvenlik Açığı Bildirimi (Vulnerability Reporting)
 Güvenlik açıklarını herkese açık Issue olarak açmayın. Lütfen GitHub'ın şifreli **Private Vulnerability Reporting** kanalını kullanın:
