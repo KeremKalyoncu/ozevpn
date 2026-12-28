@@ -1,8 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-tr-dark.svg">
-  <img alt="OzeVPN: engelli servislere ücretsiz, açık kaynak VPN" src="assets/readme/hero-tr-light.svg" width="100%">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/hero-narrow-tr.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/hero-narrow-tr.svg">
+  <img alt="OzeVPN: engelli servislere ücretsiz, açık kaynak VPN" src="assets/readme/hero-tr.svg" width="100%">
 </picture>
 
 **Türkçe** · [English](README.en.md)
@@ -22,12 +23,12 @@ OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servisleri engellenen ya da y
 
 ## Neler yapar
 
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/features-narrow-tr-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/readme/features-narrow-tr-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features-tr-dark.svg">
-  <img alt="Özellikler: oyun ve ses için UDP, DPI kırıcı, servis başına yol, bankalar direkt, Kill Switch, ev ağı paylaşımı" src="assets/readme/features-tr-light.svg" width="100%">
-</picture>
+- **Her uygulamaya ayrı yol:** Windows'ta Discord, Roblox, YouTube ve ötekiler aynı anda farklı yollardan çıkabilir.
+- **Türk IP'siyle tam hız:** Windows'taki DPI kırıcı, engeli tünel kullanmadan aşar.
+- **Oyun ve sesli sohbet:** Hızlı tünel (Cloudflare WARP) UDP taşır; Discord sesi ve Roblox çalışır.
+- **Bankalar direkt:** Bankalar, e-Devlet ve yerel ağ tünelin dışında kalır.
+- **Kill Switch:** Windows'ta bağlantı düşerse trafik açıktan çıkmaz.
+- **Evdeki öteki cihazlar:** İstersen telefon ve TV, aynı Wi-Fi üzerinden Windows bilgisayarının bağlantısını kullanır.
 
 <details>
 <summary><b>Tüm özellikler, platforma göre</b></summary>
@@ -53,10 +54,8 @@ OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servisleri engellenen ya da y
 ## Ekran görüntüleri
 
 <div align="center">
-  <img src="docs/screenshots/app-tr.png" alt="OzeVPN Windows ana penceresi: bağlantı durumu ve uygulamaların çıkış yolları" width="88%">
-  <br><br>
-  <img src="docs/screenshots/android-tr-simple.png" alt="OzeVPN Android, Sade görünüm: bağlı" width="270">
-  <img src="docs/screenshots/android-tr-advanced.png" alt="OzeVPN Android, Gelişmiş görünüm" width="270">
+  <img src="docs/screenshots/app-tr.png" alt="OzeVPN Windows ana penceresi: bağlantı durumu ve uygulamaların çıkış yolları" width="69%">
+  <img src="docs/screenshots/android-tr-simple.png" alt="OzeVPN Android, Sade görünüm: bağlı" width="24%">
 </div>
 
 ## Yollar
@@ -65,17 +64,16 @@ OzeVPN, sohbet, oyun ve sosyal medya gibi günlük servisleri engellenen ya da y
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/routes-narrow-tr-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/readme/routes-narrow-tr-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/routes-tr-dark.svg">
-  <img alt="Yollar: direkt, DPI kırıcı, hızlı tünel, Avrupa (Tor), kendi sunucun" src="assets/readme/routes-tr-light.svg" width="100%">
+  <img alt="Örnek yollar: banka direkt, Discord DPI kırıcı, Roblox hızlı tünel, engelli bir site Avrupa üzerinden Tor, seçtiğin uygulama kendi sunucun" src="assets/readme/routes-tr-light.svg" width="100%">
 </picture>
 
 DPI kırıcı (engelleme için yapılan paket incelemesini şaşırtma) modunda açılmayan site grubu kendiliğinden WARP tüneline alınır. Ayrıntılar: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Kurulum
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/steps-tr-dark.svg">
-  <img alt="Kurulum üç adım: indir, izin ver, bağlan" src="assets/readme/steps-tr-light.svg" width="100%">
-</picture>
+1. **İndir:** Aşağıdaki bağlantıdan kurulum dosyasını ya da APK'yı al.
+2. **İzin ver:** Windows yönetici onayı, Android VPN izni ister.
+3. **Bağlan:** Vaşağa dokun, servislerin açılıp açılmadığını gör.
 
 **Windows:** [son sürümden](https://github.com/KeremKalyoncu/ozevpn/releases/latest) `OzeVPN-Setup.exe` dosyasını indirip çalıştır. Tek dosya isteyen `OzeVPN.exe` alabilir. İstersen PowerShell ile de kurabilirsin (SHA-256 özetini kendisi doğrular):
 
@@ -119,35 +117,24 @@ go run ./tools/bench -samples 10 -bytes 3000000
 - **Tüm Ev (OpenWrt Router — `sing-box 1.14+` + SQM/CAKE):** *Gelişmiş → Motor ve router* sekmesinden `sing-box-openwrt.json` dışa aktarın ve [router/openwrt-setup.sh](router/openwrt-setup.sh) ile [router/README.md](router/README.md) adımlarını izleyin.
 - **Kendi Avrupa VPS'in (WireGuard + PQ PSK + BBR + UFW):** Ubuntu/Debian sunucuda [vps/setup-vps.sh](vps/setup-vps.sh) betiğini çalıştırın — default-deny UFW, SSH sertleştirme, Cloud Metadata (`169.254.0.0/16`) engeli, `chrony` ve `unattended-upgrades` otomatik kurulur.
 
-> **Üretilmiş kaynak notu:** `cmd/ozevpn/rsrc_windows_amd64.syso` dosyası Windows EXE ikonu ve sürüm kaynağı için `assets/ozevpn.rc` dosyasından (`windres`) üretilir; elle düzenlenmez. Sürüm yükseltirken `.rc` ile birlikte `.syso` da yeniden üretilmelidir: `cmd/ozevpn/versionres_test.go` ikisinin de `server.AppVersion` ile aynı olduğunu denetler ve unutulursa CI'ı kırar. İkonlar `go run ./tools/genicon` ile `assets/` içine yenilenebilir.
+> **Üretilmiş kaynak notu:** `cmd/ozevpn/rsrc_windows_amd64.syso` dosyası Windows EXE ikonu ve sürüm kaynağı için `assets/ozevpn.rc` dosyasından (`windres`) üretilir; elle düzenlenmez. Sürüm yükseltirken `.rc` ile birlikte `.syso` da yeniden üretilmelidir: `cmd/ozevpn/versionres_test.go` ikisinin de `server.AppVersion` ile aynı olduğunu denetler ve unutulursa CI'ı kırar.
 
 </details>
 
 ## Güven ve doğrulama
 
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/trust-narrow-tr-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/readme/trust-narrow-tr-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/trust-tr-dark.svg">
-  <img alt="Denetim panosu: OpenSSF Best Practices, Scorecard, SonarCloud, REUSE, SLSA, CodeQL" src="assets/readme/trust-tr-light.svg" width="100%">
-</picture>
-
-<div align="center">
-
-<p>
-  <a href="https://www.bestpractices.dev/projects/17200"><img src="https://www.bestpractices.dev/projects/17200/badge" alt="OpenSSF Best Practices"></a>
-  <a href="https://www.bestpractices.dev/projects/17200/baseline-1"><img src="https://www.bestpractices.dev/projects/17200/baseline" alt="OpenSSF Baseline"></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/KeremKalyoncu/ozevpn"><img src="https://api.scorecard.dev/projects/github.com/KeremKalyoncu/ozevpn/badge" alt="OpenSSF Scorecard"></a>
-  <a href="https://sonarcloud.io/summary/new_code?id=KeremKalyoncu_ozevpn"><img src="https://sonarcloud.io/api/project_badges/measure?project=KeremKalyoncu_ozevpn&metric=alert_status" alt="SonarCloud Quality Gate"></a>
-  <a href="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml"><img src="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
-  <a href="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml"><img src="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml/badge.svg" alt="Release provenance"></a>
-  <a href="https://api.reuse.software/info/github.com/KeremKalyoncu/ozevpn"><img src="https://api.reuse.software/badge/github.com/KeremKalyoncu/ozevpn" alt="FSFE REUSE"></a>
-</p>
-
-</div>
+| Denetim | Neye bakar | Güncel sonuç |
+| :--- | :--- | :--- |
+| OpenSSF Best Practices | Güvenli geliştirme ölçütleri (öz değerlendirme) | <a href="https://www.bestpractices.dev/projects/17200"><img src="https://www.bestpractices.dev/projects/17200/badge" alt="OpenSSF Best Practices"></a> |
+| OpenSSF Baseline | Temel güvenlik ölçütleri (öz değerlendirme) | <a href="https://www.bestpractices.dev/projects/17200/baseline-1"><img src="https://www.bestpractices.dev/projects/17200/baseline" alt="OpenSSF Baseline"></a> |
+| OpenSSF Scorecard | Deponun güvenlik ayarları ve alışkanlıkları | <a href="https://scorecard.dev/viewer/?uri=github.com/KeremKalyoncu/ozevpn"><img src="https://api.scorecard.dev/projects/github.com/KeremKalyoncu/ozevpn/badge" alt="OpenSSF Scorecard"></a> |
+| SonarCloud | Kod kalitesi ve güvenlik hataları | <a href="https://sonarcloud.io/summary/new_code?id=KeremKalyoncu_ozevpn"><img src="https://sonarcloud.io/api/project_badges/measure?project=KeremKalyoncu_ozevpn&metric=alert_status" alt="SonarCloud Quality Gate"></a> |
+| CodeQL | Kodda güvenlik açığı taraması | <a href="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml"><img src="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a> |
+| Derleme kanıtı | Sürümün bu depodan derlendiğinin kanıtı | <a href="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml"><img src="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml/badge.svg" alt="Release provenance"></a> |
+| FSFE REUSE | Her dosyanın lisansının belli olması | <a href="https://api.reuse.software/info/github.com/KeremKalyoncu/ozevpn"><img src="https://api.reuse.software/badge/github.com/KeremKalyoncu/ozevpn" alt="FSFE REUSE"></a> |
 
 > [!NOTE]
-> Pano ölçüm günündeki değerleri gösterir; güncel sonuç için rozetlere tıkla. Best Practices ve Baseline öz değerlendirmedir, diğerleri otomatik araçlardır. **Bağımsız bir sızma testi yapılmadı**; OTF Security Lab ve OSTIF’e başvuruldu. Windows dosyaları Authenticode ile imzalı değil, bu yüzden SmartScreen uyarı verebilir ([kod imzalama politikası](CODE_SIGNING_POLICY.md)).
+> **Bağımsız bir sızma testi yapılmadı**; OTF Security Lab ve OSTIF’e başvuruldu. Windows dosyaları Authenticode ile imzalı değil, bu yüzden SmartScreen uyarı verebilir ([kod imzalama politikası](CODE_SIGNING_POLICY.md)).
 
 İndirdiğin dosyayı kendin doğrula:
 
@@ -194,7 +181,11 @@ Her sürümde yazılım malzeme listesi (`sbom.cdx.json`) bulunur.
 | [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) | Tehdit modeli |
 | [docs/VERIFICATION.md](docs/VERIFICATION.md) | Windows saha doğrulama raporu |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | İşletim ve anahtar yenileme |
+| [docs/INTERFACES.md](docs/INTERFACES.md) | Yerel API, komut satırı ve öteki dış arayüzler |
+| [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | Bağımlılıkların seçimi ve izlenmesi |
 | [docs/DESIGN.md](docs/DESIGN.md) | Arayüz tasarım sistemi |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Yol haritası |
+| [GOVERNANCE.md](GOVERNANCE.md) | Roller, kararlar ve erişim |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Topluluk kuralları |
 | [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) | Üçüncü parti lisansları |
 
@@ -208,9 +199,6 @@ Görseller elle çizilmez, [tools/readmeart](tools/readmeart) üretir. Metinler 
 ```powershell
 # metin ya da çizim değiştiyse yeniden üret
 go run ./tools/readmeart
-
-# denetim panosunu canlı sonuçlarla yenile
-go run ./tools/readmeart -refresh
 ```
 
 </details>

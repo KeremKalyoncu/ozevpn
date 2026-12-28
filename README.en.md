@@ -1,8 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-en-dark.svg">
-  <img alt="OzeVPN: free, open-source VPN for blocked services" src="assets/readme/hero-en-light.svg" width="100%">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/hero-narrow-en.svg">
+  <source media="(max-width: 600px)" srcset="assets/readme/hero-narrow-en.svg">
+  <img alt="OzeVPN: free, open-source VPN for blocked services" src="assets/readme/hero-en.svg" width="100%">
 </picture>
 
 [Türkçe](README.md) · **English**
@@ -22,12 +23,12 @@ OzeVPN is a VPN client for people whose connection blocks or throttles everyday 
 
 ## What it does
 
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/features-narrow-en-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/readme/features-narrow-en-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/features-en-dark.svg">
-  <img alt="Features: UDP for games and voice, DPI bypass, a route per service, direct banking, kill switch, home sharing" src="assets/readme/features-en-light.svg" width="100%">
-</picture>
+- **A route for every app:** on Windows, Discord, Roblox, YouTube and others can leave by different routes at the same time.
+- **Your own IP at full speed:** the DPI bypass on Windows gets past the block without a tunnel.
+- **Games and voice chat:** the fast tunnel (Cloudflare WARP) carries UDP, so Discord voice and Roblox work.
+- **Banking stays direct:** banks, e-government and your local network stay outside the tunnel.
+- **Kill Switch:** on Windows, traffic does not leak if the connection drops.
+- **Other devices at home:** if you want, phones and TVs on the same Wi-Fi can use the connection of your Windows PC.
 
 <details>
 <summary><b>All features by platform</b></summary>
@@ -53,10 +54,8 @@ OzeVPN is a VPN client for people whose connection blocks or throttles everyday 
 ## Screenshots
 
 <div align="center">
-  <img src="docs/screenshots/app-en.png" alt="OzeVPN main window on Windows: connection status and the route of each app" width="88%">
-  <br><br>
-  <img src="docs/screenshots/android-en-simple.png" alt="OzeVPN on Android, simple view: connected" width="270">
-  <img src="docs/screenshots/android-en-advanced.png" alt="OzeVPN on Android, advanced view" width="270">
+  <img src="docs/screenshots/app-en.png" alt="OzeVPN main window on Windows: connection state and the route of each app" width="69%">
+  <img src="docs/screenshots/android-en-simple.png" alt="OzeVPN on Android, simple view: connected" width="24%">
 </div>
 
 ## Routes
@@ -65,17 +64,16 @@ OzeVPN is a VPN client for people whose connection blocks or throttles everyday 
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/routes-narrow-en-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/readme/routes-narrow-en-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/routes-en-dark.svg">
-  <img alt="Routes: direct, DPI bypass, fast tunnel, Europe over Tor, your own server" src="assets/readme/routes-en-light.svg" width="100%">
+  <img alt="Example routes: banking direct, Discord through the DPI bypass, Roblox through the fast tunnel, a blocked site through Europe over Tor, any app you pick through your own server" src="assets/readme/routes-en-light.svg" width="100%">
 </picture>
 
 In DPI-bypass mode (confusing the packet inspection used for blocking), a site group that still fails to open moves to the WARP tunnel automatically. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Install
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/steps-en-dark.svg">
-  <img alt="Three steps: download, allow, connect" src="assets/readme/steps-en-light.svg" width="100%">
-</picture>
+1. **Download:** get the setup file or the APK from the link below.
+2. **Allow:** Windows asks for administrator approval, Android for VPN permission.
+3. **Connect:** tap the lynx and see which services open.
 
 **Windows:** download `OzeVPN-Setup.exe` from the [latest release](https://github.com/KeremKalyoncu/ozevpn/releases/latest) and run it. `OzeVPN.exe` is the single-file option. You can also install with PowerShell (it checks the SHA-256 itself):
 
@@ -122,29 +120,18 @@ go test -race -cover ./...
 
 ## Trust and verification
 
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/readme/trust-narrow-en-dark.svg">
-  <source media="(max-width: 600px)" srcset="assets/readme/trust-narrow-en-light.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/trust-en-dark.svg">
-  <img alt="Audit board: OpenSSF Best Practices, Scorecard, SonarCloud, REUSE, SLSA, CodeQL" src="assets/readme/trust-en-light.svg" width="100%">
-</picture>
-
-<div align="center">
-
-<p>
-  <a href="https://www.bestpractices.dev/projects/17200"><img src="https://www.bestpractices.dev/projects/17200/badge" alt="OpenSSF Best Practices"></a>
-  <a href="https://www.bestpractices.dev/projects/17200/baseline-1"><img src="https://www.bestpractices.dev/projects/17200/baseline" alt="OpenSSF Baseline"></a>
-  <a href="https://scorecard.dev/viewer/?uri=github.com/KeremKalyoncu/ozevpn"><img src="https://api.scorecard.dev/projects/github.com/KeremKalyoncu/ozevpn/badge" alt="OpenSSF Scorecard"></a>
-  <a href="https://sonarcloud.io/summary/new_code?id=KeremKalyoncu_ozevpn"><img src="https://sonarcloud.io/api/project_badges/measure?project=KeremKalyoncu_ozevpn&metric=alert_status" alt="SonarCloud Quality Gate"></a>
-  <a href="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml"><img src="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
-  <a href="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml"><img src="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml/badge.svg" alt="Release provenance"></a>
-  <a href="https://api.reuse.software/info/github.com/KeremKalyoncu/ozevpn"><img src="https://api.reuse.software/badge/github.com/KeremKalyoncu/ozevpn" alt="FSFE REUSE"></a>
-</p>
-
-</div>
+| Audit | What it looks at | Current result |
+| :--- | :--- | :--- |
+| OpenSSF Best Practices | Secure development criteria (self-assessed) | <a href="https://www.bestpractices.dev/projects/17200"><img src="https://www.bestpractices.dev/projects/17200/badge" alt="OpenSSF Best Practices"></a> |
+| OpenSSF Baseline | Baseline security criteria (self-assessed) | <a href="https://www.bestpractices.dev/projects/17200/baseline-1"><img src="https://www.bestpractices.dev/projects/17200/baseline" alt="OpenSSF Baseline"></a> |
+| OpenSSF Scorecard | Security settings and habits of the repository | <a href="https://scorecard.dev/viewer/?uri=github.com/KeremKalyoncu/ozevpn"><img src="https://api.scorecard.dev/projects/github.com/KeremKalyoncu/ozevpn/badge" alt="OpenSSF Scorecard"></a> |
+| SonarCloud | Code quality and security bugs | <a href="https://sonarcloud.io/summary/new_code?id=KeremKalyoncu_ozevpn"><img src="https://sonarcloud.io/api/project_badges/measure?project=KeremKalyoncu_ozevpn&metric=alert_status" alt="SonarCloud Quality Gate"></a> |
+| CodeQL | Vulnerability scan of the code | <a href="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml"><img src="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a> |
+| Build provenance | Proof that a release was built from this repository | <a href="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml"><img src="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/release.yml/badge.svg" alt="Release provenance"></a> |
+| FSFE REUSE | Every file has a known license | <a href="https://api.reuse.software/info/github.com/KeremKalyoncu/ozevpn"><img src="https://api.reuse.software/badge/github.com/KeremKalyoncu/ozevpn" alt="FSFE REUSE"></a> |
 
 > [!NOTE]
-> The board shows the values on the measurement date; click a badge for the current result. Best Practices and Baseline are self-assessments and the others are automated tools. **There has been no independent penetration test**; applications were sent to OTF Security Lab and OSTIF. Windows files are not Authenticode-signed, so SmartScreen may warn you ([code signing policy](CODE_SIGNING_POLICY.md)).
+> **There has been no independent penetration test**; applications were sent to OTF Security Lab and OSTIF. Windows files are not Authenticode-signed, so SmartScreen may warn you ([code signing policy](CODE_SIGNING_POLICY.md)).
 
 Verify what you downloaded:
 
@@ -188,7 +175,11 @@ See [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md), [docs/THREAT-MODEL.md]
 | [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) | Threat model |
 | [docs/VERIFICATION.md](docs/VERIFICATION.md) | Windows field verification report |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Operations and key rotation |
+| [docs/INTERFACES.md](docs/INTERFACES.md) | Local API, command line and other external interfaces |
+| [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | How dependencies are chosen and tracked |
 | [docs/DESIGN.md](docs/DESIGN.md) | Interface design system |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Roadmap |
+| [GOVERNANCE.md](GOVERNANCE.md) | Roles, decisions and access |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community rules |
 | [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) | Third-party licenses |
 
@@ -202,9 +193,6 @@ The graphics are generated by [tools/readmeart](tools/readmeart), not drawn by h
 ```powershell
 # redraw after changing text or layout
 go run ./tools/readmeart
-
-# refresh the audit board with live results
-go run ./tools/readmeart -refresh
 ```
 
 </details>

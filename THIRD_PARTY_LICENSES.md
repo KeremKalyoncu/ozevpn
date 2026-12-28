@@ -21,6 +21,6 @@ Tek-dosya masaüstü derlemesi (`scripts/build-single-exe.ps1`) tüm gömülü i
 | **GSAP, ScrollTrigger, @gsap/react** (site, `docs/app/`) | `3.15.1` | https://gsap.com | GSAP Standard “No Charge” License (özgür yazılım lisansı değildir; metin: https://gsap.com/standard-license) | `site/package-lock.json` |
 | **Lenis** (site, `docs/app/`) | `1.3.32` | https://github.com/darkroomengineering/lenis | MIT License | `site/package-lock.json` |
 | **COBE** (site, `docs/app/`) | `2.2.1` | https://github.com/shuding/cobe | MIT License | `site/package-lock.json` |
-| **Space Grotesk** (site, `docs/app/`) | `5.3.1` | https://github.com/floriankarsten/space-grotesk | SIL Open Font License 1.1 | `site/package-lock.json` |
+| **Space Grotesk** (site, `docs/app/`; README görselleri, `assets/readme/`) | `5.3.1` | https://github.com/floriankarsten/space-grotesk | SIL Open Font License 1.1 | `site/package-lock.json` |
 | **JetBrains Mono** (site, `docs/app/`) | `5.3.1` | https://github.com/JetBrains/JetBrainsMono | SIL Open Font License 1.1 | `site/package-lock.json` |
 | **Instrument Serif** (site, `docs/app/`) | `5.3.1` | https://github.com/Instrument/instrument-serif | SIL Open Font License 1.1 | `site/package-lock.json` |
