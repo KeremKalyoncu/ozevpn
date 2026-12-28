@@ -5,6 +5,7 @@ import { HeroTunnel } from './components/HeroTunnel';
 import { PacketInspector } from './components/PacketInspector';
 import { PinnedEncryptionStory } from './components/PinnedEncryptionStory';
 import { LogsAndPricing } from './components/LogsAndPricing';
+import { Maker } from './components/Maker';
 import { Measurements } from './components/Measurements';
 import { SmartNavbar } from './components/SmartNavbar';
 import { SmoothScrollProvider } from './components/SmoothScrollProvider';
@@ -26,6 +27,7 @@ function Page() {
             <GlobalNetworkGlobe />
             <Measurements />
             <LogsAndPricing />
+            <Maker />
             <Faq />
           </div>
         </main>

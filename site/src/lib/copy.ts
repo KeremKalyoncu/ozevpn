@@ -2,9 +2,9 @@ export type Lang = 'tr' | 'en';
 type Pair = { title: string; text: string };
 
 const tr = {
-  title: 'OzeVPN: Her uygulama kendi yolundan',
+  title: 'Discord ve Roblox’u açan ücretsiz VPN: OzeVPN',
   description:
-    'Windows ve Android için açık kaynak VPN istemcisi. Hesap yok, reklam yok; ağ trafiğinin nasıl yönleneceğini sen seç.',
+    'Discord veya Roblox açılmıyorsa OzeVPN’i indir, bağlan. Windows ve Android için ücretsiz, açık kaynak VPN ve DPI aracı. Hesap yok, reklam yok.',
   skip: 'Ana içeriğe geç',
   nav: {
     label: 'Ana menü',
@@ -12,13 +12,14 @@ const tr = {
     story: 'Nasıl çalışır',
     network: 'Çıkışlar',
     product: 'Özellikler',
+    maker: 'Kim yapıyor',
     faq: 'Sorular',
     download: 'İndir',
     language: 'Switch language to English',
   },
   hero: {
-    lines: ['Her uygulama', 'kendi', 'yolundan.'],
-    deck: 'Discord engeli aşar. Oyun tünelden gider. Bankan doğrudan bağlanır. Hangisinin nereden çıkacağını sen seçersin.',
+    lines: ['Discord', 'yeniden', 'açık.'],
+    deck: 'Roblox da. Windows ve Android için ücretsiz, açık kaynak VPN ve DPI aracı. Windows’ta her uygulama kendi yolundan gider, bankan doğrudan bağlanır.',
     windows: 'Windows için indir',
     android: 'Android için indir',
     device: 'Cihazından çıkan',
@@ -148,9 +149,20 @@ const tr = {
       },
     ],
   },
+  maker: {
+    title: 'Bunu ben yapıyorum.',
+    role: 'Yazılım mühendisi, OzeVPN’in geliştiricisi',
+    text: [
+      'OzeVPN’in arkasında bir şirket yok. Kararları ben veriyorum, sürümleri ben yayımlıyorum, kodun tamamı herkese açık.',
+      'Bir şey bozulursa bana yaz. Hangi internet sağlayıcısını kullandığını ve neyin açılmadığını söylemen yeter.',
+    ],
+    links: { report: 'Sorun bildir', profile: 'GitHub profilim', star: 'İşine yaradıysa yıldız ver' },
+  },
   faq: {
-    title: 'Dört soru.',
+    title: 'Altı soru.',
     items: [
+      { title: 'Discord açılmıyor. OzeVPN ile nasıl açarım?', text: 'OzeVPN’i indir, aç ve vaşağa dokun. Windows yönetici izni, Android VPN izni ister. Bağlandıktan sonra Discord’u kapatıp yeniden aç. Engelleme internet sağlayıcısına göre değişir: Windows’ta Discord hâlâ açılmıyorsa yolunu DPI kırıcıdan hızlı tünele çevir.' },
+      { title: 'Roblox telefonda da açılır mı?', text: 'Android sürümünün Tam Koruma modunda Roblox dahil bütün uygulamalar Cloudflare WARP tünelinden geçer. Root gerekmez, Android 10 ve üstü yeter.' },
       { title: 'OzeVPN ücretsiz mi? Hesap açmam gerekiyor mu?', text: 'Evet, ücretsiz ve GPL-3.0 lisansıyla açık kaynaklıdır. OzeVPN hesabı veya abonelik gerekmez.' },
       { title: 'Windows’ta her uygulamanın trafiği tünelden geçer mi?', text: 'Seçilen moda bağlıdır. Tam Koruma ve Hibrit modunda sistemdeki uygulamalar tünelden geçer; bankalar ve e-Devlet her modda doğrudan bağlanır, bu yüzden gerçek IP adresini görür. Seçili Siteler ve Türk IP modunda trafiğin çoğu tünele girmez.' },
       { title: 'OzeVPN tamamen anonim yapar mı?', text: 'Hayır. Hiçbir VPN mutlak anonimlik garantisi veremez. Tünel çıkışında WARP, Tor veya seçtiğin özel sunucu gibi sağlayıcılar bulunur; bu sağlayıcıların politikaları geçerlidir.' },
@@ -158,6 +170,7 @@ const tr = {
     ] as Pair[],
   },
   footer: {
+    independent: 'Discord ve Roblox ile bağlantılı değildir.',
     line: 'Kodun tamamı açık. Güvenmeden önce oku.',
     loading: 'Son sürüm GitHub’dan okunuyor',
     failed: 'Sürüm bilgisi şu an okunamadı. Dosyalar GitHub’da.',
@@ -170,8 +183,8 @@ const tr = {
 export type Copy = typeof tr;
 
 const en: Copy = {
-  title: 'OzeVPN: Every app takes its own route',
-  description: 'Open-source VPN client for Windows and Android. No account, no ads; choose how your traffic is routed.',
+  title: 'OzeVPN: free VPN that opens Discord and Roblox',
+  description: 'Discord or Roblox blocked? OzeVPN is a free, open-source VPN and DPI bypass for Windows and Android. No account, no ads.',
   skip: 'Skip to content',
   nav: {
     label: 'Main navigation',
@@ -179,13 +192,14 @@ const en: Copy = {
     story: 'How it works',
     network: 'Exits',
     product: 'Features',
+    maker: 'Who makes it',
     faq: 'Questions',
     download: 'Download',
     language: 'Dili Türkçe yap',
   },
   hero: {
-    lines: ['Every app', 'its own', 'route.'],
-    deck: 'Discord gets past the block. Games use the tunnel. Your bank connects directly. You choose which app leaves where.',
+    lines: ['Discord', 'is open', 'again.'],
+    deck: 'Roblox too. A free, open-source VPN and DPI bypass for Windows and Android. On Windows every app takes its own route and your bank connects directly.',
     windows: 'Get it for Windows',
     android: 'Get it for Android',
     device: 'Leaving your device',
@@ -315,9 +329,20 @@ const en: Copy = {
       },
     ],
   },
+  maker: {
+    title: 'I make this.',
+    role: 'Software engineer, developer of OzeVPN',
+    text: [
+      'There is no company behind OzeVPN. I make the decisions, I publish the releases, and all of the code is public.',
+      'If something breaks, write to me. Tell me which internet provider you use and what does not open.',
+    ],
+    links: { report: 'Report a problem', profile: 'My GitHub profile', star: 'Leave a star if it helped' },
+  },
   faq: {
-    title: 'Four questions.',
+    title: 'Six questions.',
     items: [
+      { title: 'Discord won’t open. How do I open it with OzeVPN?', text: 'Download OzeVPN, open it and tap the lynx. Windows asks for administrator permission, Android for VPN permission. Once connected, close Discord and open it again. Blocking differs between providers: if Discord still won’t open on Windows, move it from the DPI bypass to the fast tunnel.' },
+      { title: 'Does Roblox work on a phone too?', text: 'In Full mode on Android every app, Roblox included, goes through the Cloudflare WARP tunnel. No root is needed; Android 10 or later is enough.' },
       { title: 'Is OzeVPN free? Do I need an account?', text: 'Yes. It is free and open source under GPL-3.0. No OzeVPN account or subscription is required.' },
       { title: 'Does every Windows app go through the tunnel?', text: 'It depends on the mode. In Full and Hybrid mode the apps on your PC use the tunnel; Turkish banks and e-government connect directly in every mode, so they see your real IP address. In Selected Sites and Local IP mode most traffic stays outside the tunnel.' },
       { title: 'Does OzeVPN make me completely anonymous?', text: 'No VPN can guarantee absolute anonymity. Tunnel traffic exits through a provider such as WARP, Tor or a custom server, and that provider’s policies apply.' },
@@ -325,6 +350,7 @@ const en: Copy = {
     ],
   },
   footer: {
+    independent: 'Not affiliated with Discord or Roblox.',
     line: 'All of the code is open. Read it before you trust it.',
     loading: 'Reading the latest release from GitHub',
     failed: 'The release details can’t be read right now. The files are on GitHub.',

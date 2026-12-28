@@ -50,9 +50,9 @@ export function CurtainRevealFooter() {
 
         <div>
           <p aria-hidden="true" className="-ml-[0.05em] text-[clamp(4.5rem,30vw,32.5rem)] leading-[0.8] font-medium tracking-[-0.075em] select-none">ozevpn</p>
-          <div className="mt-8 flex items-center justify-between text-sm text-muted">
-            <span>© 2026 OzeVPN</span>
-            <a href="#top" className="inline-flex min-h-11 items-center transition-colors hover:text-signal">{f.top}</a>
+          <div className="mt-8 flex items-center justify-between gap-6 text-sm text-muted">
+            <span>© 2026 Kerem Kalyoncu. {f.independent}</span>
+            <a href="#top" className="inline-flex min-h-11 shrink-0 items-center transition-colors hover:text-signal">{f.top}</a>
           </div>
         </div>
       </div>
