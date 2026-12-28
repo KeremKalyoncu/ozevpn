@@ -20,6 +20,7 @@ type fakeTunnel struct {
 	connected time.Time
 	startErr  error
 	reloads   int
+	hold      chan struct{} // when set, Start stays connecting until it is closed
 }
 
 func (f *fakeTunnel) set(state string) {
@@ -43,7 +44,11 @@ func (f *fakeTunnel) Status() engine.EngineState {
 
 func (f *fakeTunnel) Start(config.Config) ([]string, error) {
 	f.set("Connecting")
-	time.Sleep(time.Second)
+	if f.hold != nil {
+		<-f.hold
+	} else {
+		time.Sleep(time.Second)
+	}
 	if f.startErr != nil {
 		f.set("Disconnected")
 		return nil, f.startErr

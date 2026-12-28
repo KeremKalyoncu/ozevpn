@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
@@ -130,11 +131,25 @@ func (f *fixture) reloads() int {
 
 func TestConnectAndMeasure(t *testing.T) {
 	f := open(t, "tr")
+	hold := make(chan struct{})
+	release := sync.OnceFunc(func() { close(hold) })
+	t.Cleanup(release) // a failed test must not leave the connection hanging
+	f.tunnel.hold = hold
 	f.await("starts disconnected", f.stateIs("Bağlı değil"))
 	f.await("button ready", f.ready)
 	f.click(f.win.powerButtonControl)
 	f.await("shows connecting", f.stateIs("Bağlanıyor"))
-	f.click(f.win.powerButtonControl) // must be ignored while connecting
+	// Must be ignored while connecting. The tunnel is held and the click is sent, not posted:
+	// on a slow machine a posted one could arrive after the connection and rightly end it.
+	id, _, _ := user32.NewProc("GetDlgCtrlID").Call(f.win.powerButtonControl.hwnd)
+	_, _, _ = sendMessage.Call(f.win.hwnd, wmCommand, id, f.win.powerButtonControl.hwnd)
+	f.win.mu.Lock()
+	pending := f.win.facts.pending
+	f.win.mu.Unlock()
+	if pending != 1 {
+		t.Errorf("%d jobs while connecting, want only the first click's", pending)
+	}
+	release()
 	f.await("connects", func() bool { return windowText(f.win.titleText.hwnd) == "Bağlı" })
 	f.await("offers disconnect", func() bool { return f.ready() && windowText(f.win.powerButtonControl.hwnd) == langs["tr"].disconnect })
 	f.await("shows the exit", func() bool { return windowText(f.win.exitText.hwnd) == "Çıkış: Almanya" })
