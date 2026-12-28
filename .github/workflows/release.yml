@@ -165,6 +165,56 @@ jobs:
           $global:LASTEXITCODE = 0
           exit 0
 
+      # What most users go through: the published version, with its settings, replaced by this one.
+      - name: Upgrade test from the published release (settings kept, old runtime removed)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $app = Join-Path $env:ProgramFiles 'OzeVPN'
+          $cfg = Join-Path $env:LOCALAPPDATA 'OzeVPN\ozevpn.json'
+          $setupArgs = '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS="startup"'
+          function Start-Installed {
+            $proc = Start-Process -FilePath (Join-Path $app 'OzeVPN.exe') -ArgumentList '-no-browser','-no-tray','-silent','-addr','127.0.0.1:17780' -PassThru
+            $hz = $null
+            for ($i = 0; $i -lt 60 -and -not $hz; $i++) {
+              Start-Sleep -Milliseconds 500
+              try { $hz = Invoke-RestMethod -Uri 'http://127.0.0.1:17780/api/healthz' -TimeoutSec 3 } catch {}
+            }
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+            if (-not $hz -or -not $hz.ready) { throw "Installed OzeVPN is not ready" }
+          }
+
+          $previous = gh release view --repo $env:GITHUB_REPOSITORY --json tagName --jq .tagName
+          if ($previous -eq $env:GITHUB_REF_NAME) {
+            $previous = gh release list --repo $env:GITHUB_REPOSITORY --exclude-drafts --exclude-pre-releases --limit 2 --json tagName --jq '.[1].tagName'
+          }
+          if (-not $previous) { throw "No published release to upgrade from" }
+          gh release download $previous --repo $env:GITHUB_REPOSITORY --pattern 'OzeVPN-Setup.exe' --pattern 'OzeVPN-Setup.exe.sha256' --dir previous
+          if ($LASTEXITCODE -ne 0) { throw "Could not download $previous" }
+          $want = ((Get-Content previous\OzeVPN-Setup.exe.sha256) -split '\s+')[0]
+          if ((Get-FileHash previous\OzeVPN-Setup.exe -Algorithm SHA256).Hash -ne $want) { throw "$previous hash mismatch" }
+
+          $p = Start-Process -FilePath 'previous\OzeVPN-Setup.exe' -ArgumentList $setupArgs -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "$previous setup failed: $($p.ExitCode)" }
+          Start-Installed
+          $old = @(Get-ChildItem (Join-Path $app 'runtime') -Directory).Name
+          $settings = if (Test-Path $cfg) { Get-Content $cfg -Raw | ConvertFrom-Json -AsHashtable } else { @{} }
+          $settings['language'] = 'en'
+          New-Item -ItemType Directory -Force (Split-Path $cfg) | Out-Null
+          $settings | ConvertTo-Json -Depth 20 | Set-Content $cfg
+
+          $p = Start-Process -FilePath '.\dist\OzeVPN-Setup.exe' -ArgumentList $setupArgs -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Upgrade failed: $($p.ExitCode)" }
+          Start-Installed
+          $new = Get-FileHash (Join-Path $app 'OzeVPN.exe') -Algorithm SHA256
+          if ($new.Hash -ne (Get-FileHash dist\OzeVPN.exe -Algorithm SHA256).Hash) { throw "OzeVPN.exe was not replaced" }
+          $runtimes = @(Get-ChildItem (Join-Path $app 'runtime') -Directory).Name
+          if ($runtimes.Count -ne 1) { throw "Old runtime left behind: old=$old now=$runtimes" }
+          if ((Get-Content $cfg -Raw | ConvertFrom-Json).language -ne 'en') { throw "Settings were lost in the upgrade" }
+          Write-Output "UPGRADE_TEST_PASS from=$previous"
+
       - name: Sign release artifacts with Sigstore Cosign (keyless OIDC)
         if: startsWith(github.ref, 'refs/tags/v') && github.event.repository.private == false
         shell: pwsh
@@ -291,6 +341,20 @@ jobs:
           cp android/app/build/outputs/apk/release/app-universal-release.apk android-dist/OzeVPN-Android-universal.apk
           (cd android-dist && sha256sum OzeVPN-Android-arm64.apk OzeVPN-Android-universal.apk > OzeVPN-Android.sha256)
           cat android-dist/OzeVPN-Android.sha256
+
+      # Android refuses an update signed with another certificate, so a wrong key must not ship.
+      - name: Check the APK signing certificate
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          want="$(grep -m1 -oE '([0-9A-F]{2}:){31}[0-9A-F]{2}' README.md | tr -d ':' | tr 'A-F' 'a-f')"
+          signer="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -1)"
+          for f in android-dist/*.apk; do
+            got="$("${signer}" verify --print-certs "${f}" | sed -n 's/.*certificate SHA-256 digest: //p' | sort -u)"
+            if [ -z "${want}" ] || [ "${got}" != "${want}" ]; then
+              echo "::error::${f} is signed with '${got}', expected '${want}'"
+              exit 1
+            fi
+          done
 
       - name: Sign Android APKs with Sigstore Cosign and upload to Release
         if: startsWith(github.ref, 'refs/tags/v')
