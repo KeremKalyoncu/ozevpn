@@ -21,7 +21,7 @@ import (
 )
 
 // AppVersion is the current OzeVPN semantic version (overrideable via -ldflags).
-var AppVersion = "v6.7.0"
+var AppVersion = "v27.1.0"
 
 const (
 	latestReleaseAPI = "https://api.github.com/repos/KeremKalyoncu/ozevpn/releases/latest"

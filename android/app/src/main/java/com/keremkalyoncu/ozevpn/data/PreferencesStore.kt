@@ -26,6 +26,16 @@ data class WarpProfile(
     val lastProbedEpochSec: Long = 0L,
 )
 
+enum class ThemeChoice(val key: String) {
+    SYSTEM("system"),
+    DARK("dark"),
+    LIGHT("light");
+
+    companion object {
+        fun fromKey(k: String?): ThemeChoice = entries.firstOrNull { it.key == k } ?: SYSTEM
+    }
+}
+
 class PreferencesStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
@@ -47,6 +57,25 @@ class PreferencesStore(context: Context) {
 
     fun saveExitCountry(code: String) {
         prefs.edit().putString(KEY_EXIT_COUNTRY, code.takeIf { TorExit.isValid(it) }.orEmpty()).apply()
+    }
+
+    /** "" follows the system. */
+    fun loadLanguage(): String = prefs.getString(KEY_LANGUAGE, "").orEmpty()
+
+    fun saveLanguage(tag: String) {
+        prefs.edit().putString(KEY_LANGUAGE, tag).apply()
+    }
+
+    fun loadTheme(): ThemeChoice = ThemeChoice.fromKey(prefs.getString(KEY_THEME, null))
+
+    fun saveTheme(theme: ThemeChoice) {
+        prefs.edit().putString(KEY_THEME, theme.key).apply()
+    }
+
+    fun loadAdvancedView(): Boolean = prefs.getBoolean(KEY_ADVANCED_VIEW, false)
+
+    fun saveAdvancedView(advanced: Boolean) {
+        prefs.edit().putBoolean(KEY_ADVANCED_VIEW, advanced).apply()
     }
 
     fun loadWarpProfile(): WarpProfile? {
@@ -149,6 +178,9 @@ class PreferencesStore(context: Context) {
         private const val KEY_MODE = "routing_mode"
         private const val KEY_ADBLOCK = "ad_block_enabled"
         private const val KEY_EXIT_COUNTRY = "tor_exit_country"
+        private const val KEY_LANGUAGE = "ui_language"
+        private const val KEY_THEME = "ui_theme"
+        private const val KEY_ADVANCED_VIEW = "ui_advanced_view"
         private const val KEY_WARP_PROFILE = "warp_wg_profile_v1"
         private const val KEYSTORE_PROVIDER = "AndroidKeyStore"
         private const val KEYSTORE_ALIAS = "ozevpn_warp_wg_key_v1"

@@ -1,0 +1,7 @@
+v27.1.0 — A new look on Android and Windows
+
+- New design: the lynx is the connect button, with a simple and an advanced view.
+- Light and dark theme; Turkish and English.
+- A card shows which way your traffic goes.
+- Access test results open in their own window; errors say what to do.
+- Install over the old version: your settings stay.

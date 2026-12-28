@@ -4,11 +4,14 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
-## [6.7.0] - Yayımlanmadı
+## [27.1.0] - Yayımlanmadı
 
-> Android: işlevsel değişiklik yok; sürüm numarası masaüstü ile hizalandı.
+> Sürüm numarası artık çıkış tarihini gösterir: `yıl.ay.sıra` (27.1.0 = 2027 Ocak, ilk sürüm). Önceki sürüm 6.6.0.
+
+> Windows ve Android birlikte yenilendi. Eski sürümün üstüne kurulur, ayarlar korunur.
 
 ### Added
+- **Android:** Uygulama Windows penceresinin tasarımına geçti: ortada bağlan düğmesi olan vaşak, Sade ve Gelişmiş görünüm, trafiğin hangi yoldan çıktığını gösteren kart, açık/koyu tema, Türkçe/İngilizce (varsayılan: telefonun dili ve teması). Bağlantı ayrıntılarında sunucu, gecikme, indirme, yükleme ve oturum toplamı yazar.
 - **Yeni ana pencere:** Sade görünümde vaşağın kendisi bağlan düğmesidir; altında uygulamaları yollar arasında sürükleyebildiğin şeritler durur ve boş yollar tek satırda toplanır. Gelişmiş görünümde web panelindeki bütün ayarlar, soldaki menüde altı bölümde; uygulama listesinde arama vardır. Türkçe/İngilizce, açık/koyu tema, klavye kısayolları. Ayrı bir program (`ozevpn-ui.exe`) olarak yönetici izni olmadan çalışır; kapanınca bellekte hiçbir şey bırakmaz (açıkken yaklaşık 90 MB). Microsoft Edge WebView2 ister; yoksa ya da açılamazsa eski yerel pencere açılır.
 - **Akışlar:** Site kurtarıcı, erişim ve hız testi, ölçülen yol ("neden bu yol?"), bağlantı sorunu tanısı ve güncelleme kartı.
 - **Kurulum sihirbazı:** Altı adım; bilgisayardaki desteklenen uygulamaları bulur ve her iznin ne için olduğunu yazar.
@@ -16,12 +19,13 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 - **Yeni uç:** `GET /api/apps/installed` yalnız katalog kimliklerini döndürür.
 
 ### Changed
+- Android: erişim testi sonuçları ekranın altında kalmıyor, kendi penceresinde açılır. Hata iletileri ne yapman gerektiğini söyler; teknik ayrıntı yalnız cihazın günlüğüne yazılır. Büyük yazı boyutunda kesilen metinler düzeltildi.
 - İlk kurulum ve güncelleme bildirimi artık yeni pencerede açılır; web paneli ve eski yerel pencere yedek olarak durur.
 - `OzeVPN.exe` yaklaşık 5 MB büyüdü (arayüz programı içine gömülü). Arayüz programı `ui/` altında ayrı bir Go modülüdür ve Wails v3.2.0 kullanır; çekirdek modülü bağımlılıksız kalır.
 
 ## [6.6.0] - 2026-12-24
 
-> Android: işlevsel değişiklik yok; sürüm numarası masaüstü ile hizalandı.
+> Windows ve Android birlikte yenilendi. Eski sürümün üstüne kurulur, ayarlar korunur.
 
 ### Added
 - **Yerel ana pencere:** OzeVPN artık tarayıcı yerine kendi Windows penceresini açar: vaşaklı bağlan düğmesi, durum ve süre, çıkış ülkesi, kapsam, canlı trafik, web gecikmesi (oyun ya da ses pingi değildir) ve renkli servis yolu kutucukları. Türkçe/İngilizcedir; Windows'un açık/koyu ve yüksek karşıtlık temasını izler, %100-%200 ölçekte keskin kalır, klavyeyle kullanılır ve durum değişikliklerini ekran okuyucuya duyurur. Pencere açıkken yaklaşık 15 MB bellek ekler, Edge paneli açıkken yaklaşık 330 MB tutuyordu. Öteki bütün ayarlar yerinde duruyor: **Diğer ayarlar** düğmesi eski paneli Edge'de açar. Kurulum sihirbazı ve güncelleme bildirimi de o panelde açılır.

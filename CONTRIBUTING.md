@@ -7,6 +7,10 @@ OzeVPN'e katkıda bulunmak istediğin için teşekkürler! Bu proje **sıfır ha
 2. **Standart Go Düzeni:** Giriş noktası `cmd/ozevpn`, iç paketler `internal/<domain>`, statik gömme kaynakları `assets/` ve `web/` altındadır.
 3. **Güvenlik Önce Gelir:** Yeni bir API uç noktası, özel sunucu ayrıştırıcısı veya ağ kuralı ekliyorsan mutlaka negatif güvenlik testlerini (`internal/server/server_test.go`, `internal/engine/engine_test.go`) birlikte ekle.
 
+## Sürüm Numarası ve Commit Mesajları
+- Sürüm numarası çıkış tarihini gösterir: `yıl.ay.sıra`. 2027 Ocak'ın ilk sürümü `27.1.0`, ikincisi `27.1.1`, Şubat'ın ilki `27.2.0`. Android `versionCode` aynı bilgiyi ikişer haneyle yazar (`270100`), yoksa 28.1 sayıca 27.12'nin altında kalır.
+- Commit mesajında ve PR başlığında sürüm numarası yazılmaz; numara yalnız etikette, GitHub Releases'ta ve `CHANGELOG.md` içinde durur. Örnek: `chore(release): prepare the next release`. Bunu denetleyen kancayı bir kez kur: `cp scripts/commit-msg.sh .git/hooks/commit-msg`.
+
 ## Pull Request Öncesi Zorunlu Kontroller
 ```powershell
 gofmt -l .

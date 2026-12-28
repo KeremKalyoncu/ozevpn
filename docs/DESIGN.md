@@ -1,11 +1,12 @@
 # OzeVPN — Arayüz Tasarım Sistemi (`docs/DESIGN.md`)
 
-OzeVPN'in iki yüzeyi vardır ve ikisi aynı görsel dili kullanır:
+OzeVPN'in yüzeyleri aynı görsel dili kullanır:
 
 | Yüzey | Kod | İçerik |
 | :--- | :--- | :--- |
 | Yerel ana pencere | `internal/panel` (Direct2D/DirectWrite + Win32 denetimleri) | Bağlan/kes, durum, servis yolları |
 | Web paneli ("Diğer ayarlar") | `web/` | Öteki bütün ayarlar, kurulum sihirbazı, güncelleme |
+| Android uygulaması | `android/app/src/main/java/com/keremkalyoncu/ozevpn/ui` (Compose) | Sade ve Gelişmiş görünüm; renkler `web/app/app.css` ile aynı, `ui/theme/Theme.kt` içinde |
 
 Renkte tek kaynak `web/style.css` dosyasıdır; `internal/panel/scene_windows.go` içindeki `darkPalette` ve `lightPalette` ondan alınır. Bir token değişirse iki dosya ve bu tablo birlikte güncellenir.
 

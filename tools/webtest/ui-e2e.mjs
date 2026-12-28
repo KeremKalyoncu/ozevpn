@@ -10,6 +10,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import literal from './e2e/literal.mjs';
 import wizard from './e2e/wizard.mjs';
 import worst from './e2e/worst.mjs';
 import scenario from './e2e/scenario.mjs';
@@ -71,7 +72,11 @@ async function page(port) {
   const errors = [];
   ws.addEventListener('message', (event) => {
     const m = JSON.parse(event.data);
-    if (m.id) waiting.get(m.id)?.(m);
+    const settle = waiting.get(m.id);
+    if (typeof settle === 'function') {
+      waiting.delete(m.id);
+      settle(m);
+    }
     if (m.method === 'Runtime.exceptionThrown') {
       errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
     }
@@ -115,9 +120,9 @@ async function page(port) {
       right: () => key('ArrowRight', 'ArrowRight', 39),
       alt: (letter) => key(letter, `Key${letter.toUpperCase()}`, letter.toUpperCase().charCodeAt(0), 1),
     },
-    choose: (selector, value) => js(`(() => { const n = document.querySelector(${JSON.stringify(selector)}); n.value = ${JSON.stringify(value)}; n.dispatchEvent(new Event('change', { bubbles: true })); })()`),
-    text: (selector) => js(`document.querySelector(${JSON.stringify(selector)})?.textContent`),
-    click: (selector) => js(`document.querySelector(${JSON.stringify(selector)}).click()`),
+    choose: (selector, value) => js(`(() => { const n = document.querySelector(${literal(selector)}); n.value = ${literal(value)}; n.dispatchEvent(new Event('change', { bubbles: true })); })()`),
+    text: (selector) => js(`document.querySelector(${literal(selector)})?.textContent`),
+    click: (selector) => js(`document.querySelector(${literal(selector)}).click()`),
     shot: async (name) => {
       const { data: png } = await send('Page.captureScreenshot');
       fs.writeFileSync(path.join(shots, `${name}.png`), Buffer.from(png, 'base64'));

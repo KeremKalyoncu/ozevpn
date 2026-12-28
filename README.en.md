@@ -45,7 +45,7 @@ OzeVPN is a VPN client for people whose connection blocks or throttles everyday 
 | Kill switch (WFP) | Yes | No |
 | Home network sharing (off by default) | Yes | No |
 | Your own server (VLESS, WireGuard) | Yes | No |
-| Live speed readout | Yes | No |
+| Live speed readout | Yes | Yes |
 | Quick Settings tile | No | Yes |
 
 </details>
@@ -55,8 +55,8 @@ OzeVPN is a VPN client for people whose connection blocks or throttles everyday 
 <div align="center">
   <img src="docs/screenshots/app-en.png" alt="OzeVPN main window on Windows: connection status and the route of each app" width="88%">
   <br><br>
-  <img src="docs/screenshots/android-v62-idle.png" alt="OzeVPN on Android, ready" width="270">
-  <img src="docs/screenshots/android-v62-connected.png" alt="OzeVPN on Android, connected" width="270">
+  <img src="docs/screenshots/android-en-simple.png" alt="OzeVPN on Android, simple view: connected" width="270">
+  <img src="docs/screenshots/android-en-advanced.png" alt="OzeVPN on Android, advanced view" width="270">
 </div>
 
 ## Routes
@@ -87,7 +87,9 @@ OzeVPN runs only with administrator rights and does not start without them. To r
 
 In the window that opens you connect and drag apps to pick their routes. Mode, DNS, Kill Switch and everything else are in the **Advanced** view of the same window. It is drawn with Microsoft Edge WebView2 (preinstalled on Windows 11); without it the older small window opens.
 
-**Android 10+ (no root):** download `OzeVPN-Android-arm64.apk` from the same page (`OzeVPN-Android-universal.apk` if unsure).
+**Android 10+ (no root):** download `OzeVPN-Android-arm64.apk` from the same page (`OzeVPN-Android-universal.apk` if unsure). On the first install the phone asks to allow apps from this source.
+
+**Updating:** install the new version over the old one; your settings stay and there is no need to uninstall. On Windows the update card in the app does the same.
 
 **Winget:** the submission is [in review](https://github.com/microsoft/winget-pkgs/pull/491333) and not published yet.
 

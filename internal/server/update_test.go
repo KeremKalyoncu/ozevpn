@@ -21,6 +21,8 @@ func TestCompareSemVer(t *testing.T) {
 		{"v6.2.0", "v6.1.9", 1},
 		{"6.1.2", "v6.1.10", -1},
 		{"v6.1.2-rc1", "v6.1.2", 0},
+		{"v6.6.0", "v27.1.0", -1}, // installed copies must be offered the date-based versions
+		{"v27.12.0", "v28.1.0", -1},
 	}
 	for _, tc := range cases {
 		if got := compareSemVer(tc.a, tc.b); got != tc.want {

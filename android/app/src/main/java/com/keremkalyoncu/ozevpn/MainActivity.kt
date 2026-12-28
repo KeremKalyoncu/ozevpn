@@ -1,6 +1,7 @@
 package com.keremkalyoncu.ozevpn
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -12,24 +13,56 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.keremkalyoncu.ozevpn.core.AppLocale
 import com.keremkalyoncu.ozevpn.core.ConnectivityTester
 import com.keremkalyoncu.ozevpn.core.TorExit
 import com.keremkalyoncu.ozevpn.core.UpdateChecker
 import com.keremkalyoncu.ozevpn.data.PreferencesStore
 import com.keremkalyoncu.ozevpn.data.RoutingMode
+import com.keremkalyoncu.ozevpn.data.ThemeChoice
 import com.keremkalyoncu.ozevpn.data.TunnelPhase
 import com.keremkalyoncu.ozevpn.data.TunnelStateHolder
+import com.keremkalyoncu.ozevpn.ui.OzeActions
 import com.keremkalyoncu.ozevpn.ui.OzeVpnScreen
+import com.keremkalyoncu.ozevpn.ui.UiPrefs
 import com.keremkalyoncu.ozevpn.ui.theme.OzeVpnTheme
 import com.keremkalyoncu.ozevpn.vpn.OzeVpnService
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private lateinit var store: PreferencesStore
+    private var uiPrefs by mutableStateOf(UiPrefs(false, ThemeChoice.SYSTEM, AppLocale.SYSTEM))
+
+    private val actions = OzeActions(
+        togglePower = ::toggleVpn,
+        selectMode = ::updateMode,
+        setAdBlock = ::updateAdBlock,
+        selectExitCountry = ::updateExitCountry,
+        runProbe = ::runLiveProbe,
+        openUpdate = ::openUpdateUrl,
+        setAdvanced = { advanced ->
+            store.saveAdvancedView(advanced)
+            uiPrefs = uiPrefs.copy(advanced = advanced)
+        },
+        setTheme = { theme ->
+            store.saveTheme(theme)
+            uiPrefs = uiPrefs.copy(theme = theme)
+        },
+        setLanguage = { tag ->
+            if (tag != uiPrefs.language) {
+                store.saveLanguage(tag)
+                recreate() // attachBaseContext applies the new language
+            }
+        },
+    )
 
     private val vpnConsentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -39,7 +72,7 @@ class MainActivity : ComponentActivity() {
                 TunnelStateHolder.update {
                     it.copy(
                         phase = TunnelPhase.DISCONNECTED,
-                        statusDetail = "VPN bağlantısı için tek seferlik Android izni gereklidir",
+                        statusDetail = getString(R.string.need_permission),
                     )
                 }
             }
@@ -48,13 +81,14 @@ class MainActivity : ComponentActivity() {
     private val notifPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* optional */ }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase, PreferencesStore(newBase).loadLanguage()))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-        )
         store = PreferencesStore(this)
+        uiPrefs = UiPrefs(store.loadAdvancedView(), store.loadTheme(), store.loadLanguage())
         TunnelStateHolder.update {
             it.copy(
                 mode = store.loadMode(),
@@ -65,17 +99,15 @@ class MainActivity : ComponentActivity() {
         requestNotifPermissionIfNeeded()
 
         setContent {
-            OzeVpnTheme {
+            val dark = when (uiPrefs.theme) {
+                ThemeChoice.SYSTEM -> isSystemInDarkTheme()
+                ThemeChoice.DARK -> true
+                ThemeChoice.LIGHT -> false
+            }
+            LaunchedEffect(dark) { styleSystemBars(dark) }
+            OzeVpnTheme(dark) {
                 val snapshot by TunnelStateHolder.state.collectAsStateWithLifecycle()
-                OzeVpnScreen(
-                    snapshot = snapshot,
-                    onTogglePower = { toggleVpn() },
-                    onSelectMode = { mode -> updateMode(mode) },
-                    onToggleAdBlock = { enabled -> updateAdBlock(enabled) },
-                    onSelectExitCountry = { code -> updateExitCountry(code) },
-                    onRunProbe = { runLiveProbe() },
-                    onOpenUpdate = { url -> openUpdateUrl(url) },
-                )
+                OzeVpnScreen(snapshot, uiPrefs, actions)
             }
         }
 
@@ -93,6 +125,12 @@ class MainActivity : ComponentActivity() {
                 toggleVpn()
             }
         }
+    }
+
+    private fun styleSystemBars(dark: Boolean) {
+        val clear = android.graphics.Color.TRANSPARENT
+        val style = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     private fun toggleVpn() {

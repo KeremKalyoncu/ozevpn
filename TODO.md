@@ -1,6 +1,6 @@
 # TODO
 
-- Android README screenshots are from v6.2; retake them from a phone.
+- Android has no per-app routes, site rescue or DPI bypass, unlike Windows (left out of 27.1.0 on purpose).
 - Short drops: a network change now restarts sing-box (`routeWatch` in `internal/engine/netsig.go`). Still open: a NAT remap by the router or the provider is invisible to the PC and takes the 15 s WireGuard timer; connections without an IPv4 gateway (some PPP/mobile adapters) are not watched. Not yet tried on a real adapter change or with the Kill Switch on (needs an elevated run).
 - `gracefulExit` closes the server first, so the last `disconnect`/`child_exit` events may be missing from the log.
 - Tests that call `EmergencyReset`/`Stop` switch off the real Windows proxy setting of the current user; inject it like the kill switch.
@@ -23,3 +23,4 @@
 - `site/` npm packages are not watched: add an `npm` entry for `/site` to `.github/dependabot.yml`.
 - ozevpn.tech shows no Android screenshot; add one after the Android redesign.
 - [ ] `TestNewTextDoesNotFlash` (`internal/panel/panel_windows_test.go`) is flaky on the CI runner: it passed on ac3fac1 and timed out on 5ad59fd, which only changed this file. Suspect, not proven: `GetPixel` returns `CLR_INVALID` for a covered window and `bright()` reads that as white.
+- Windows window at phone width: the selected tab can stay cut off at the right edge (Network and privacy).

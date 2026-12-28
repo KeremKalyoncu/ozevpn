@@ -1,7 +1,7 @@
 # OzeVPN — Mimari Karar Kaydı (ADR)
 
 ## ADR-001: Tek Binary Go Monoliti + Gömülü Vanilla Web UI
-> v6.7 ile ana pencere ayrı bir programdır (ADR-016); yerel pencere (ADR-011) ve web paneli yedek olarak duruyor.
+> v27.1 ile ana pencere ayrı bir programdır (ADR-016); yerel pencere (ADR-011) ve web paneli yedek olarak duruyor.
 
 - **Karar:** Electron/Chromium yerine Go standart kütüphanesi + `//go:embed web/*` kullanıldı.
 - **Gerekçe:** Düşük RAM kullanımı, `<200 ms` başlangıç süresi, `0` üçüncü parti Go/npm bağımlılığı (sıfır tedarik zinciri şişkinliği).

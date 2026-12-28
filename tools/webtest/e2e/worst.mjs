@@ -1,5 +1,7 @@
 // The longest realistic values on every screen, at both widths and in both languages: nothing may
 // push the window sideways or past a card.
+import literal from './literal.mjs';
+
 export default async function worst(p, check, { core }) {
   const knobs = (value) => fetch(`${core}/fake`, { method: 'POST', body: JSON.stringify(value) });
   const post = (change) => p.js(`(async () => {
@@ -62,6 +64,6 @@ export default async function worst(p, check, { core }) {
   await knobs({});
   await p.width(0);
   await p.js(`fetch('/api/disconnect', { method: 'POST' })`);
-  await post(`(c) => Object.assign(c, { custom_bypass: ${JSON.stringify(before.custom_bypass ?? [])}, custom_tunnel: ${JSON.stringify(before.custom_tunnel ?? [])}, custom_bypass_apps: ${JSON.stringify(before.custom_bypass_apps ?? [])} })`);
+  await post(`(c) => Object.assign(c, { custom_bypass: ${literal(before.custom_bypass ?? [])}, custom_tunnel: ${literal(before.custom_tunnel ?? [])}, custom_bypass_apps: ${literal(before.custom_bypass_apps ?? [])} })`);
   await reload();
 }

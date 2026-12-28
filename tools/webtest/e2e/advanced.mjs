@@ -2,6 +2,7 @@
 // control, then read what the core stored.
 import fs from 'node:fs';
 import path from 'node:path';
+import literal from './literal.mjs';
 
 export default async function advanced(p, check, { core, tmp }) {
   const config = () => p.js(`fetch('/api/config').then((r) => r.json())`);
@@ -64,7 +65,7 @@ export default async function advanced(p, check, { core, tmp }) {
     JSON.stringify([(await config()).service_routes, await p.js(`document.querySelector('#route-discord').value`)]));
 
   const rowsShown = () => p.js(`[...document.querySelectorAll('#panel-apps .field')].filter((n) => n.checkVisibility()).map((n) => n.querySelector('select').id).join()`);
-  const search = async (text) => p.js(`(() => { const n = document.querySelector('#appSearch'); n.value = ${JSON.stringify(text)}; n.dispatchEvent(new Event('input')); })()`);
+  const search = async (text) => p.js(`(() => { const n = document.querySelector('#appSearch'); n.value = ${literal(text)}; n.dispatchEvent(new Event('input')); })()`);
   await search('İNST');
   check('uygulama araması', await rowsShown() === 'route-instagram', await rowsShown());
   await search('zzz');
@@ -77,7 +78,7 @@ export default async function advanced(p, check, { core, tmp }) {
   await p.click('#panel-sites input[role=switch]');
   check('hazır grup yazılır', await stored(`c.bypass_presets[0].enabled === ${!preset.enabled}`));
   const add = async (field, value) => {
-    await p.js(`document.querySelector('#add-${field}').value = ${JSON.stringify(value)}`);
+    await p.js(`document.querySelector('#add-${field}').value = ${literal(value)}`);
     await p.js(`document.querySelector('#add-${field}').focus()`);
     await p.press.enter();
   };

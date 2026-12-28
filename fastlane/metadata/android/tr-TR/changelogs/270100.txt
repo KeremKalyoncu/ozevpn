@@ -1,0 +1,7 @@
+v27.1.0 — Android ve Windows'ta yeni görünüm
+
+- Yeni tasarım: bağlan düğmesi vaşağın kendisi; Sade ve Gelişmiş görünüm.
+- Açık ve koyu tema, Türkçe ve İngilizce.
+- Trafiğinin hangi yoldan çıktığını gösteren kart.
+- Erişim testi sonuçları kendi penceresinde; hatalar ne yapacağını söyler.
+- Eski sürümün üstüne kur: ayarların kalır.

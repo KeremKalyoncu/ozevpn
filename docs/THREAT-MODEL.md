@@ -55,7 +55,7 @@ flowchart LR
 | **D — Denial of Service** | Kontrol API & Alt Süreçler | İstek seli, `sing-box`/`tor` çökmesi, uyku/ağ değişimi | `withRateLimit`, `withConcurrencyLimit`, `sing-box` + `tor` Watchdog (5s→60s backoff), `WM_POWERBROADCAST`, 2 MB log tavanı | Kasıtlı ağ kesintisinde Kill Switch aktifken internet kasıtlı bloke kalır |
 | **E — Elevation of Privilege** | Yönetici `OzeVPN.exe` Süreci | Düşük yetkili süreçten Admin API kontrolü veya güvensiz outbound enjeksiyonu | 256-bit IPC token + sıkı outbound allowlist + plaintext VLESS/SOCKS5 & `tls.insecure` reddi; yönetici görevleri ve motor dosyaları yalnız Program Files'ta (kullanıcı yazamaz), görev XML'i `%TEMP%` yerine korumalı klasörde; `.in` çalışma klasörü araması yok; panel tarayıcısı yöneticisiz açılır; yerel pencere yönetici sürecindedir, düşük yetkili süreçten kabul ettiği tek pencere iletisi "paneli aç"tır; ana pencere (`ozevpn-ui.exe`) hiçbir zaman yönetici olarak başlatılmaz, yalnız izin listesindeki uçları iletir ve anahtarı sayfaya vermez | UI ve motor tek süreçtedir; tam servis ayrımı taşınabilir tek-EXE tasarımıyla takas edilmiştir |
 
-## 4. Arayüz programı (v6.7)
+## 4. Arayüz programı (v27.1)
 - Aynı kullanıcıdaki kötü amaçlı yazılım `runtime\bin\ozevpn-ui.exe` dosyasını ya da sürecini değiştirebilir; program yetkisiz çalıştığı ve anahtar zaten o kullanıcıya açık olduğu için ek yetki kazanmaz. Dosya her çekirdek açılışında gömülü arşivle SHA-256 olarak karşılaştırılır.
 - Sayfa yalnız gömülü dosyalardan gelir (`default-src 'self'`, `innerHTML` yok); dış bağlantı içermez.
 - WebView2 bir Microsoft bileşenidir ve sistemden güncellenir; kendi güvenliği bu modelin dışındadır.

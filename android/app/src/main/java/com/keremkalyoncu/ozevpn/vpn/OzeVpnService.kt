@@ -16,14 +16,19 @@ import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.service.quicksettings.TileService
+import android.util.Log
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import com.keremkalyoncu.ozevpn.MainActivity
 import com.keremkalyoncu.ozevpn.R
+import com.keremkalyoncu.ozevpn.core.AppLocale
 import com.keremkalyoncu.ozevpn.core.ConnectivityTester
 import com.keremkalyoncu.ozevpn.core.EndpointRacer
+import com.keremkalyoncu.ozevpn.core.Format
 import com.keremkalyoncu.ozevpn.core.SingBoxConfigBuilder
 import com.keremkalyoncu.ozevpn.core.TorCountry
 import com.keremkalyoncu.ozevpn.core.TorExit
+import com.keremkalyoncu.ozevpn.core.TunnelException
 import com.keremkalyoncu.ozevpn.core.WarpRegistrar
 import com.keremkalyoncu.ozevpn.data.PreferencesStore
 import com.keremkalyoncu.ozevpn.data.RoutingMode
@@ -89,7 +94,7 @@ class OzeVpnService : VpnService() {
                 }
             }
             else -> {
-                promoteForeground("Bağlanıyor...", "Anadolu Vaşağı şifreli tüneli hazırlıyor")
+                promoteForeground(str(R.string.notif_connecting), str(R.string.notif_preparing))
                 scope.launch {
                     opMutex.withLock {
                         teardownLocked(stopServiceAfter = false)
@@ -130,7 +135,7 @@ class OzeVpnService : VpnService() {
                 webExitCountry = "",
                 mode = mode,
                 adBlockEnabled = adBlock,
-                statusDetail = "Cloudflare WARP anahtarı hazırlanıyor...",
+                statusDetail = str(R.string.step_key),
                 lastError = "",
                 uptimeSec = 0,
                 rxBytes = 0,
@@ -144,7 +149,7 @@ class OzeVpnService : VpnService() {
         try {
             val singBoxBin = File(applicationInfo.nativeLibraryDir, "libsingbox.so")
             if (!singBoxBin.exists()) {
-                throw IllegalStateException("sing-box motoru (libsingbox.so) pakette bulunamadı")
+                throw TunnelException(R.string.err_engine, "libsingbox.so missing")
             }
 
             // Tor bootstraps in parallel with WARP registration and the endpoint race.
@@ -154,7 +159,7 @@ class OzeVpnService : VpnService() {
                         tor.start(exitCountry, TOR_BOOTSTRAP_TIMEOUT_MS) { pct ->
                             if (TunnelStateHolder.current().phase == TunnelPhase.CONNECTING) {
                                 TunnelStateHolder.update {
-                                    it.copy(statusDetail = "$exitName çıkışı hazırlanıyor (Tor %$pct)...")
+                                    it.copy(statusDetail = str(R.string.step_exit_pct, exitName, pct))
                                 }
                             }
                         }
@@ -162,10 +167,12 @@ class OzeVpnService : VpnService() {
                 }
             } else null
 
-            var profile = WarpRegistrar.ensureProfile(store)
+            var profile = runCatching { WarpRegistrar.ensureProfile(store) }.getOrElse {
+                throw TunnelException(R.string.err_register, "WARP registration failed", it)
+            }
 
             TunnelStateHolder.update {
-                it.copy(statusDetail = "8 WARP sunucusu yarıştırılıyor (en düşük ping)...")
+                it.copy(statusDetail = str(R.string.step_race))
             }
             val race = EndpointRacer.selectBestEndpoint(singBoxBin, cacheDir, profile)
             if (race != null) {
@@ -189,11 +196,11 @@ class OzeVpnService : VpnService() {
             }
 
             TunnelStateHolder.update {
-                it.copy(statusDetail = "Şifreli WireGuard (TCP+UDP) tüneli başlatılıyor...")
+                it.copy(statusDetail = str(R.string.step_tunnel))
             }
 
             val torOk = torJob?.let {
-                TunnelStateHolder.update { s -> s.copy(statusDetail = "$exitName çıkışı hazırlanıyor (Tor)...") }
+                TunnelStateHolder.update { s -> s.copy(statusDetail = str(R.string.step_exit, exitName)) }
                 it.await()
             } ?: false
             if (!torOk) tor.stop()
@@ -222,7 +229,7 @@ class OzeVpnService : VpnService() {
             runCatching { builder.addDisallowedApplication(packageName) }
 
             val pfd = builder.establish()
-                ?: throw IllegalStateException("Android VPN izni alınamadı veya başka bir VPN aktif")
+                ?: throw TunnelException(R.string.err_permission, "VpnService.establish returned null")
             tunPfd = pfd
 
             val hevYamlFile = File(filesDir, "hev-tunnel.yml")
@@ -230,7 +237,7 @@ class OzeVpnService : VpnService() {
 
             val started = TProxyService.TProxyStartService(hevYamlFile.absolutePath, pfd.fd)
             if (!started) {
-                throw IllegalStateException("TUN köprüsü (hev-socks5-tunnel) başlatılamadı")
+                throw TunnelException(R.string.err_engine, "hev-socks5-tunnel did not start")
             }
 
             connectedAtMs = System.currentTimeMillis()
@@ -243,11 +250,7 @@ class OzeVpnService : VpnService() {
             TunnelStateHolder.update {
                 it.copy(
                     phase = TunnelPhase.CONNECTED,
-                    statusDetail = when {
-                        torOk -> "Web: $exitName (Tor) · Oyun ve Discord: hızlı tünel"
-                        exitCountry.isNotEmpty() -> "$exitName çıkışı kurulamadı — web hızlı tünelden"
-                        else -> "Discord (UDP) · Roblox · Tüm İnternet Aktif"
-                    },
+                    statusDetail = "",
                     webExitCountry = if (torOk) exitCountry else "",
                     exitColo = colo,
                     exitCountry = country,
@@ -256,8 +259,7 @@ class OzeVpnService : VpnService() {
                     lastError = "",
                 )
             }
-            val notifTitle = buildNotifTitle(colo, rtt)
-            promoteForeground(notifTitle, "Discord, Roblox ve tüm internet korunuyor")
+            promoteForeground(buildNotifTitle(rtt), str(R.string.notif_active))
             requestTileSync()
 
             // Register physical network callback for seamless Wi-Fi <-> 4.5G/5G handover
@@ -269,11 +271,12 @@ class OzeVpnService : VpnService() {
             startStatsLoop()
         } catch (t: Throwable) {
             teardownLocked(stopServiceAfter = false)
-            val errMsg = t.message ?: "Bilinmeyen bağlantı hatası"
+            Log.e(TAG, "tunnel_start_failed", t)
+            val errMsg = str((t as? TunnelException)?.userMessage ?: R.string.err_generic)
             TunnelStateHolder.update {
                 it.copy(
                     phase = TunnelPhase.ERROR,
-                    statusDetail = "Bağlantı kurulamadı",
+                    statusDetail = "",
                     lastError = errMsg,
                 )
             }
@@ -325,9 +328,9 @@ class OzeVpnService : VpnService() {
 
         if (!waitForLocalPort(SingBoxConfigBuilder.LOCAL_MIXED_PORT, 3500L)) {
             val exited = !sbProc.isAlive
-            throw IllegalStateException(
-                if (exited) "sing-box motoru başlatılamadı (çıkış=${sbProc.exitValue()})"
-                else "Yerel tünel portu açılamadı"
+            throw TunnelException(
+                R.string.err_engine,
+                if (exited) "sing-box exited with ${sbProc.exitValue()}" else "local tunnel port did not open",
             )
         }
     }
@@ -345,11 +348,7 @@ class OzeVpnService : VpnService() {
             lastHealthyMs = System.currentTimeMillis()
             TunnelStateHolder.update {
                 it.copy(
-                    statusDetail = if (activeTorPort > 0) {
-                        "Web: ${countryName(it.webExitCountry)} (Tor) · Oyun ve Discord: hızlı tünel"
-                    } else {
-                        "Discord (UDP) · Roblox · Tüm İnternet Aktif"
-                    },
+                    statusDetail = "",
                     webExitCountry = if (activeTorPort > 0) it.webExitCountry else "",
                     lastError = "",
                 )
@@ -394,7 +393,7 @@ class OzeVpnService : VpnService() {
                     delay(1200L)
                     opMutex.withLock {
                         if (TunnelStateHolder.current().phase == TunnelPhase.CONNECTED) {
-                            bounceSingBoxLocked("Ağ geçişi algılandı — tünel tazeleniyor...")
+                            bounceSingBoxLocked(str(R.string.step_network))
                         }
                     }
                 }
@@ -432,11 +431,10 @@ class OzeVpnService : VpnService() {
                         if (TunnelStateHolder.current().phase == TunnelPhase.CONNECTED && watchdogRetries < MAX_WATCHDOG_RETRIES) {
                             watchdogRetries++
                             val backoffMs = 1500L * (1L shl (watchdogRetries - 1))
-                            TunnelStateHolder.update {
-                                it.copy(statusDetail = "Tünel motoru yeniden başlatılıyor ($watchdogRetries/$MAX_WATCHDOG_RETRIES)...")
-                            }
+                            val notice = str(R.string.step_recover, watchdogRetries, MAX_WATCHDOG_RETRIES)
+                            TunnelStateHolder.update { it.copy(statusDetail = notice) }
                             delay(backoffMs)
-                            recovered = bounceSingBoxLocked("Tünel motoru kurtarılıyor...")
+                            recovered = bounceSingBoxLocked(notice)
                         }
                         if (!recovered) {
                             teardownLocked(stopServiceAfter = true)
@@ -470,8 +468,8 @@ class OzeVpnService : VpnService() {
                 tick++
                 if (tick % 6 == 0) {
                     val snap = TunnelStateHolder.current()
-                    val title = buildNotifTitle(snap.exitColo, snap.rttMs)
-                    val body = "↓ ${formatRate(rxRate)} · ↑ ${formatRate(txRate)}"
+                    val title = buildNotifTitle(snap.rttMs)
+                    val body = "↓ ${Format.rate(rxRate)} · ↑ ${Format.rate(txRate)}"
                     if (title != lastNotifTitle || body != lastNotifBody) {
                         lastNotifTitle = title
                         lastNotifBody = body
@@ -502,7 +500,7 @@ class OzeVpnService : VpnService() {
             TunnelStateHolder.update {
                 it.copy(
                     phase = TunnelPhase.DISCONNECTED,
-                    statusDetail = "Hazır — Vaşağa dokun, Discord, Roblox ve tüm internete bağlan",
+                    statusDetail = "",
                     webExitCountry = "",
                     uptimeSec = 0,
                     rxBytesPerSec = 0,
@@ -548,7 +546,7 @@ class OzeVpnService : VpnService() {
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setContentIntent(openIntent)
-            .addAction(0, "Kes", stopIntent)
+            .addAction(0, str(R.string.notif_stop), stopIntent)
             .build()
     }
 
@@ -556,10 +554,10 @@ class OzeVpnService : VpnService() {
         val nm = getSystemService(NotificationManager::class.java) ?: return
         val ch = NotificationChannel(
             CHANNEL_ID,
-            getString(R.string.notif_channel_name),
+            str(R.string.notif_channel_name),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = getString(R.string.notif_channel_desc)
+            description = str(R.string.notif_channel_desc)
             setShowBadge(false)
         }
         nm.createNotificationChannel(ch)
@@ -586,25 +584,22 @@ class OzeVpnService : VpnService() {
         return false
     }
 
-    private fun buildNotifTitle(colo: String, rttMs: Int): String = when {
-        colo.isNotBlank() && rttMs > 0 -> "OzeVPN — Bağlı ($colo · ${rttMs} ms)"
-        colo.isNotBlank() -> "OzeVPN — Bağlı ($colo)"
-        else -> "OzeVPN — Bağlı (Anadolu Vaşağı)"
-    }
+    private fun buildNotifTitle(rttMs: Int): String =
+        if (rttMs > 0) str(R.string.notif_connected_ping, rttMs) else str(R.string.notif_connected)
+
+    /** The language can change while the service runs, so it is read on every use. */
+    private fun localized(): Context = AppLocale.wrap(this, store.loadLanguage())
+
+    private fun str(@StringRes id: Int, vararg args: Any): String = localized().getString(id, *args)
 
     private fun countryName(code: String): String =
-        if (code.isEmpty()) "" else TorCountry(code, 0).displayName()
-
-    private fun formatRate(bps: Long): String = when {
-        bps < 1024L -> "$bps B/s"
-        bps < 1024L * 1024L -> String.format("%.1f KB/s", bps / 1024.0)
-        else -> String.format("%.1f MB/s", bps / (1024.0 * 1024.0))
-    }
+        if (code.isEmpty()) "" else TorCountry(code, 0).displayName(localized().resources.configuration.locales[0])
 
     companion object {
         const val ACTION_START = "com.keremkalyoncu.ozevpn.ACTION_START"
         const val ACTION_STOP = "com.keremkalyoncu.ozevpn.ACTION_STOP"
         const val ACTION_RELOAD = "com.keremkalyoncu.ozevpn.ACTION_RELOAD"
+        private const val TAG = "OzeVPN"
         private const val CHANNEL_ID = "ozevpn_tunnel"
         private const val NOTIF_ID = 6201
         private const val MAX_WATCHDOG_RETRIES = 3

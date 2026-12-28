@@ -30,7 +30,8 @@ data class ProbeItem(
 
 data class TunnelSnapshot(
     val phase: TunnelPhase = TunnelPhase.DISCONNECTED,
-    val statusDetail: String = "Hazır — Vaşağa dokun, Discord, Roblox ve tüm internete bağlan",
+    /** Progress or notice text; blank when the phase alone says it all. */
+    val statusDetail: String = "",
     val mode: RoutingMode = RoutingMode.FULL,
     val adBlockEnabled: Boolean = true,
     val exitColo: String = "",

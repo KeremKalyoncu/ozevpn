@@ -1,13 +1,15 @@
 // The flows: each with its working, empty, failed and successful state.
+import literal from './literal.mjs';
+
 export default async function flows(p, check, { core }) {
   const knobs = (value) => fetch(`${core}/fake`, { method: 'POST', body: JSON.stringify(value) });
   const stored = (test) => p.until(`fetch('/api/config').then((r) => r.json()).then((c) => ${test})`);
-  const has = (selector) => p.until(`!!document.querySelector(${JSON.stringify(selector)})`);
-  const shows = (text) => p.until(`(document.querySelector('dialog[open]')?.textContent || '').includes(${JSON.stringify(text)})`);
-  const clickText = (scope, text) => p.js(`[...document.querySelectorAll('${scope} button')].find((b) => b.textContent === ${JSON.stringify(text)}).click()`);
+  const has = (selector) => p.until(`!!document.querySelector(${literal(selector)})`);
+  const shows = (text) => p.until(`(document.querySelector('dialog[open]')?.textContent || '').includes(${literal(text)})`);
+  const clickText = (scope, text) => p.js(`[...document.querySelectorAll('${scope} button')].find((b) => b.textContent === ${literal(text)}).click()`);
   const closeAll = () => p.js(`document.querySelectorAll('dialog').forEach((d) => d.close())`);
   const rescue = async (domain) => {
-    await p.js(`document.querySelector('#rescueDomain').value = ${JSON.stringify(domain)}; document.querySelector('#rescueDomain').focus()`);
+    await p.js(`document.querySelector('#rescueDomain').value = ${literal(domain)}; document.querySelector('#rescueDomain').focus()`);
     await p.press.enter();
   };
 
