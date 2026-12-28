@@ -133,6 +133,7 @@ go test -race -cover ./...
 
 <p>
   <a href="https://www.bestpractices.dev/projects/17200"><img src="https://www.bestpractices.dev/projects/17200/badge" alt="OpenSSF Best Practices"></a>
+  <a href="https://www.bestpractices.dev/projects/17200/baseline-1"><img src="https://www.bestpractices.dev/projects/17200/baseline" alt="OpenSSF Baseline"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/KeremKalyoncu/ozevpn"><img src="https://api.scorecard.dev/projects/github.com/KeremKalyoncu/ozevpn/badge" alt="OpenSSF Scorecard"></a>
   <a href="https://sonarcloud.io/summary/new_code?id=KeremKalyoncu_ozevpn"><img src="https://sonarcloud.io/api/project_badges/measure?project=KeremKalyoncu_ozevpn&metric=alert_status" alt="SonarCloud Quality Gate"></a>
   <a href="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml"><img src="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
@@ -143,7 +144,7 @@ go test -race -cover ./...
 </div>
 
 > [!NOTE]
-> The board shows the values on the measurement date; click a badge for the current result. Best Practices is a self-assessment and the others are automated tools. **There has been no independent penetration test**; applications were sent to OTF Security Lab and OSTIF. Windows files are not Authenticode-signed, so SmartScreen may warn you ([code signing policy](CODE_SIGNING_POLICY.md)).
+> The board shows the values on the measurement date; click a badge for the current result. Best Practices and Baseline are self-assessments and the others are automated tools. **There has been no independent penetration test**; applications were sent to OTF Security Lab and OSTIF. Windows files are not Authenticode-signed, so SmartScreen may warn you ([code signing policy](CODE_SIGNING_POLICY.md)).
 
 Verify what you downloaded:
 
