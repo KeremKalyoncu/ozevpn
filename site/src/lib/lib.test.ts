@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createDecipheriv, createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { scramble } from './cipher.ts';
 import { copy } from './copy.ts';
@@ -75,4 +76,10 @@ test('both languages have the same shape and no empty text', () => {
     for (const [key, value] of Object.entries(a)) walk(value, (b as Record<string, unknown>)[key], `${at}.${key}`);
   };
   walk(copy.tr, copy.en, 'copy');
+});
+
+test('the static page head matches the Turkish copy', () => {
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes(`<title>${copy.tr.title}</title>`));
+  assert.equal(html.split(`content="${copy.tr.description}"`).length - 1, 2);
 });

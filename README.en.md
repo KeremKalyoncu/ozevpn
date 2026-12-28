@@ -19,7 +19,7 @@
 
 </div>
 
-OzeVPN is a VPN client for people whose connection blocks or throttles everyday services such as chat, games and social media. It runs on your device and connects through Cloudflare WARP (WireGuard), Tor or your own server. The name joins the Turkish **"Öz"** (pure, unadorned) and **Oze** (a natural pass); the mascot is the Anatolian lynx.
+**Discord or Roblox blocked?** OzeVPN is a free, open-source VPN and DPI bypass that opens blocked or throttled services, on Windows and Android. It runs on your device and connects through Cloudflare WARP (WireGuard), Tor or your own server. The name joins the Turkish **"Öz"** (pure, unadorned) and **Oze** (a natural pass); the mascot is the Anatolian lynx.
 
 ## What it does
 
@@ -123,7 +123,7 @@ go test -race -cover ./...
 | Audit | What it looks at | Current result |
 | :--- | :--- | :--- |
 | OpenSSF Best Practices | Secure development criteria (self-assessed) | <a href="https://www.bestpractices.dev/projects/17200"><img src="https://www.bestpractices.dev/projects/17200/badge" alt="OpenSSF Best Practices"></a> |
-| OpenSSF Baseline | Baseline security criteria (self-assessed) | <a href="https://www.bestpractices.dev/projects/17200/baseline-1"><img src="https://www.bestpractices.dev/projects/17200/baseline" alt="OpenSSF Baseline"></a> |
+| OpenSSF Baseline | Baseline security criteria (self-assessed) | <a href="https://www.bestpractices.dev/projects/17200/baseline-2"><img src="https://www.bestpractices.dev/projects/17200/baseline" alt="OpenSSF Baseline"></a> |
 | OpenSSF Scorecard | Security settings and habits of the repository | <a href="https://scorecard.dev/viewer/?uri=github.com/KeremKalyoncu/ozevpn"><img src="https://api.scorecard.dev/projects/github.com/KeremKalyoncu/ozevpn/badge" alt="OpenSSF Scorecard"></a> |
 | SonarCloud | Code quality and security bugs | <a href="https://sonarcloud.io/summary/new_code?id=KeremKalyoncu_ozevpn"><img src="https://sonarcloud.io/api/project_badges/measure?project=KeremKalyoncu_ozevpn&metric=alert_status" alt="SonarCloud Quality Gate"></a> |
 | CodeQL | Vulnerability scan of the code | <a href="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml"><img src="https://github.com/KeremKalyoncu/ozevpn/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a> |

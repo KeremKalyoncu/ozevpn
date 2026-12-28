@@ -27,6 +27,7 @@ export function SmartNavbar() {
     ['#story', t.nav.story],
     ['#network', t.nav.network],
     ['#product', t.nav.product],
+    ['#maker', t.nav.maker],
     ['#faq', t.nav.faq],
   ] as const;
 
