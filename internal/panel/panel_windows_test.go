@@ -264,6 +264,12 @@ func TestKeyboard(t *testing.T) {
 // A STATIC control paints itself white the moment its text changes, without waiting for wmPaint.
 func TestNewTextDoesNotFlash(t *testing.T) {
 	f := open(t, "tr", Options{theme: "dark"})
+	// The pixels are read from the screen: a window in front (the console of a CI machine) would
+	// be measured instead. Topmost, without moving, resizing or activating.
+	const topmost, noSizeMoveActivate = ^uintptr(0), 0x0001 | 0x0002 | 0x0010
+	if ok, _, err := setWindowPos.Call(f.win.hwnd, topmost, 0, 0, 0, 0, noSizeMoveActivate); ok == 0 {
+		t.Fatal("cannot raise the window: ", err)
+	}
 	f.await("ready", f.ready)
 	corner := func(c *control) uint32 {
 		var r [4]int32
