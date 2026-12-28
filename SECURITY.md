@@ -44,3 +44,4 @@ Güvenlik açıklarını herkese açık Issue olarak açmayın. Lütfen GitHub'�
 - **Bildirim Kanalı:** https://github.com/KeremKalyoncu/ozevpn/security/advisories/new
 - **İlk Yanıt Süresi:** En geç **48 saat** içinde bildirim teyidi yapılır.
 - **Koordineli Açıklama (Coordinated Disclosure):** Kritik (P0/P1) sızıntı, Kill Switch, IPC ve kriptografi açıkları öncelikli yamanır; yama yayımlanana kadar (en fazla **90 gün**) sorumlu gizlilik uygulanır.
+- **Yayımlama:** Doğrulanan açıklar yama çıkınca [Security Advisories](https://github.com/KeremKalyoncu/ozevpn/security/advisories) sayfasında etkilenen sürümler ve çözümle birlikte duyurulur, `CHANGELOG.md` içinde de yazılır. Bildiren kişinin adı, kendisi aksini istemedikçe duyuruda yer alır.

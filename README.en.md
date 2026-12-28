@@ -188,7 +188,11 @@ See [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md), [docs/THREAT-MODEL.md]
 | [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) | Threat model |
 | [docs/VERIFICATION.md](docs/VERIFICATION.md) | Windows field verification report |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Operations and key rotation |
+| [docs/INTERFACES.md](docs/INTERFACES.md) | Local API, command line and other external interfaces |
+| [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | How dependencies are chosen and tracked |
 | [docs/DESIGN.md](docs/DESIGN.md) | Interface design system |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Roadmap |
+| [GOVERNANCE.md](GOVERNANCE.md) | Roles, decisions and access |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community rules |
 | [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) | Third-party licenses |
 

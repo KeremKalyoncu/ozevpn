@@ -29,5 +29,13 @@ node --test tools/webtest/web.test.mjs
 
 `-race` bir C derleyicisi (gcc) ister; yoksa `go test ./...` çalıştır, yarış denetimini CI yapar. `internal/panel` testleri ekranda kısa süre gerçek pencere açar.
 
+Aynı kontroller her pull request'te ve `main` dalına her birleştirmede GitHub Actions üzerinde yeniden çalışır.
+
+## Kabul Koşulları
+- Yeni özellik testiyle, hata düzeltmesi hatayı yakalayan bir testle gelir. Test yazılamıyorsa nedeni pull request'e yazılır.
+- Testler, `staticcheck`, `govulncheck` ve REUSE lisans kontrolü geçer.
+- Kod mevcut biçimi izler; istenmeyen yeniden düzenleme içermez. Yeni bağımlılık önce Issue'da konuşulur ([docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)).
+- Kullanıcının göreceği değişiklik `CHANGELOG.md` içine yazılır; arayüz metni Türkçe ve İngilizce eklenir.
+
 ## Güvenlik Açığı Bildirimi
 Güvenlik açıklarını herkese açık Issue olarak açmayın; lütfen [SECURITY.md](SECURITY.md) dosyasındaki yönergeyi izleyin.

@@ -194,7 +194,11 @@ Her sürümde yazılım malzeme listesi (`sbom.cdx.json`) bulunur.
 | [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) | Tehdit modeli |
 | [docs/VERIFICATION.md](docs/VERIFICATION.md) | Windows saha doğrulama raporu |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | İşletim ve anahtar yenileme |
+| [docs/INTERFACES.md](docs/INTERFACES.md) | Yerel API, komut satırı ve öteki dış arayüzler |
+| [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | Bağımlılıkların seçimi ve izlenmesi |
 | [docs/DESIGN.md](docs/DESIGN.md) | Arayüz tasarım sistemi |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Yol haritası |
+| [GOVERNANCE.md](GOVERNANCE.md) | Roller, kararlar ve erişim |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Topluluk kuralları |
 | [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) | Üçüncü parti lisansları |
 
