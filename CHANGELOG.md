@@ -19,6 +19,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 - **Yeni uç:** `GET /api/apps/installed` yalnız katalog kimliklerini döndürür.
 
 ### Changed
+- Windows penceresinde uygulamaların harfli kutuları yerine, her uygulamanın kendi renginde OzeVPN vaşağı var.
 - README sadeleşti: eski çizim logo kaldırıldı, görsellerde gerçek maskot ve sitenin yazı tipi var; özellikler, adımlar ve denetim sonuçları artık görsel değil metin.
 - Android: erişim testi sonuçları ekranın altında kalmıyor, kendi penceresinde açılır. Hata iletileri ne yapman gerektiğini söyler; teknik ayrıntı yalnız cihazın günlüğüne yazılır. Büyük yazı boyutunda kesilen metinler düzeltildi.
 - İlk kurulum ve güncelleme bildirimi artık yeni pencerede açılır; web paneli ve eski yerel pencere yedek olarak durur.

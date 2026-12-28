@@ -38,13 +38,14 @@ export function setText(node, text) {
   if (node.textContent !== text) node.textContent = text;
 }
 
-// A letter tile per app: the catalog ships no icons. Every colour keeps white text readable.
+// The lynx in each app's colour (app.css paints it): the catalog ships no icons. Two apps can share
+// a colour, so the name always stands beside it.
 const BADGES = {
   discord: '#5865f2', roblox: '#c8322b', telegram: '#1b78ab', x: '#33404f', instagram: '#b12d6f', youtube: '#c62217',
-  twitch: '#7a3fe0', wattpad: '#b9540b', spotify: '#137a39', riot: '#b91c3c', epic: '#4b5563', steam: '#1b6fa8', browsers: '#2563eb',
+  twitch: '#7a3fe0', wattpad: '#b9540b', spotify: '#137a39', riot: '#b91c3c', epic: '#4b5563', steam: '#1b6fa8', browsers: '#0d9488',
 };
-export function badge(id, name) {
-  const node = el('span', { className: 'badge', textContent: name.charAt(0), 'aria-hidden': 'true' });
+export function badge(id) {
+  const node = el('span', { className: 'badge', 'aria-hidden': 'true' });
   node.style.setProperty('--m', BADGES[id] || '#4b5563');
   return node;
 }

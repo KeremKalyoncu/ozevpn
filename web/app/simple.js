@@ -62,7 +62,7 @@ function chip(id, onShelf) {
   node.dataset.id = id;
   node.style.viewTransitionName = 'app-' + id;
   const name = appName(s);
-  const tile = badge(id, name);
+  const tile = badge(id);
   if (onShelf) {
     node.append(tile, '+ ' + name);
     node.setAttribute('aria-label', tr('add', { app: name }));

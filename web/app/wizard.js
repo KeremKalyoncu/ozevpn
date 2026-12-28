@@ -57,12 +57,12 @@ export async function openWizard() {
     permissions: () => [el('dl', { className: 'reasons' }, ...['admin', 'tray', 'autostart', 'data'].flatMap((name) => [
       el('dt', { t: `perm_${name}` }), el('dd', { t: `perm_${name}Why` })]))],
     apps: () => {
-      const names = view.services.filter((s) => found.includes(s.id)).map((s) => el('li', {}, badge(s.id, appName(s)), appName(s)));
+      const names = view.services.filter((s) => found.includes(s.id)).map((s) => el('li', {}, badge(s.id), appName(s)));
       return [el('p', { t: names.length ? 'appsFound' : 'appsNone' }), el('ul', { className: 'found' }, ...names)];
     },
     panel: () => {
       const chosen = panel ?? (found.length ? found : ['discord', 'roblox', 'browsers']);
-      const boxes = view.services.map((s) => ({ id: s.id, ...check([badge(s.id, appName(s)), appName(s)], chosen.includes(s.id)) }));
+      const boxes = view.services.map((s) => ({ id: s.id, ...check([badge(s.id), appName(s)], chosen.includes(s.id)) }));
       read = () => { panel = boxes.filter((b) => b.input.checked).map((b) => b.id); };
       return [el('p', { t: 'panelText' }), el('div', { className: 'picks' }, ...boxes.map((b) => b.node))];
     },
