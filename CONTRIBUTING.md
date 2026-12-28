@@ -11,6 +11,12 @@ OzeVPN'e katkıda bulunmak istediğin için teşekkürler! Bu proje **sıfır ha
 - Sürüm numarası çıkış tarihini gösterir: `yıl.ay.sıra`. 2027 Ocak'ın ilk sürümü `27.1.0`, ikincisi `27.1.1`, Şubat'ın ilki `27.2.0`. Android `versionCode` aynı bilgiyi ikişer haneyle yazar (`270100`), yoksa 28.1 sayıca 27.12'nin altında kalır.
 - Commit mesajında ve PR başlığında sürüm numarası yazılmaz; numara yalnız etikette, GitHub Releases'ta ve `CHANGELOG.md` içinde durur. Örnek: `chore(release): prepare the next release`. Bunu denetleyen kancayı bir kez kur: `cp scripts/commit-msg.sh .git/hooks/commit-msg`.
 
+## Katkı Gönderme Adımları
+1. Hata ya da öneri için [Issue](https://github.com/KeremKalyoncu/ozevpn/issues/new/choose) aç; soru ve fikirler için [Discussions](https://github.com/KeremKalyoncu/ozevpn/discussions) kullanılır. Büyük bir değişikliğe başlamadan önce orada konuş.
+2. Depoyu çatalla (fork), `main` üzerinden yeni bir dal aç ve değişikliği orada yap.
+3. Aşağıdaki kontrolleri çalıştır, sonra `main` dalına bir pull request aç; neyi neden değiştirdiğini yaz.
+4. Zorunlu CI kontrolleri geçince proje sahibi inceler ve birleştirir. Gönderdiğin kod GPL-3.0-or-later ile yayımlanır.
+
 ## Pull Request Öncesi Zorunlu Kontroller
 ```powershell
 gofmt -l .
