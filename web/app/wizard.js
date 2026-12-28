@@ -1,6 +1,6 @@
 // First run: six steps, each can be skipped. Nothing is written until "Finish"; routes change only
 // for the suggestions the user ticked.
-import { el, button, dialog, toast, tr, badge, appName } from './ui.js';
+import { el, button, dialog, toast, tr, badge, appName, warn } from './ui.js';
 import { view, call, post, save, fail, record, refresh, changed } from './store.js';
 import { withRoutes, stateKind, laneOf } from './logic.js';
 import { setPanelApps } from './simple.js';
@@ -20,14 +20,14 @@ export async function openWizard() {
   try {
     found = (await call('apps/installed')).installed;
   } catch (err) {
-    console.warn('apps', err.message);
+    warn('apps', err);
   }
   try {
     const status = await call('install/status');
     // A first run suggests starting with Windows; a later one shows what is set.
     resident = view.config?.setup_completed ? status.resident_enabled : true;
   } catch (err) {
-    console.warn('install', err.message);
+    warn('install', err);
   }
 
   let step = 0;

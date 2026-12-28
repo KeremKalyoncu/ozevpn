@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TEXT, t } from '../../web/app/i18n.js';
+import { warn } from '../../web/app/ui.js';
 import { withRoute, withRoutes, panelApps, suggestion, stateKind, canUse, duration, LANES, cleanDomain, fold, cleanApp, diagnosticReport, formatBytes, maskAddress, measuredRoute, diagnosis } from '../../web/app/logic.js';
 
 const services = [
@@ -97,4 +98,10 @@ test('search folds the Turkish and English forms of i together', () => {
   for (const [typed, name] of [['inst', 'Instagram'], ['İNST', 'instagram'], ['wattp', 'Wattpad'], ['tarayıcı', 'Web tarayıcıları']]) {
     assert.ok(fold(name).includes(fold(typed)), typed);
   }
+});
+
+test('an error with line breaks stays one line in the console', (ctx) => {
+  const log = ctx.mock.method(console, 'warn', () => {});
+  warn('status', new Error('bad answer\r\nupdate ok\nmore'));
+  assert.deepEqual(log.mock.calls[0].arguments, ['status', 'bad answer update ok more']);
 });

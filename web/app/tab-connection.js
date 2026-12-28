@@ -1,5 +1,5 @@
 // Advanced > Connection: mode, exit location, protection switches and what is going on now.
-import { el, card, button, busy, switchRow, selectRow, confirmBox, toast, tr, country, setText, language } from './ui.js';
+import { el, card, button, busy, switchRow, selectRow, confirmBox, toast, tr, country, setText, language, warn } from './ui.js';
 import { view, call, post, set, fail, record, refreshTrace, changed } from './store.js';
 import { stateKind, formatBytes } from './logic.js';
 import { openTest } from './flow-test.js';
@@ -79,7 +79,7 @@ export function connectionTab(panel) {
     }
     if (!asked && config) {
       asked = true;
-      call('tor/countries').then((r) => { countries = r.countries; changed(); }).catch((err) => { asked = false; console.warn(err.message); });
+      call('tor/countries').then((r) => { countries = r.countries; changed(); }).catch((err) => { asked = false; warn('countries', err); });
     }
     fillCountries();
     const custom = config?.engine_profile === 'custom';

@@ -1,5 +1,5 @@
 // Advanced > Log: what this window did, the network it sees and the repair tools.
-import { el, card, button, busy, confirmBox, toast, tr, setText, language } from './ui.js';
+import { el, card, button, busy, confirmBox, toast, tr, setText, language, warn } from './ui.js';
 import { view, history, call, post, fail, record, refresh, changed } from './store.js';
 import { diagnosticReport } from './logic.js';
 import { offerUpdate } from './flow-update.js';
@@ -62,7 +62,7 @@ export function logTab(panel) {
       fetched = Date.now();
       Promise.all([call('netinfo'), call('healthz'), call('metrics')])
         .then(([info, health, metrics]) => { data = { info, health, metrics }; changed(); })
-        .catch((err) => { fetched = 0; console.warn(err.message); });
+        .catch((err) => { fetched = 0; warn('log', err); });
     }
     const info = data?.info;
     const masked = localStorage.getItem('ozevpn_ui_mask_ip') === '1';

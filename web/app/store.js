@@ -1,6 +1,6 @@
 // What the screens know about the core, and the only places that talk to it.
 import { stateKind } from './logic.js';
-import { toast, tr } from './ui.js';
+import { toast, tr, warn } from './ui.js';
 
 export const view = {
   status: null, config: null, services: [], running: [], trace: null, reachable: true,
@@ -28,7 +28,7 @@ export function record(text, kind = 'ok') {
 }
 
 export function fail(key, err) {
-  console.warn(key, err.message);
+  warn(key, err);
   record(`${tr(key)}: ${err.message}`, 'err');
   toast('err', tr(key), err.message);
 }
@@ -75,10 +75,10 @@ export async function refresh() {
       if (lastState) record(tr(stateKind(view.status)), stateKind(view.status));
       lastState = view.status.state;
       view.trace = null;
-      if (stateKind(view.status) === 'on') refreshTrace();
+      if (stateKind(view.status) === 'on') void refreshTrace();
     }
   } catch (err) {
-    console.warn('status', err.message);
+    warn('status', err);
     view.reachable = false;
   }
   changed();
@@ -89,7 +89,7 @@ export async function refreshTrace() {
     view.trace = await call('trace');
     changed();
   } catch (err) {
-    console.warn('trace', err.message);
+    warn('trace', err);
   }
 }
 
@@ -101,7 +101,7 @@ export async function refreshSlow() {
     if (!view.services.length) view.services = (await call('services')).services;
     changed();
   } catch (err) {
-    console.warn('refresh', err.message);
+    warn('refresh', err);
   }
 }
 

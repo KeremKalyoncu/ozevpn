@@ -1,6 +1,6 @@
 // Advanced > Network and privacy: start with Windows, sharing on the home network and what may
 // be asked from outside.
-import { el, card, button, switchRow, toast, tr, setText } from './ui.js';
+import { el, card, button, switchRow, toast, tr, setText, warn } from './ui.js';
 import { view, call, post, save, set, fail, record, changed } from './store.js';
 import { maskAddress } from './logic.js';
 
@@ -60,7 +60,7 @@ export function networkTab(panel) {
     const config = view.config;
     if (!asked && config) {
       asked = true;
-      call('install/status').then((s) => { install = s; changed(); }).catch((err) => { asked = false; console.warn(err.message); });
+      call('install/status').then((s) => { install = s; changed(); }).catch((err) => { asked = false; warn('install', err); });
     }
     autostart.set(install?.resident_enabled, !install);
     share.set(config?.share_lan_proxy, !config);

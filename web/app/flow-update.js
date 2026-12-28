@@ -1,5 +1,5 @@
 // A newer version: a card at the top; installing is asked first.
-import { $, el, button, confirmBox, tr, setText } from './ui.js';
+import { $, el, button, confirmBox, tr, setText, warn } from './ui.js';
 import { call, post, fail, record, changed } from './store.js';
 
 let found = null;
@@ -15,7 +15,7 @@ export async function checkUpdateStatus() {
   try {
     offerUpdate(await call('update/status'));
   } catch (err) {
-    console.warn('update', err.message);
+    warn('update', err);
   }
 }
 
