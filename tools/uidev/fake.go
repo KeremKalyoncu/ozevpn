@@ -162,7 +162,7 @@ func (f *fakes) answer(w http.ResponseWriter, r *http.Request, k knobs) bool {
 	case "/api/update/check":
 		body = f.update(k, map[string]any{})
 	case "/api/update/apply":
-		body = map[string]any{"message": "güncelleme indirildi", "version": "v9.9.9"}
+		body = map[string]any{"message": "güncelleme indirildi", "version": "v99.9.9"}
 	case "/api/shutdown":
 		body = map[string]any{"ok": true, "pid": 0, "message": "kapatılıyor"}
 	case "/api/relaunch-admin":
@@ -216,11 +216,11 @@ func (f *fakes) setup(r *http.Request) (int, any) {
 }
 
 func (f *fakes) update(k knobs, extra map[string]any) map[string]any {
-	latest := "v6.7.0"
+	latest := "v27.1.0"
 	if k.Update {
-		latest = "v9.9.9"
+		latest = "v99.9.9"
 	}
-	extra["current"], extra["latest"], extra["update_available"] = "v6.7.0", latest, k.Update
+	extra["current"], extra["latest"], extra["update_available"] = "v27.1.0", latest, k.Update
 	extra["release_url"] = "https://github.com/KeremKalyoncu/ozevpn/releases"
 	extra["install_cmd"] = "winget upgrade OzeVPN"
 	return extra

@@ -1,0 +1,4 @@
+v27.1.0 — Yeni Windows arayüzü
+
+- Android: İşlevsel değişiklik yok; sürüm masaüstü v27.1.0 ile hizalandı.
+- Masaüstü: Yeni ana pencere, kurulum sihirbazı ve kendi bildirim kartı.
