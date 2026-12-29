@@ -41,7 +41,7 @@ test('the sealed packet really is the plain one inside WireGuard', () => {
   const inner = Buffer.concat([open.update(message.subarray(16, -16)), open.final()]);
   assert.equal(inner.subarray(0, 57).toString('hex'), PLAIN);
   const name = Buffer.from(bytes(PLAIN).filter((_, i) => inName(i)).join(''), 'hex');
-  assert.equal(name.toString('latin1').replace('\x03', '.'), 'discord.com');
+  assert.equal(name.toString('latin1').replace('\x03', '.'), 'example.org');
 });
 
 test('scramble keeps length and spaces and settles on the text', () => {
@@ -82,4 +82,12 @@ test('the static page head matches the Turkish copy', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes(`<title>${copy.tr.title}</title>`));
   assert.equal(html.split(`content="${copy.tr.description}"`).length - 1, 2);
+  assert.ok(html.includes(`<meta property="og:title" content="${copy.tr.title}" />`));
+});
+
+test('site copy and head do not promote third-party blocked brands', () => {
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const blocked = /discord|roblox|wattpad/i;
+  assert.equal(blocked.test(JSON.stringify(copy)), false);
+  assert.equal(blocked.test(html), false);
 });

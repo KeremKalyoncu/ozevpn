@@ -58,7 +58,6 @@ button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .mask:nth-child(3) > span { animation-delay: 220ms; }
 @keyframes rise { from { transform: translateY(125%); } }
 
-.wire { mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 .lynx { transition: outline-color 500ms, transform 300ms var(--ease-out-expo); outline: 2px solid transparent; outline-offset: 6px; }
 .lynx:active { transform: scale(0.97); }
 [data-encrypted='true'] .lynx { outline-color: var(--color-signal); }
