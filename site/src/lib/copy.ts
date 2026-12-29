@@ -5,6 +5,7 @@ const tr = {
   title: 'OzeVPN — Uygulama bazlı ücretsiz, açık kaynak VPN',
   description:
     'Windows ve Android için ücretsiz, açık kaynak VPN ve ağ yönlendirme aracı. Uygulama başına çıkış seç, bankalar doğrudan bağlansın. Hesap yok, reklam yok.',
+  socialAlt: 'OzeVPN — Windows ve Android için ücretsiz, açık kaynak VPN ve ağ yönlendirme istemcisi',
   skip: 'Ana içeriğe geç',
   nav: {
     label: 'Ana menü',
@@ -19,7 +20,7 @@ const tr = {
   },
   hero: {
     lines: ['Her uygulama', 'kendi', 'yolundan.'],
-    deck: 'Windows ve Android için ücretsiz, açık kaynak VPN ve ağ yönlendirme aracı. Hangi uygulamanın nasıl çıkacağını sen seçersin; bankalar ve e-Devlet doğrudan bağlanır.',
+    deck: 'OzeVPN; Windows ve Android için ücretsiz, açık kaynak VPN ve ağ yönlendirme aracıdır. Hangi uygulamanın nasıl çıkacağını sen seçersin; bankalar ve e-Devlet doğrudan bağlanır.',
     windows: 'Windows için indir',
     android: 'Android için indir',
     connect: 'Örnek yönlendirmeyi aç veya kapat',
@@ -194,6 +195,7 @@ export type Copy = typeof tr;
 const en: Copy = {
   title: 'OzeVPN — Free, open-source per-app VPN',
   description: 'Free, open-source VPN and network routing client for Windows and Android. Choose a route per app while banks stay direct. No account, no ads.',
+  socialAlt: 'OzeVPN — free, open-source VPN and network routing client for Windows and Android',
   skip: 'Skip to content',
   nav: {
     label: 'Main navigation',
@@ -208,7 +210,7 @@ const en: Copy = {
   },
   hero: {
     lines: ['Every app', 'its own', 'route.'],
-    deck: 'A free, open-source VPN and network routing client for Windows and Android. Choose how each app connects while banks and e-government stay direct.',
+    deck: 'OzeVPN is a free, open-source VPN and network routing client for Windows and Android. Choose how each app connects while banks and e-government stay direct.',
     windows: 'Get it for Windows',
     android: 'Get it for Android',
     connect: 'Toggle the example routing',

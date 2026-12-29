@@ -12,7 +12,14 @@ type Site = {
 };
 
 const KEY = 'ozevpn_site_language';
+const SITE_URL = 'https://ozevpn.tech';
 const SiteContext = createContext<Site | null>(null);
+
+const detectLang = (initial?: Lang): Lang => {
+  if (initial) return initial;
+  if (typeof window !== 'undefined' && /^\/en(\/|$)/.test(window.location.pathname)) return 'en';
+  return 'tr';
+};
 
 export function useSite(): Site {
   const site = use(SiteContext);
@@ -20,18 +27,14 @@ export function useSite(): Site {
   return site;
 }
 
-export function SiteProvider({ children }: { children: ReactNode }) {
-  const [lang, applyLang] = useState<Lang>('tr');
+export function SiteProvider({ children, initialLang }: { children: ReactNode; initialLang?: Lang }) {
+  const [lang, applyLang] = useState<Lang>(() => detectLang(initialLang));
   const [encrypted, setEncrypted] = useState(false);
   const [release, setRelease] = useState<Release | null | 'failed'>(null);
 
-  // The prerendered page is Turkish, so the saved choice is applied after hydration.
   useEffect(() => {
-    try {
-      if (localStorage.getItem(KEY) === 'en') applyLang('en');
-    } catch {
-      // The page works without storage.
-    }
+    const onPopState = () => applyLang(detectLang());
+    window.addEventListener('popstate', onPopState);
     const stop = new AbortController();
     fetch('https://api.github.com/repos/KeremKalyoncu/ozevpn/releases/latest', {
       headers: { Accept: 'application/vnd.github+json' },
@@ -42,14 +45,26 @@ export function SiteProvider({ children }: { children: ReactNode }) {
       .catch(() => {
         if (!stop.signal.aborted) setRelease('failed');
       });
-    return () => stop.abort();
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      stop.abort();
+    };
   }, []);
 
   const t = copy[lang];
   useEffect(() => {
+    const url = lang === 'en' ? `${SITE_URL}/en/` : `${SITE_URL}/`;
     document.documentElement.lang = lang;
     document.title = t.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', t.description);
+    document.querySelector('meta[property="og:title"]')?.setAttribute('content', t.title);
+    document.querySelector('meta[property="og:description"]')?.setAttribute('content', t.description);
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
+    document.querySelector('meta[property="og:locale"]')?.setAttribute('content', lang === 'en' ? 'en_US' : 'tr_TR');
+    document.querySelector('meta[property="og:locale:alternate"]')?.setAttribute('content', lang === 'en' ? 'tr_TR' : 'en_US');
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', t.title);
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', t.description);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
   }, [lang, t]);
   useEffect(() => {
     document.documentElement.dataset.encrypted = String(encrypted);
@@ -61,6 +76,11 @@ export function SiteProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(KEY, next);
     } catch {
       // The choice then lasts for this visit only.
+    }
+    const { pathname, hash } = window.location;
+    if (pathname === '/' || pathname === '/en' || pathname === '/en/') {
+      const target = (next === 'en' ? '/en/' : '/') + hash;
+      if (window.location.pathname + hash !== target) window.history.pushState(null, '', target);
     }
   }, []);
 

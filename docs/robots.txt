@@ -1,3 +1,7 @@
+# OzeVPN (https://ozevpn.tech)
+# LLM summary: https://ozevpn.tech/llms.txt
+# LLM full reference: https://ozevpn.tech/llms-full.txt
+
 User-agent: *
 Allow: /
 

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0d0e" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="robots" content="noindex" />
+  <title>404 — OzeVPN</title>
+  <link rel="icon" type="image/png" href="/lynx.png" />
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: #0c0d0e;
+      color: #ecebe5;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      padding: 2rem;
+    }
+    main { width: min(100%, 42rem); border-top: 1px solid rgba(255, 255, 255, 0.34); padding-top: 1.5rem; }
+    .code { font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; letter-spacing: 0.16em; color: #979a98; text-transform: uppercase; margin: 0 0 1rem; }
+    h1 { font-size: clamp(2.2rem, 8vw, 4rem); line-height: 0.96; letter-spacing: -0.04em; font-weight: 500; margin: 0 0 1rem; }
+    p { color: #979a98; line-height: 1.6; margin: 0 0 2rem; max-width: 46ch; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #ecebe5;
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+    a.primary { background: #00ff94; border-color: #00ff94; color: #04140c; font-weight: 500; }
+    a:hover, a:focus-visible { border-color: #00ff94; color: #00ff94; outline: 2px solid #00ff94; outline-offset: 2px; }
+    a.primary:hover, a.primary:focus-visible { background: #ecebe5; border-color: #ecebe5; color: #0c0d0e; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="code">404 · Not found</p>
+    <h1>Sayfa bulunamadı.</h1>
+    <p>Aradığın adres taşınmış ya da hiç var olmamış olabilir. / The page you requested could not be found.</p>
+    <nav>
+      <a class="primary" href="/">Ana sayfa (TR)</a>
+      <a href="/en/">Home (EN)</a>
+      <a href="https://github.com/KeremKalyoncu/ozevpn/releases/latest">GitHub Releases</a>
+    </nav>
+  </main>
+</body>
+</html>

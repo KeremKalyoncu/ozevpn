@@ -1,15 +1,8 @@
 import { renderToString } from 'react-dom/server';
 import { App } from './App';
-import { copy } from './lib/copy';
+import { copy, type Lang } from './lib/copy';
+import { llmsFullTxt, llmsTxt, pageUrl, SITE_URL, sitemapXml, structuredData } from './lib/seo';
 
-export const render = () => renderToString(<App />);
+export const render = (lang: Lang = 'tr') => renderToString(<App initialLang={lang} />);
 
-export const faqSchema = () => ({
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: copy.tr.faq.items.map((item) => ({
-    '@type': 'Question',
-    name: item.title,
-    acceptedAnswer: { '@type': 'Answer', text: item.text },
-  })),
-});
+export { copy, llmsFullTxt, llmsTxt, pageUrl, SITE_URL, sitemapXml, structuredData };
