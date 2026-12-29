@@ -25,3 +25,4 @@
 - [ ] `TestNewTextDoesNotFlash` (`internal/panel/panel_windows_test.go`) is flaky on the CI runner: it passed on ac3fac1 and timed out on 5ad59fd, which only changed this file. Suspect, not proven: `GetPixel` returns `CLR_INVALID` for a covered window and `bright()` reads that as white.
 - [ ] `TestConnectAndMeasure`: the step "shows the exit" failed once in 48 local runs (2026-12-28) and could not be reproduced. Not proven: `lookUpExit` (`internal/panel/panel_windows.go`) drops its error without a log line and the next try comes 30 s later.
 - Windows window at phone width: the selected tab can stay cut off at the right edge (Network and privacy).
+- `README.md`, `README.en.md`, GitHub repository description/topics, and `docs/screenshots/app-tr.png` / `app-en.png` still mention Discord/Roblox; align them if the owner wants the same wording as `ozevpn.tech`.

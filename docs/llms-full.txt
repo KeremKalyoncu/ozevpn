@@ -1,0 +1,96 @@
+# OzeVPN — Full Reference
+
+> Free, open-source (GPL-3.0) per-app VPN and network routing client for Windows and Android. No account, no ads, no central servers, no telemetry.
+
+## Overview
+
+OzeVPN (https://ozevpn.tech/) is developed independently by Kerem Kalyoncu (https://github.com/KeremKalyoncu/ozevpn). It has no company behind it, no user database, no subscription plans, and no analytics code. Every feature is released under the GNU General Public License v3.0 (GPL-3.0).
+
+## Supported Platforms & Pricing
+
+- **Windows 10 / 11 (64-bit):** Requires administrator permission. Offers per-app route selection, DPI bypass, Kill Switch, and ad/tracker blocking. Price: 0 (free, no account).
+- **Android 10+:** No root required. Offers Full and Hybrid modes, Cloudflare WARP tunnel, country choice over Tor, and ad/tracker blocking. Price: 0 (free, no account).
+- **Custom Server (via Windows app):** WireGuard or VLESS with a ready-made setup script. Users pay only for their own server hosting.
+
+Official downloads: https://github.com/KeremKalyoncu/ozevpn/releases/latest
+
+## Routing Modes (English)
+
+- **DPI bypass — The filter can’t read the name:** DPI looks for the site name in the first packet of a connection. OzeVPN splits that packet, so the filter never sees the whole name. You keep your local IP and full speed.
+- **Fast tunnel — WireGuard, ChaCha20:** The packet is encrypted before it leaves your device and travels through Cloudflare WARP. Your provider only sees encrypted traffic to the tunnel. UDP works too, for games and voice.
+- **Europe · Tor — An exit three hops away:** Traffic crosses three Tor relays, and none of them knows both you and the site. This route is slow and only for the web.
+- **Direct (Banks & e-Government):** On Windows, Turkish banks and e-government always connect directly across every mode so they see the user's real IP address.
+
+## Verified Measurements
+
+Published figures come from the repository's own tests (https://github.com/KeremKalyoncu/ozevpn/blob/main/docs/VERIFICATION.md):
+
+- **Tunnel recovery after simulated network change (Wi-Fi to cable, real WARP, best of 3 tries):** 15.3 s before restart-on-change fix, 3.7 s with restart-on-change, 2.3 s on first connect.
+- **Kill Switch checks (Windows Firewall blocking traffic when the tunnel drops):** IPv4 passed, IPv6 passed, DNS passed, loopback passed, allowed program passed.
+- **Network exits:** OzeVPN runs no servers of its own. Automatic fast tunnel exits use Cloudflare WARP data centres near the user; manual country selection uses Tor (slow, web traffic only). Latency numbers shown on the site are speed-of-light lower bounds, not measured pings.
+
+## Privacy & Logging Model
+
+- **What OzeVPN holds:** Nothing. No central server, no user database, no telemetry or analytics.
+- **What stays on the user's device:** At most a 1 MB local event log and one rotated copy. Visited addresses and IP addresses are not written, and the file is never sent anywhere.
+- **What exit providers see:** At the far end of the tunnel, Cloudflare WARP, Tor, or the user's custom server sees traffic according to its own policy.
+- **Security checks:** Every code change runs through automated security scans; release artifacts can be traced back to source. No independent firm has performed a penetration test or logging audit.
+
+## Author & Contact
+
+- **Author:** Kerem Kalyoncu — software engineer, developer of OzeVPN
+- **GitHub Profile:** https://github.com/KeremKalyoncu
+- **Source Code:** https://github.com/KeremKalyoncu/ozevpn
+- **Issue Tracker:** https://github.com/KeremKalyoncu/ozevpn/issues/new/choose
+
+## FAQ (English)
+
+### How does per-app routing work?
+
+On Windows you can assign each app to Direct, DPI bypass, Fast tunnel or Europe (Tor). You can change routes at any time; OzeVPN never switches a route without your approval.
+
+### What does the Android app include?
+
+It runs on Android 10 and later without root. It offers Full and Hybrid modes, the Cloudflare WARP tunnel, country selection over Tor, and ad and tracker blocking.
+
+### Is OzeVPN free? Do I need an account?
+
+Yes. It is free and open source under GPL-3.0. No OzeVPN account or subscription is required.
+
+### Does every Windows app go through the tunnel?
+
+It depends on the mode. In Full and Hybrid mode the apps on your PC use the tunnel; Turkish banks and e-government connect directly in every mode, so they see your real IP address. In Selected Sites and Local IP mode most traffic stays outside the tunnel.
+
+### Does OzeVPN make me completely anonymous?
+
+No VPN can guarantee absolute anonymity. Tunnel traffic exits through a provider such as WARP, Tor or a custom server, and that provider’s policies apply.
+
+### Why does Windows SmartScreen show a warning?
+
+The project has no paid code-signing certificate, so new releases may show a warning. Download only from the official GitHub releases and compare the file’s SHA-256 with the “Trust and verification” section of the README.
+
+## SSS (Türkçe)
+
+### Uygulama başına yönlendirme nasıl çalışır?
+
+Windows sürümünde her uygulama için Direkt, DPI kırıcı, Hızlı tünel veya Avrupa (Tor) yollarından birini seçebilirsin. Seçimlerini istediğin zaman değiştirirsin; OzeVPN onaylamadığın bir yolu kendiliğinden değiştirmez.
+
+### Android sürümünde hangi özellikler var?
+
+Android 10 ve üstünde root gerekmeden çalışır. Tam Koruma ve Hibrit TR modları, Cloudflare WARP tüneli, Tor ile ülke seçimi ile reklam ve izleyici engeli sunar.
+
+### OzeVPN ücretsiz mi? Hesap açmam gerekiyor mu?
+
+Evet, ücretsiz ve GPL-3.0 lisansıyla açık kaynaklıdır. OzeVPN hesabı veya abonelik gerekmez.
+
+### Windows’ta her uygulamanın trafiği tünelden geçer mi?
+
+Seçilen moda bağlıdır. Tam Koruma ve Hibrit modunda sistemdeki uygulamalar tünelden geçer; bankalar ve e-Devlet her modda doğrudan bağlanır, bu yüzden gerçek IP adresini görür. Seçili Siteler ve Türk IP modunda trafiğin çoğu tünele girmez.
+
+### OzeVPN tamamen anonim yapar mı?
+
+Hayır. Hiçbir VPN mutlak anonimlik garantisi veremez. Tünel çıkışında WARP, Tor veya seçtiğin özel sunucu gibi sağlayıcılar bulunur; bu sağlayıcıların politikaları geçerlidir.
+
+### Windows SmartScreen uyarısı neden görünüyor?
+
+Proje ücretli bir kod imzalama sertifikasına sahip değil, bu yüzden yeni sürümlerde uyarı görülebilir. Yalnızca resmi GitHub sürümlerinden indir ve dosyanın SHA-256 özetini README’deki “Güven ve doğrulama” bölümüyle karşılaştır.

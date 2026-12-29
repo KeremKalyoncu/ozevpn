@@ -1,0 +1,22 @@
+# OzeVPN
+
+> Free, open-source (GPL-3.0) per-app VPN and network routing client for Windows and Android. No account, no ads, no central servers, no telemetry.
+
+OzeVPN is written in Go and Kotlin and lets users choose how each application exits the network: Direct, DPI bypass (keeping the local IP), Cloudflare WARP (WireGuard), Tor (Europe exit with country choice), or a custom WireGuard/VLESS server. On Windows, Turkish banks and e-government connect directly in every mode so they see the user's real IP address.
+
+## Pages
+
+- [OzeVPN (Türkçe)](https://ozevpn.tech/): Main Turkish landing page, interactive routing overview, measured recovery times, privacy model, and FAQ.
+- [OzeVPN (English)](https://ozevpn.tech/en/): English landing page with the same technical overview and FAQ.
+- [Full LLM reference](https://ozevpn.tech/llms-full.txt): Complete factual documentation in English and Turkish, including routing modes, measurements, logging guarantees, and FAQs.
+
+## Documentation & Verification
+
+- [GitHub Repository](https://github.com/KeremKalyoncu/ozevpn): Full GPL-3.0 source code and issue tracker.
+- [Latest Releases](https://github.com/KeremKalyoncu/ozevpn/releases/latest): Official Windows installer (64-bit) and Android APK downloads with SHA-256 checksums.
+- [Privacy Notice](https://github.com/KeremKalyoncu/ozevpn/blob/main/PRIVACY.md): Exact description of local logs and exit provider policies.
+- [Security Policy](https://github.com/KeremKalyoncu/ozevpn/blob/main/SECURITY.md): Supported versions and vulnerability reporting.
+- [Threat Model](https://github.com/KeremKalyoncu/ozevpn/blob/main/docs/THREAT-MODEL.md): Scope, assumptions, and limitations.
+- [Verification Records](https://github.com/KeremKalyoncu/ozevpn/blob/main/docs/VERIFICATION.md): Test methods behind the published reconnection and Kill Switch numbers.
+- [Architecture](https://github.com/KeremKalyoncu/ozevpn/blob/main/docs/ARCHITECTURE.md): How per-app routing, sing-box, WARP, and Tor are integrated.
+- [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/KeremKalyoncu/ozevpn): Automated repository security checks.

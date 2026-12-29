@@ -4,7 +4,7 @@ import { gsap, MOVES, ScrollTrigger, useGSAP } from '../lib/motion';
 import { useSite } from '../lib/site';
 import { SectionHead } from './SectionHead';
 
-const NAME = [...'discord.com'];
+const NAME = [...'example.org'];
 const TILE = 40;
 const START = 380;
 const END = 4240;

@@ -25,6 +25,7 @@ export function PacketInspector() {
   const stage = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
   const cut = useRef({ value: REST });
+  const dragging = useRef(false);
 
   const paint = () => {
     stage.current?.style.setProperty('--cut', `${cut.current.value}%`);
@@ -65,8 +66,16 @@ export function PacketInspector() {
         ref={stage}
         role="img"
         aria-label={p.scene}
-        onPointerDown={follow}
-        onPointerMove={follow}
+        onPointerDown={(event) => {
+          dragging.current = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          follow(event);
+        }}
+        onPointerMove={(event) => {
+          if (dragging.current) follow(event);
+        }}
+        onPointerUp={() => (dragging.current = false)}
+        onPointerCancel={() => (dragging.current = false)}
         style={{ '--cut': `${REST}%` } as CSSProperties}
         className="relative mt-14 touch-pan-y cursor-ew-resize overflow-hidden border-y border-line-strong select-none md:mt-24"
       >
@@ -75,7 +84,7 @@ export function PacketInspector() {
             <p className="meta mb-8 md:mb-12">{p.plain}</p>
             <div className="relative min-h-[27.2em] text-[clamp(1rem,4.6vw,1.4rem)] md:min-h-[13.6em] md:text-[clamp(1.1rem,2.1vw,2.2rem)]">
               <Dump hex={plain} marked={inName} />
-              <p className="absolute bottom-0 left-0 -ml-[0.05em] text-[clamp(3.6rem,17.6vw,17rem)] leading-[0.8] font-medium tracking-[-0.06em] md:text-[clamp(6rem,16.4vw,17rem)]">discord.com</p>
+              <p className="absolute bottom-0 left-0 -ml-[0.05em] text-[clamp(3.6rem,17.6vw,17rem)] leading-[0.8] font-medium tracking-[-0.06em] md:text-[clamp(6rem,16.4vw,17rem)]">example.org</p>
             </div>
           </div>
         </div>

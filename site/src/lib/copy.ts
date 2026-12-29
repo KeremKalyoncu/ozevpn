@@ -2,9 +2,10 @@ export type Lang = 'tr' | 'en';
 type Pair = { title: string; text: string };
 
 const tr = {
-  title: 'Discord ve Roblox’u açan ücretsiz VPN: OzeVPN',
+  title: 'OzeVPN — Uygulama bazlı ücretsiz, açık kaynak VPN',
   description:
-    'Discord veya Roblox açılmıyorsa OzeVPN’i indir, bağlan. Windows ve Android için ücretsiz, açık kaynak VPN ve DPI aracı. Hesap yok, reklam yok.',
+    'Windows ve Android için ücretsiz, açık kaynak VPN ve ağ yönlendirme aracı. Uygulama başına çıkış seç, bankalar doğrudan bağlansın. Hesap yok, reklam yok.',
+  socialAlt: 'OzeVPN — Windows ve Android için ücretsiz, açık kaynak VPN ve ağ yönlendirme istemcisi',
   skip: 'Ana içeriğe geç',
   nav: {
     label: 'Ana menü',
@@ -18,16 +19,25 @@ const tr = {
     language: 'Switch language to English',
   },
   hero: {
-    lines: ['Discord', 'yeniden', 'açık.'],
-    deck: 'Roblox da. Windows ve Android için ücretsiz, açık kaynak VPN ve DPI aracı. Windows’ta her uygulama kendi yolundan gider, bankan doğrudan bağlanır.',
+    lines: ['Her uygulama', 'kendi', 'yolundan.'],
+    deck: 'OzeVPN; Windows ve Android için ücretsiz, açık kaynak VPN ve ağ yönlendirme aracıdır. Hangi uygulamanın nasıl çıkacağını sen seçersin; bankalar ve e-Devlet doğrudan bağlanır.',
     windows: 'Windows için indir',
     android: 'Android için indir',
-    device: 'Cihazından çıkan',
-    provider: 'İnternet sağlayıcının gördüğü',
-    connect: 'Örnek bağlantıyı başlat',
-    hintOff: 'Vaşağa dokun, sağ tarafı izle.',
-    hintOn: 'Banka satırı bilerek açık: Windows’ta bankalar her modda doğrudan bağlanır.',
-    note: 'Temsilî gösterim.',
+    connect: 'Örnek yönlendirmeyi aç veya kapat',
+    stateOff: 'Bağlı değil',
+    stateOn: 'Korunuyorsun',
+    hintOff: 'Vaşağa dokun; her uygulamanın kendi yoluna nasıl geçtiğini gör.',
+    hintOn: 'Banka ve e-Devlet bilerek doğrudan kalır; gerçek IP adresini görürler.',
+    colApp: 'Uygulama',
+    colRoute: 'Çıkış yolu',
+    colState: 'Bağlantı durumu',
+    rows: [
+      { app: 'Tarayıcı', route: 'DPI kırıcı', off: 'Düz ilk paket (SNI)', on: 'Parçalı ilk paket · yerel IP', direct: false },
+      { app: 'Oyun ve ses', route: 'Hızlı tünel', off: 'Şifresiz UDP / TCP', on: 'WireGuard · Cloudflare WARP', direct: false },
+      { app: 'Özel oturum', route: 'Avrupa · Tor', off: 'Doğrudan · gerçek IP', on: '3 Tor rölesi · şifreli', direct: false },
+      { app: 'Banka ve e-Devlet', route: 'Direkt', off: 'Doğrudan · yerel IP', on: 'Doğrudan · tünel dışı', direct: true },
+    ] as { app: string; route: string; off: string; on: string; direct: boolean }[],
+    note: 'Örnek yapılandırma. Windows’ta yolları uygulama başına sen belirlersin.',
   },
   story: {
     title: 'Üç yol var. Biri yavaş.',
@@ -52,20 +62,20 @@ const tr = {
     ] as (Pair & { route: string })[],
     device: 'Cihazın',
     filter: 'DPI filtresi',
-    rule: 'engelli: discord.com',
+    rule: 'filtre: example.org',
     miss: 'eşleşme yok',
     relays: ['Giriş', 'Orta', 'Çıkış'],
     site: 'Site',
   },
   packet: {
     title: 'Aynı paket, iki kez.',
-    lead: 'Tarayıcın discord.com adresini soruyor. Solda bu soru düz hâliyle, sağda WireGuard içinde. Perdeyi sen çek.',
-    scene: 'Aynı DNS paketinin iki hâli. Şifresiz hâlinde discord.com okunur, WireGuard içindeki hâlinde yalnızca anlamsız baytlar vardır.',
+    lead: 'Tarayıcın example.org adresini soruyor. Solda bu soru düz hâliyle, sağda WireGuard içinde. Perdeyi sen çek.',
+    scene: 'Aynı DNS paketinin iki hâli. Şifresiz hâlinde example.org okunur, WireGuard içindeki hâlinde yalnızca anlamsız baytlar vardır.',
     plain: 'Şifresiz · 57 bayt',
     sealed: 'WireGuard · 124 bayt',
     hint: 'Perdeyi sürükle',
     plainFacts: [
-      { title: 'Sorulan ad', text: 'discord.com' },
+      { title: 'Sorulan ad', text: 'example.org' },
       { title: 'Okuyabilen', text: 'Yol üstündeki herkes' },
     ] as Pair[],
     sealedFacts: [
@@ -100,8 +110,8 @@ const tr = {
     bankRows: [
       ['Banka', 'Direkt'],
       ['e-Devlet', 'Direkt'],
-      ['Discord', 'DPI kırıcı'],
-      ['Roblox', 'Tünel'],
+      ['Tarayıcı', 'DPI kırıcı'],
+      ['Oyun ve ses', 'Hızlı tünel'],
     ],
     modes: { title: 'Trafiğin ne kadarı tünele girsin?', text: 'Bunu mod belirler. Kareler temsilî.' },
     modeRows: ['Tam koruma', 'Hibrit', 'Seçili siteler'],
@@ -161,8 +171,8 @@ const tr = {
   faq: {
     title: 'Altı soru.',
     items: [
-      { title: 'Discord açılmıyor. OzeVPN ile nasıl açarım?', text: 'OzeVPN’i indir, aç ve vaşağa dokun. Windows yönetici izni, Android VPN izni ister. Bağlandıktan sonra Discord’u kapatıp yeniden aç. Engelleme internet sağlayıcısına göre değişir: Windows’ta Discord hâlâ açılmıyorsa yolunu DPI kırıcıdan hızlı tünele çevir.' },
-      { title: 'Roblox telefonda da açılır mı?', text: 'Android sürümünün Tam Koruma modunda Roblox dahil bütün uygulamalar Cloudflare WARP tünelinden geçer. Root gerekmez, Android 10 ve üstü yeter.' },
+      { title: 'Uygulama başına yönlendirme nasıl çalışır?', text: 'Windows sürümünde her uygulama için Direkt, DPI kırıcı, Hızlı tünel veya Avrupa (Tor) yollarından birini seçebilirsin. Seçimlerini istediğin zaman değiştirirsin; OzeVPN onaylamadığın bir yolu kendiliğinden değiştirmez.' },
+      { title: 'Android sürümünde hangi özellikler var?', text: 'Android 10 ve üstünde root gerekmeden çalışır. Tam Koruma ve Hibrit TR modları, Cloudflare WARP tüneli, Tor ile ülke seçimi ile reklam ve izleyici engeli sunar.' },
       { title: 'OzeVPN ücretsiz mi? Hesap açmam gerekiyor mu?', text: 'Evet, ücretsiz ve GPL-3.0 lisansıyla açık kaynaklıdır. OzeVPN hesabı veya abonelik gerekmez.' },
       { title: 'Windows’ta her uygulamanın trafiği tünelden geçer mi?', text: 'Seçilen moda bağlıdır. Tam Koruma ve Hibrit modunda sistemdeki uygulamalar tünelden geçer; bankalar ve e-Devlet her modda doğrudan bağlanır, bu yüzden gerçek IP adresini görür. Seçili Siteler ve Türk IP modunda trafiğin çoğu tünele girmez.' },
       { title: 'OzeVPN tamamen anonim yapar mı?', text: 'Hayır. Hiçbir VPN mutlak anonimlik garantisi veremez. Tünel çıkışında WARP, Tor veya seçtiğin özel sunucu gibi sağlayıcılar bulunur; bu sağlayıcıların politikaları geçerlidir.' },
@@ -170,7 +180,7 @@ const tr = {
     ] as Pair[],
   },
   footer: {
-    independent: 'Discord ve Roblox ile bağlantılı değildir.',
+    independent: 'GPL-3.0 lisanslı açık kaynak yazılım.',
     line: 'Kodun tamamı açık. Güvenmeden önce oku.',
     loading: 'Son sürüm GitHub’dan okunuyor',
     failed: 'Sürüm bilgisi şu an okunamadı. Dosyalar GitHub’da.',
@@ -183,8 +193,9 @@ const tr = {
 export type Copy = typeof tr;
 
 const en: Copy = {
-  title: 'OzeVPN: free VPN that opens Discord and Roblox',
-  description: 'Discord or Roblox blocked? OzeVPN is a free, open-source VPN and DPI bypass for Windows and Android. No account, no ads.',
+  title: 'OzeVPN — Free, open-source per-app VPN',
+  description: 'Free, open-source VPN and network routing client for Windows and Android. Choose a route per app while banks stay direct. No account, no ads.',
+  socialAlt: 'OzeVPN — free, open-source VPN and network routing client for Windows and Android',
   skip: 'Skip to content',
   nav: {
     label: 'Main navigation',
@@ -198,16 +209,25 @@ const en: Copy = {
     language: 'Dili Türkçe yap',
   },
   hero: {
-    lines: ['Discord', 'is open', 'again.'],
-    deck: 'Roblox too. A free, open-source VPN and DPI bypass for Windows and Android. On Windows every app takes its own route and your bank connects directly.',
+    lines: ['Every app', 'its own', 'route.'],
+    deck: 'OzeVPN is a free, open-source VPN and network routing client for Windows and Android. Choose how each app connects while banks and e-government stay direct.',
     windows: 'Get it for Windows',
     android: 'Get it for Android',
-    device: 'Leaving your device',
-    provider: 'What your provider sees',
-    connect: 'Start the demo connection',
-    hintOff: 'Tap the lynx and watch the right side.',
-    hintOn: 'The bank line stays open on purpose: on Windows, Turkish banks always connect directly.',
-    note: 'Illustration.',
+    connect: 'Toggle the example routing',
+    stateOff: 'Disconnected',
+    stateOn: 'Protected',
+    hintOff: 'Tap the lynx to see each app switch to its assigned route.',
+    hintOn: 'Banks and e-government stay direct on purpose and see your real IP.',
+    colApp: 'App',
+    colRoute: 'Route',
+    colState: 'Connection state',
+    rows: [
+      { app: 'Browser', route: 'DPI bypass', off: 'Plain initial packet (SNI)', on: 'Split initial packet · local IP', direct: false },
+      { app: 'Games & voice', route: 'Fast tunnel', off: 'Unencrypted UDP / TCP', on: 'WireGuard · Cloudflare WARP', direct: false },
+      { app: 'Private session', route: 'Europe · Tor', off: 'Direct · real IP', on: '3 Tor relays · encrypted', direct: false },
+      { app: 'Banks & e-Gov', route: 'Direct', off: 'Direct · local IP', on: 'Direct · bypasses tunnel', direct: true },
+    ],
+    note: 'Illustrative layout. On Windows you set each app’s route yourself.',
   },
   story: {
     title: 'Three routes. One is slow.',
@@ -232,20 +252,20 @@ const en: Copy = {
     ],
     device: 'Your device',
     filter: 'DPI filter',
-    rule: 'blocked: discord.com',
+    rule: 'filter: example.org',
     miss: 'no match',
     relays: ['Entry', 'Middle', 'Exit'],
     site: 'Site',
   },
   packet: {
     title: 'The same packet, twice.',
-    lead: 'Your browser asks for discord.com. On the left the question as it is, on the right inside WireGuard. Pull the curtain yourself.',
-    scene: 'Two forms of the same DNS packet. Unencrypted, discord.com can be read; inside WireGuard there are only meaningless bytes.',
+    lead: 'Your browser asks for example.org. On the left the question as it is, on the right inside WireGuard. Pull the curtain yourself.',
+    scene: 'Two forms of the same DNS packet. Unencrypted, example.org can be read; inside WireGuard there are only meaningless bytes.',
     plain: 'Unencrypted · 57 bytes',
     sealed: 'WireGuard · 124 bytes',
     hint: 'Drag the curtain',
     plainFacts: [
-      { title: 'Name asked', text: 'discord.com' },
+      { title: 'Name asked', text: 'example.org' },
       { title: 'Readable by', text: 'Everyone along the way' },
     ],
     sealedFacts: [
@@ -280,8 +300,8 @@ const en: Copy = {
     bankRows: [
       ['Bank', 'Direct'],
       ['e-Government', 'Direct'],
-      ['Discord', 'DPI bypass'],
-      ['Roblox', 'Tunnel'],
+      ['Browser', 'DPI bypass'],
+      ['Games & voice', 'Fast tunnel'],
     ],
     modes: { title: 'How much traffic enters the tunnel?', text: 'The mode decides. The squares are illustrative.' },
     modeRows: ['Full tunnel', 'Hybrid', 'Selected sites'],
@@ -341,8 +361,8 @@ const en: Copy = {
   faq: {
     title: 'Six questions.',
     items: [
-      { title: 'Discord won’t open. How do I open it with OzeVPN?', text: 'Download OzeVPN, open it and tap the lynx. Windows asks for administrator permission, Android for VPN permission. Once connected, close Discord and open it again. Blocking differs between providers: if Discord still won’t open on Windows, move it from the DPI bypass to the fast tunnel.' },
-      { title: 'Does Roblox work on a phone too?', text: 'In Full mode on Android every app, Roblox included, goes through the Cloudflare WARP tunnel. No root is needed; Android 10 or later is enough.' },
+      { title: 'How does per-app routing work?', text: 'On Windows you can assign each app to Direct, DPI bypass, Fast tunnel or Europe (Tor). You can change routes at any time; OzeVPN never switches a route without your approval.' },
+      { title: 'What does the Android app include?', text: 'It runs on Android 10 and later without root. It offers Full and Hybrid modes, the Cloudflare WARP tunnel, country selection over Tor, and ad and tracker blocking.' },
       { title: 'Is OzeVPN free? Do I need an account?', text: 'Yes. It is free and open source under GPL-3.0. No OzeVPN account or subscription is required.' },
       { title: 'Does every Windows app go through the tunnel?', text: 'It depends on the mode. In Full and Hybrid mode the apps on your PC use the tunnel; Turkish banks and e-government connect directly in every mode, so they see your real IP address. In Selected Sites and Local IP mode most traffic stays outside the tunnel.' },
       { title: 'Does OzeVPN make me completely anonymous?', text: 'No VPN can guarantee absolute anonymity. Tunnel traffic exits through a provider such as WARP, Tor or a custom server, and that provider’s policies apply.' },
@@ -350,7 +370,7 @@ const en: Copy = {
     ],
   },
   footer: {
-    independent: 'Not affiliated with Discord or Roblox.',
+    independent: 'Open-source software under GPL-3.0.',
     line: 'All of the code is open. Read it before you trust it.',
     loading: 'Reading the latest release from GitHub',
     failed: 'The release details can’t be read right now. The files are on GitHub.',

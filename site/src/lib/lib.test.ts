@@ -7,6 +7,7 @@ import { copy } from './copy.ts';
 import { distanceKm, facing, fibreFloorMs, nearestTurn, project } from './geo.ts';
 import { bytes, inName, PLAIN, SEALED } from './packet.ts';
 import { LATEST, REPO, parseRelease } from './release.ts';
+import { llmsFullTxt, llmsTxt, sitemapXml, structuredData } from './seo.ts';
 
 test('distance and fibre floor', () => {
   const km = distanceKm([41.01, 28.98], [50.11, 8.68]);
@@ -41,7 +42,7 @@ test('the sealed packet really is the plain one inside WireGuard', () => {
   const inner = Buffer.concat([open.update(message.subarray(16, -16)), open.final()]);
   assert.equal(inner.subarray(0, 57).toString('hex'), PLAIN);
   const name = Buffer.from(bytes(PLAIN).filter((_, i) => inName(i)).join(''), 'hex');
-  assert.equal(name.toString('latin1').replace('\x03', '.'), 'discord.com');
+  assert.equal(name.toString('latin1').replace('\x03', '.'), 'example.org');
 });
 
 test('scramble keeps length and spaces and settles on the text', () => {
@@ -81,5 +82,64 @@ test('both languages have the same shape and no empty text', () => {
 test('the static page head matches the Turkish copy', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes(`<title>${copy.tr.title}</title>`));
-  assert.equal(html.split(`content="${copy.tr.description}"`).length - 1, 2);
+  assert.equal(html.split(`content="${copy.tr.description}"`).length - 1, 3);
+  assert.ok(html.includes(`<meta property="og:title" content="${copy.tr.title}" />`));
+  assert.ok(html.includes(`<meta name="twitter:title" content="${copy.tr.title}" />`));
+  assert.ok(html.includes('<meta property="og:image:width" content="1280" />'));
+  assert.ok(html.includes('<meta property="og:image:height" content="640" />'));
+  assert.ok(html.includes('<link rel="alternate" hreflang="tr" href="https://ozevpn.tech/" />'));
+  assert.ok(html.includes('<link rel="alternate" hreflang="en" href="https://ozevpn.tech/en/" />'));
+  assert.ok(html.includes('<link rel="alternate" hreflang="x-default" href="https://ozevpn.tech/" />'));
+  assert.ok(html.includes('<link rel="alternate" type="text/markdown" href="https://ozevpn.tech/llms.txt"'));
+});
+
+test('structured data @graph is complete for both languages', () => {
+  const blocked = /discord|roblox|wattpad/i;
+  for (const lang of ['tr', 'en'] as const) {
+    const schema = structuredData(lang);
+    assert.equal(schema['@context'], 'https://schema.org');
+    assert.equal(blocked.test(JSON.stringify(schema)), false);
+    const graph = schema['@graph'] as Record<string, unknown>[];
+    assert.ok(graph.some((node) => node['@type'] === 'WebSite'));
+    assert.ok(graph.some((node) => node['@type'] === 'Person'));
+    const app = graph.find((node) => Array.isArray(node['@type']) && node['@type'].includes('SoftwareApplication'));
+    assert.ok(app);
+    assert.equal(app.isAccessibleForFree, true);
+    assert.equal((app.offers as { price: string }).price, '0');
+    const faq = graph.find((node) => node['@type'] === 'FAQPage');
+    assert.ok(faq);
+    assert.equal((faq.mainEntity as unknown[]).length, copy[lang].faq.items.length);
+  }
+});
+
+test('llms.txt, llms-full.txt, and sitemap.xml are valid and brand-neutral', () => {
+  const blocked = /discord|roblox|wattpad/i;
+  const concise = llmsTxt();
+  const full = llmsFullTxt();
+  const map = sitemapXml('2026-12-29');
+  assert.ok(concise.startsWith('# OzeVPN\n\n> '));
+  assert.ok(full.startsWith('# OzeVPN — Full Reference\n\n> '));
+  for (const target of [
+    'https://ozevpn.tech/',
+    'https://ozevpn.tech/en/',
+    'https://ozevpn.tech/llms-full.txt',
+    'PRIVACY.md',
+    'SECURITY.md',
+    'THREAT-MODEL.md',
+    'VERIFICATION.md',
+  ]) {
+    assert.ok(concise.includes(target), target);
+  }
+  assert.equal(blocked.test(concise), false);
+  assert.equal(blocked.test(full), false);
+  assert.ok(map.includes('<loc>https://ozevpn.tech/</loc>'));
+  assert.ok(map.includes('<loc>https://ozevpn.tech/en/</loc>'));
+  assert.ok(map.includes('hreflang="x-default"'));
+});
+
+test('site copy and head do not promote third-party blocked brands', () => {
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const blocked = /discord|roblox|wattpad/i;
+  assert.equal(blocked.test(JSON.stringify(copy)), false);
+  assert.equal(blocked.test(html), false);
 });

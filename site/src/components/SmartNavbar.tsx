@@ -48,14 +48,18 @@ export function SmartNavbar() {
             </a>
           ))}
         </nav>
-        <button
-          type="button"
-          onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')}
+        <a
+          href={lang === 'tr' ? '/en/' : '/'}
+          hrefLang={lang === 'tr' ? 'en' : 'tr'}
+          onClick={(event) => {
+            event.preventDefault();
+            setLang(lang === 'tr' ? 'en' : 'tr');
+          }}
           aria-label={t.nav.language}
-          className="size-11 font-mono text-xs text-muted transition-colors hover:text-ink max-lg:ml-auto"
+          className="flex size-11 items-center justify-center font-mono text-xs text-muted transition-colors hover:text-ink max-lg:ml-auto"
         >
           {lang === 'tr' ? 'EN' : 'TR'}
-        </button>
+        </a>
         <Magnetic>
           <a href="#download" className="flex min-h-11 items-center bg-ink px-5 font-medium text-canvas transition-colors hover:bg-signal hover:text-on-signal">
             <Cipher>{t.nav.download}</Cipher>

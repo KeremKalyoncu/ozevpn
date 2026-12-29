@@ -1,6 +1,6 @@
 # ozevpn.tech
 
-Vite + React + Tailwind. `npm run build` prerenders the page into `../docs`, which GitHub Pages serves from `main`; commit `docs/index.html` and `docs/app/` together with the source.
+Vite + React + Tailwind. `npm run build` prerenders `/` (TR), `/en/` (EN), `llms.txt`, `llms-full.txt` and `sitemap.xml` into `../docs`, which GitHub Pages serves from `main`; commit `docs/` output together with the source.
 
 ```powershell
 npm install
@@ -18,6 +18,7 @@ npm run preview  # the built page
 | Packet inspector (bytes, curtain) | `src/lib/packet.ts`, `src/components/PacketInspector.tsx` |
 | Scroll scene | `src/components/PinnedEncryptionStory.tsx` |
 | Globe and cities | `src/components/GlobalNetworkGlobe.tsx` |
+| SEO, structured data and `llms.txt` | `src/lib/seo.ts`, `scripts/build.mjs` |
 
 Look: monumental type at the left edge of a 12-column grid, matte surfaces, 1px lines, square corners. No section numbers or technical labels that say nothing, no pills, glow, glass, icon boxes or rows of equal cards; motion uses `expo` curves without bounce.
 

@@ -10,6 +10,7 @@ import { Measurements } from './components/Measurements';
 import { SmartNavbar } from './components/SmartNavbar';
 import { SmoothScrollProvider } from './components/SmoothScrollProvider';
 import { SiteProvider, useSite } from './lib/site';
+import type { Lang } from './lib/copy';
 
 function Page() {
   const { t } = useSite();
@@ -38,9 +39,9 @@ function Page() {
   );
 }
 
-export function App() {
+export function App({ initialLang }: { initialLang?: Lang } = {}) {
   return (
-    <SiteProvider>
+    <SiteProvider initialLang={initialLang}>
       <SmoothScrollProvider>
         <Page />
       </SmoothScrollProvider>
