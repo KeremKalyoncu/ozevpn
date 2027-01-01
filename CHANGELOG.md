@@ -4,7 +4,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
-## [27.1.0] - Yayımlanmadı
+## [27.1.0] - 2027-01-01
 
 > Sürüm numarası artık çıkış tarihini gösterir: `yıl.ay.sıra` (27.1.0 = 2027 Ocak, ilk sürüm). Önceki sürüm 6.6.0.
 
