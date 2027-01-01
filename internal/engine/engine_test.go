@@ -573,6 +573,39 @@ func TestParseCustomOutboundHysteria2TuicAndVLESSMux(t *testing.T) {
 	}
 }
 
+func TestBuildSingBoxConfigNoExitErrorMessages(t *testing.T) {
+	cases := []struct {
+		profile string
+		wantAll []string
+	}{
+		{"", []string{"WARP", "Tor", "internet"}},
+		{"hybrid_eu", []string{"WARP", "Tor", "internet"}},
+		{"warp_fast", []string{"WARP", "Hibrit"}},
+		{"tor_eu", []string{"Tor", "köprü"}},
+		{"custom", []string{"özel sunucu", "Motor"}},
+	}
+	for _, tc := range cases {
+		t.Run("profile_"+tc.profile, func(t *testing.T) {
+			cfg := config.DefaultConfig()
+			cfg.EngineProfile = tc.profile
+			cfg.CustomServer = ""
+			_, err := BuildSingBoxConfig(cfg, BuildOptions{})
+			if err == nil {
+				t.Fatalf("expected error with no available exits for profile %q", tc.profile)
+			}
+			msg := err.Error()
+			if strings.Contains(msg, "hiçbir aktif çıkış motoru bulunamadı") {
+				t.Fatalf("got cryptic legacy error %q for profile %q", msg, tc.profile)
+			}
+			for _, sub := range tc.wantAll {
+				if !strings.Contains(msg, sub) {
+					t.Errorf("error %q for profile %q should mention %q", msg, tc.profile, sub)
+				}
+			}
+		})
+	}
+}
+
 func containsStr(s, sub string) bool {
 	return len(s) >= len(sub) && (s == sub || indexStr(s, sub) >= 0)
 }

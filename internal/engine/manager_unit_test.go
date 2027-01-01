@@ -183,3 +183,29 @@ func TestSingBoxEnvDefaultsAndOverrides(t *testing.T) {
 		t.Fatalf("must not append defaults when already set: %v", ovEnv)
 	}
 }
+
+func TestManagerStopClearsLastError(t *testing.T) {
+	m := newTestManager(t.TempDir(), &fakeWarp{}, &fakeKillSwitch{})
+
+	m.mu.Lock()
+	err := m.failStartLocked("WARP çıkışı yanıt vermedi")
+	m.mu.Unlock()
+	if err == nil {
+		t.Fatal("expected failStartLocked to return an error")
+	}
+	if got := m.Status().LastError; got != "WARP çıkışı yanıt vermedi" {
+		t.Fatalf("expected LastError to be preserved after failed start, got %q", got)
+	}
+
+	m.Stop()
+
+	if got := m.Status().LastError; got != "" {
+		t.Fatalf("expected Stop to clear Status().LastError, got %q", got)
+	}
+	m.snapMu.RLock()
+	snapErr := m.lastSnap.LastError
+	m.snapMu.RUnlock()
+	if snapErr != "" {
+		t.Fatalf("expected Stop to clear snapshot LastError, got %q", snapErr)
+	}
+}

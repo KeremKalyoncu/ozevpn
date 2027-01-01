@@ -296,6 +296,7 @@ func (m *Manager) Start(cfg config.Config) (_ []string, startErr error) {
 	m.snapMu.Lock()
 	m.lastSnap.State = "Connecting"
 	m.lastSnap.Running = false
+	m.lastSnap.LastError = ""
 	m.snapMu.Unlock()
 
 	var logMu sync.Mutex
@@ -315,6 +316,11 @@ func (m *Manager) Start(cfg config.Config) (_ []string, startErr error) {
 	if sbBin == "" {
 		m.state = "Disconnected"
 		m.lastErr = "bin/sing-box.exe bulunamadı"
+		m.snapMu.Lock()
+		m.lastSnap.State = "Disconnected"
+		m.lastSnap.Running = false
+		m.lastSnap.LastError = m.lastErr
+		m.snapMu.Unlock()
 		return logs, errors.New(m.lastErr)
 	}
 
@@ -461,6 +467,11 @@ func (m *Manager) failStartLocked(msg string) error {
 	m.stopLocked()
 	m.state = "Disconnected"
 	m.lastErr = msg
+	m.snapMu.Lock()
+	m.lastSnap.State = "Disconnected"
+	m.lastSnap.Running = false
+	m.lastSnap.LastError = msg
+	m.snapMu.Unlock()
 	return errors.New(msg)
 }
 
@@ -687,6 +698,12 @@ func (m *Manager) stopWithKillSwitchLocked(keepKillSwitch bool) {
 	FlushDNSCache()
 	m.running = false
 	m.state = "Disconnected"
+	m.lastErr = ""
+	m.snapMu.Lock()
+	m.lastSnap.State = "Disconnected"
+	m.lastSnap.Running = false
+	m.lastSnap.LastError = ""
+	m.snapMu.Unlock()
 	m.warpWG = nil
 	m.captureLayer = ""
 	m.adBlockActive = false

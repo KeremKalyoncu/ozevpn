@@ -40,6 +40,7 @@ const (
 	wmLButtonDown = 0x0201
 	wmDPIChanged  = 0x02E0
 	wmRefresh     = 0x8001 // state changed in the background
+	bnClicked     = 0
 	cbnSelChange  = 1
 	wsWindow      = 0x00CA0000 | 0x02000000 // caption, system menu, minimize; clip children
 
@@ -649,10 +650,10 @@ func (p *window) lookUpExit(period int) {
 
 func (p *window) command(id, code int) {
 	switch {
-	case id == idConnect && !p.shown.busy:
+	case id == idConnect && code == bnClicked && !p.shown.busy:
 		connect := p.shown.phase != phaseOn
 		p.do(func() error { return p.api.toggle(connect) })
-	case id == idMeasure && !p.shown.busy:
+	case id == idMeasure && code == bnClicked && !p.shown.busy:
 		p.mu.Lock()
 		p.facts.testing = true
 		p.mu.Unlock()
@@ -661,7 +662,7 @@ func (p *window) command(id, code int) {
 			p.update(func() { p.facts.latency, p.facts.testing = ms, false })
 			return err
 		})
-	case id == idMore && p.advanced != nil:
+	case id == idMore && code == bnClicked && p.advanced != nil:
 		go p.advanced()
 	case id >= idFirstChoice && id < idFirstChoice+len(p.choices) && code == cbnSelChange:
 		i := id - idFirstChoice

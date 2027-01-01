@@ -8,7 +8,8 @@ let busy = false;
 
 export function mountHero() {
   $('why').onclick = openDiagnosis;
-  $('power').onclick = async () => {
+  $('power').onclick = async (e) => {
+    if (e?.detail >= 2) return;
     const cancel = stateKind(view.status) === 'wait';
     if (busy && !cancel) return;
     busy = true;

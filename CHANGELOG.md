@@ -25,6 +25,9 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 - İlk kurulum ve güncelleme bildirimi artık yeni pencerede açılır; web paneli ve eski yerel pencere yedek olarak durur.
 - `OzeVPN.exe` yaklaşık 5 MB büyüdü (arayüz programı içine gömülü). Arayüz programı `ui/` altında ayrı bir Go modülüdür ve Wails v3.2.0 kullanır; çekirdek modülü bağımlılıksız kalır.
 
+### Fixed
+- **Bağlantı kapatıldığında eski hata mesajı ekranda kalabiliyordu (#35):** Bağlantı kesildiğinde son hata durumu artık temizlenir; çıkış motorları yanıt vermediğinde görünen mesaj ne yapılacağını söyleyecek şekilde sadeleştirildi ve vaşak düğmesine yanlışlıkla çift tıklamaya karşı koruma eklendi.
+
 ## [6.6.0] - 2026-12-24
 
 > Windows ve Android birlikte yenilendi. Eski sürümün üstüne kurulur, ayarlar korunur.

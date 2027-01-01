@@ -174,9 +174,22 @@ func buildExits(cfg config.Config, opts BuildOptions) (exitConfig, error) {
 	}
 
 	if res.defaultOut == "direct" {
-		return exitConfig{}, errors.New("hiçbir aktif çıkış motoru bulunamadı")
+		return exitConfig{}, errors.New(noExitError(cfg))
 	}
 	return res, nil
+}
+
+func noExitError(cfg config.Config) string {
+	switch cfg.EngineProfile {
+	case "custom":
+		return "özel sunucu adresi kayıtlı değil; Motor sekmesinden sunucu ekle ya da Hibrit motora geç"
+	case "warp_fast":
+		return "WARP çıkışı bu ağda yanıt vermedi; internetini kontrol et ya da Hibrit motora geç"
+	case "tor_eu":
+		return "Avrupa (Tor) çıkışı başlatılamadı; Ağ ayarlarından Tor köprü modunu açmayı dene"
+	default:
+		return "WARP ve Avrupa (Tor) çıkışları bu ağda yanıt vermedi; internet bağlantını kontrol edip tekrar dene"
+	}
 }
 
 func buildCustomExit(raw string, res exitConfig, wgMTU int) (exitConfig, error) {
