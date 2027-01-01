@@ -55,6 +55,7 @@ export function select(name) {
     tab.tabIndex = key === name ? 0 : -1;
     panel.hidden = key !== name;
   }
+  panels.get(name)?.tab.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   updateAdvanced();
 }
 

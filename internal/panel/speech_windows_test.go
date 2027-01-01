@@ -110,6 +110,9 @@ var (
 )
 
 func TestStateChangesAreAnnounced(t *testing.T) {
+	heardMu.Lock()
+	heard = nil
+	heardMu.Unlock()
 	f := open(t, "tr")
 	f.await("button ready", f.ready)
 	stop, stopped := make(chan struct{}), make(chan struct{})

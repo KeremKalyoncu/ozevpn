@@ -38,7 +38,7 @@ function showView(name) {
 // site rescue unless the user is typing.
 const shortcuts = { KeyC: togglePower, KeyT: openTest };
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || document.querySelector('dialog[open]')) return;
   const typing = e.target.closest('input:not([type=checkbox]):not([type=radio]), textarea, select');
   const action = e.altKey ? shortcuts[e.code] : e.key === '/' && !typing ? openRescue : null;
   if (action) {

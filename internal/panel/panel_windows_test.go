@@ -178,6 +178,24 @@ func TestFailedConnectionSaysWhy(t *testing.T) {
 	f.await("can be tried again", f.ready)
 }
 
+func TestPowerButtonIgnoresNonClickNotification(t *testing.T) {
+	f := open(t, "tr")
+	f.await("starts disconnected", f.stateIs("Bağlı değil"))
+	f.await("button ready", f.ready)
+	id, _, _ := user32.NewProc("GetDlgCtrlID").Call(f.win.powerButtonControl.hwnd)
+	// BN_DOUBLECLICKED = 5
+	_, _, _ = sendMessage.Call(f.win.hwnd, wmCommand, uintptr(5<<16)|id, f.win.powerButtonControl.hwnd)
+	f.win.mu.Lock()
+	pending := f.win.facts.pending
+	f.win.mu.Unlock()
+	if pending != 0 {
+		t.Fatalf("expected BN_DOUBLECLICKED to be ignored, got pending=%d", pending)
+	}
+	if got := windowText(f.win.titleText.hwnd); !strings.HasPrefix(got, "Bağlı değil") {
+		t.Fatalf("expected window to remain disconnected, got %q", got)
+	}
+}
+
 func TestRoutes(t *testing.T) {
 	f := open(t, "en")
 	first := f.win.services[0]

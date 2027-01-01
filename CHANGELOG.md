@@ -4,7 +4,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ## [Unreleased]
 
-## [27.1.0] - Yayımlanmadı
+## [27.1.0] - 2027-01-01
 
 > Sürüm numarası artık çıkış tarihini gösterir: `yıl.ay.sıra` (27.1.0 = 2027 Ocak, ilk sürüm). Önceki sürüm 6.6.0.
 
@@ -24,6 +24,10 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 - Android: erişim testi sonuçları ekranın altında kalmıyor, kendi penceresinde açılır. Hata iletileri ne yapman gerektiğini söyler; teknik ayrıntı yalnız cihazın günlüğüne yazılır. Büyük yazı boyutunda kesilen metinler düzeltildi.
 - İlk kurulum ve güncelleme bildirimi artık yeni pencerede açılır; web paneli ve eski yerel pencere yedek olarak durur.
 - `OzeVPN.exe` yaklaşık 5 MB büyüdü (arayüz programı içine gömülü). Arayüz programı `ui/` altında ayrı bir Go modülüdür ve Wails v3.2.0 kullanır; çekirdek modülü bağımlılıksız kalır.
+
+### Fixed
+- **Bağlantı kapatıldığında eski hata mesajı ekranda kalabiliyordu (#35):** Bağlantı kesildiğinde son hata durumu artık temizlenir; çıkış motorları yanıt vermediğinde görünen mesaj ne yapılacağını söyleyecek şekilde sadeleştirildi ve vaşak düğmesine yanlışlıkla çift tıklamaya karşı koruma eklendi.
+- **Kapanış temizliği ve dar pencere arayüzü:** Uygulama kapanırken sunucu önce kapandığı için tünel durdurma ve son günlük kayıtlarının yarım kalması önlendi; dar pencerede seçili sekme görünür alana kaydırılıyor ve yukarı açılan yol menüsü doğru köşeden büyüyor.
 
 ## [6.6.0] - 2026-12-24
 
