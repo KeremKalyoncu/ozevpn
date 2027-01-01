@@ -27,6 +27,7 @@ Bu proje [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) ve [Semantic V
 
 ### Fixed
 - **Bağlantı kapatıldığında eski hata mesajı ekranda kalabiliyordu (#35):** Bağlantı kesildiğinde son hata durumu artık temizlenir; çıkış motorları yanıt vermediğinde görünen mesaj ne yapılacağını söyleyecek şekilde sadeleştirildi ve vaşak düğmesine yanlışlıkla çift tıklamaya karşı koruma eklendi.
+- **Kapanış temizliği ve dar pencere arayüzü:** Uygulama kapanırken sunucu önce kapandığı için tünel durdurma ve son günlük kayıtlarının yarım kalması önlendi; dar pencerede seçili sekme görünür alana kaydırılıyor ve yukarı açılan yol menüsü doğru köşeden büyüyor.
 
 ## [6.6.0] - 2026-12-24
 

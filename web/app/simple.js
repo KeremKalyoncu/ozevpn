@@ -194,8 +194,12 @@ function openMenu(id, anchor) {
   menu.hidden = false;
   menu.dataset.app = id;
   const box = anchor.getBoundingClientRect();
-  menu.style.left = Math.min(box.left, innerWidth - menu.offsetWidth - 8) + 'px';
-  menu.style.top = Math.max(8, Math.min(box.bottom + 6, innerHeight - menu.offsetHeight - 8)) + 'px';
+  const fitsBelow = box.bottom + 6 + menu.offsetHeight <= innerHeight - 8;
+  const left = Math.max(8, Math.min(box.left, innerWidth - menu.offsetWidth - 8));
+  const top = fitsBelow ? box.bottom + 6 : Math.max(8, box.top - menu.offsetHeight - 6);
+  menu.style.transformOrigin = `${fitsBelow ? 'top' : 'bottom'} ${left < box.left ? 'right' : 'left'}`;
+  menu.style.left = left + 'px';
+  menu.style.top = top + 'px';
   menu.querySelector('[aria-checked=true]')?.focus();
 }
 

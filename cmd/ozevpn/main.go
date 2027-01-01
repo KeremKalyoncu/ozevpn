@@ -381,7 +381,11 @@ func main() {
 	var trayHandle *tray.Tray
 	closeWindows := func() {}
 	notify := func(string, string) bool { return false } // until the tray exists
+	var exiting, handingOff atomic.Bool
 	gracefulExit := func() {
+		if !exiting.CompareAndSwap(false, true) {
+			return
+		}
 		// First: main may return as soon as the listener closes.
 		slog.Info("app_stop")
 		// Remove system tray icon & close listener FIRST so -takeover binds immediately with 0 ghost icons
@@ -400,7 +404,6 @@ func main() {
 	// One-click update handoff: start the verified new binary with -takeover, step aside while
 	// keeping the WFP kill switch, and only exit once the new instance is healthy. Otherwise kill
 	// it, restore the previous binary and relaunch that instead.
-	var handingOff atomic.Bool
 	onUpdateStaged := func(st *updater.Staged) {
 		wasRunning := eng.Status().Running
 		args := []string{"-takeover", "-no-browser"}
@@ -533,8 +536,8 @@ func main() {
 	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("Sunucu hatası: %v", err)
 	}
-	if handingOff.Load() {
-		select {} // update handoff in progress; it exits the process itself
+	if handingOff.Load() || exiting.Load() {
+		select {} // update handoff or graceful exit in progress; it exits the process itself
 	}
 }
 
